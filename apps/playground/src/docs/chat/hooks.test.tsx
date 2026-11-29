@@ -37,6 +37,8 @@ const counted = (id: string, children: ReactNode, onCommit: () => void) => (
 
 test("useSelect rerenders when its result changes, not when the composer's text does", () => {
   let renders = 0;
+  // The realm is shared by every test file in the run: start from an empty composer.
+  Realm.update(app, (_read, write) => write($composer, { text: "", replyTo: null }));
   const shown = mount(
     <ChatRoot>
       {counted("mark", <ReplyMark id="m1" />, () => {
