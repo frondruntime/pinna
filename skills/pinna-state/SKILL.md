@@ -52,7 +52,7 @@ mind while writing code.
    is rolled back, but only its writes: a request sent inside the recipe
    has gone out. Run an effect that cannot be taken back after the update,
    from a `Realm.watch`
-   (<https://pinna.frondruntime.dev/docs/state/updates#effects-after-the-update>).
+   (<https://pinna.frondruntime.dev/docs/state/reacting>).
 
 4. **A box with a schema checks every write.** A `Box.schema` or a
    `Model.boxField` throws on a value its schema rejects. A `Box.make` checks nothing,
@@ -131,15 +131,13 @@ Open a file under `references/` when its condition holds.
 
 | File | Read when |
 | --- | --- |
-| [start.md](references/start.md) | Read when starting with Pinna. Install it with Bun, npm, pnpm, or Yarn, make a realm, a box, and a computed value, write in an update, show the value in React, and choose between a plain box and a schema box. |
-| [boxes.md](references/boxes.md) | Read when declaring state. Make a box, derive a cached value from it, make a computed value per argument, and name or compare them. |
-| [updates.md](references/updates.md) | Read when writing state. One update, drafts of arrays and objects, rollback on a throw. |
-| [collections.md](references/collections.md) | Read when state holds rows by key. Make a keyed collection, add and remove rows, read one row, render one row per key, and write a refetch without rerunning what did not change. |
-| [views.md](references/views.md) | Read when a list sorts or filters a collection, or a value follows a collection by group. Keep a sorted, filtered order with windows by rank, the keys of each group, and a count and total per group, a row at a time. |
-| [row-indexes.md](references/row-indexes.md) | Read when a value follows a collection a row at a time and no view covers it. Keep a set of keys, and a value per key in boxes, with collections, boxes, and onRowChange. |
+| [start.md](references/start.md) | Read when starting with Pinna. Install it, make a realm, boxes, and a computed value for a chat's composer, write in an update, show the value in React, and install the agent skills. |
+| [realms.md](references/realms.md) | Read when deciding where state lives and when it ends. Make a realm, keep each observable to the realm that made it, see where errors with no caller go, and dispose a realm. |
+| [boxes.md](references/boxes.md) | Read when declaring state. Make a box, derive a cached computed value, make one per argument, stand for outside state with an atom, and read a value outside an update. |
+| [updates.md](references/updates.md) | Read when writing state. Write boxes and rows in one update, draft arrays and objects, await before an update, rely on an update being undone when it throws, and run effects after it ends. |
+| [collections.md](references/collections.md) | Read when state holds rows by key. Make a keyed collection, write and read rows, render one row per key, keep a value a row at a time, and choose between a collection and a box of an array. |
+| [views.md](references/views.md) | Read when a list sorts or filters a collection, or a value follows a collection by group. Make a sorted, filtered order, the keys of each group, or a count and total per group, kept a row at a time. |
 | [reacting.md](references/reacting.md) | Read when code outside React runs because a value changed. Watch a selection, run an autorun with a cleanup, and write from an autorun without a loop. |
-| [effects-after-the-update.md](references/effects-after-the-update.md) | Read when an update must send a request, log, or touch the DOM: the effect goes in a watch after the update. |
-| [principles.md](references/principles.md) | Read when deciding whether Pinna fits, or when one of its rules looks arbitrary. What Pinna is designed for, the mechanism behind each principle, and what each one costs. |
 
 ## Another skill applies
 

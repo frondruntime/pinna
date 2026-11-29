@@ -8,6 +8,12 @@ import { defineConfig } from "astro/config";
 export default defineConfig({
   site: "https://pinna.frondruntime.dev",
   trailingSlash: "never",
+  // Pages that moved when the docs were regrouped by task; each old URL lands on its new page.
+  redirects: {
+    "/docs/start/concepts": "/docs/start/why",
+    "/docs/start/principles": "/docs/start/why",
+    "/docs/guides/row-indexes": "/docs/state/collections#indexes-and-sets",
+  },
   integrations: [sitemap()],
   // Downloaded at build time and served from the site's own origin.
   fonts: [plexMono],

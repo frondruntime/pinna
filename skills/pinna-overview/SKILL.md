@@ -50,7 +50,7 @@ mind while writing code.
    is rolled back, but only its writes: a request sent inside the recipe
    has gone out. Run an effect that cannot be taken back after the update,
    from a `Realm.watch`
-   (<https://pinna.frondruntime.dev/docs/state/updates#effects-after-the-update>).
+   (<https://pinna.frondruntime.dev/docs/state/reacting>).
 
 ## Rules
 
@@ -108,7 +108,7 @@ Open a file under `references/` when its condition holds.
 
 | File | Read when |
 | --- | --- |
-| [concepts.md](references/concepts.md) | Read first for a map of Pinna. What it is, why it is built for agents, its six principles, its building blocks (realm, box, computed value, atom, collection, view, stage, model), how a write works, a counter in React, when to pick it and what it costs, how mature it is, and which package holds what. |
+| [why.md](references/why.md) | Read when deciding whether Pinna fits, or when one of its rules looks arbitrary. The claims behind its design, what each costs, when to pick it, and which package holds what. |
 
 ## Another skill applies
 

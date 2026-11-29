@@ -50,7 +50,7 @@ mind while writing code.
    is rolled back, but only its writes: a request sent inside the recipe
    has gone out. Run an effect that cannot be taken back after the update,
    from a `Realm.watch`
-   (<https://pinna.frondruntime.dev/docs/state/updates#effects-after-the-update>).
+   (<https://pinna.frondruntime.dev/docs/state/reacting>).
 
 ## Rules
 
@@ -77,7 +77,7 @@ Open a file under `references/` when its condition holds.
 
 | File | Read when |
 | --- | --- |
-| [mobx.md](references/mobx.md) | Read when moving an app from MobX. Find the Pinna call for each MobX one, and the habits that do not carry over. |
+| [mobx.md](references/mobx.md) | Read when moving an app from MobX. The chat's composer as a MobX store and as a Pinna model, the Pinna call for each MobX one, and the habits that do not carry over. |
 
 ## Another skill applies
 

@@ -50,7 +50,7 @@ mind while writing code.
    is rolled back, but only its writes: a request sent inside the recipe
    has gone out. Run an effect that cannot be taken back after the update,
    from a `Realm.watch`
-   (<https://pinna.frondruntime.dev/docs/state/updates#effects-after-the-update>).
+   (<https://pinna.frondruntime.dev/docs/state/reacting>).
 
 ## Rules
 
@@ -128,13 +128,11 @@ Open a file under `references/` when its condition holds.
 
 | File | Read when |
 | --- | --- |
-| [boxes.md](references/boxes.md) | Read when an app already uses Effect. Import the core's calls from pinna-effect, make a box that checks an Effect Schema on every write, and know what a schema adds to a write. |
+| [boxes.md](references/boxes.md) | Read when an app already uses Effect and needs a box or collection that checks an Effect Schema on every write. |
 | [classes.md](references/classes.md) | Read when modeling domain data. Declare a Model.Schema with box fields, derive values on it, write from its methods, decode it from the wire, and hand it the caller's own values, in a decode or an Effect program. |
-| [collections.md](references/collections.md) | Read when a model holds rows by key. Declare a Model.collectionField, decode it from a plain array, write a refetch that keeps rows equal under the schema, and reconcile a schema-checked box of an array. |
-| [equality.md](references/equality.md) | Read when a write, a refetch, or a reconcile keeps or replaces a value. Know what each box, collection, and reconcile compares with by default, why two decodes of a model with a box are not equal unless the class defines its own Equal, what Effect's Equal.equals and HashSet see, and how a class defines its own Equal and Hash. |
-| [programs.md](references/programs.md) | Read when an Effect program watches, streams, or feeds Pinna state: the `Scoped` forms, lifetimes, and failures as values. |
-| [programs-stages.md](references/programs-stages.md) | Read when an Effect section holds its writes in a stage: `Stage.scoped`, a visible section, `{ guess }`, conflicts. |
-| [live-data-with-effect.md](references/live-data-with-effect.md) | Read when a socket or a request is an Effect or a `Stream`: `Program.whileObserved`, `Program.fromStream`, `Program.fromEffect`. |
+| [collections.md](references/collections.md) | Read when a model holds rows by key, or when a schema-checked box of an array is refetched whole. Declare a Model.collectionField, decode it from a plain array, and reconcile a refetch. |
+| [equality.md](references/equality.md) | Read when a write, a refetch, or a reconcile keeps or replaces a value. Shows what each box, collection, and reconcile compares with, when a refetched model is merged, and how a class defines its own Equal and Hash. |
+| [programs.md](references/programs.md) | Read when an app is written as Effect programs. Run an effect per change, stream changes, hold a value observed for a scope, feed a value from a stream, run a feed while its data is read, and hold a section's writes in a stage until it succeeds. |
 
 ## Another skill applies
 

@@ -272,7 +272,7 @@ release-please and publishes nothing.
 ## Documentation
 
 - Site: <https://pinna.frondruntime.dev/docs/start>, from `docs/public`.
-- Core concepts: <https://pinna.frondruntime.dev/docs/start/concepts>.
+- Why Pinna: <https://pinna.frondruntime.dev/docs/start/why>.
 - `docs/design.md`: how the graph works and its limits.
 - `docs/performance.md`: the measurements.
 - `docs/api.md`: the settled choices behind the API, with the reason for each.

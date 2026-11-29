@@ -50,7 +50,7 @@ mind while writing code.
    is rolled back, but only its writes: a request sent inside the recipe
    has gone out. Run an effect that cannot be taken back after the update,
    from a `Realm.watch`
-   (<https://pinna.frondruntime.dev/docs/state/updates#effects-after-the-update>).
+   (<https://pinna.frondruntime.dev/docs/state/reacting>).
 
 ## Rules
 
@@ -135,11 +135,10 @@ Open a file under `references/` when its condition holds.
 
 | File | Read when |
 | --- | --- |
-| [stages.md](references/stages.md) | Read when writes of asynchronous work must not show early: making, updating, applying, and dropping a stage, child stages, conflicts. |
-| [visible-stages.md](references/visible-stages.md) | Read when a write must show before the work succeeds: the two optimistic flows, pending markers, a guess that stops showing. |
+| [stages.md](references/stages.md) | Read when asynchronous work writes only if it succeeds, or shows its writes before the server answers. Hold the writes in a stage, land them in one update or discard them, refuse a landing when what it read changed, and show an optimistic write that a failure takes off. |
 | [lifecycles.md](references/lifecycles.md) | Read when state comes from outside Pinna. Start a listener when a value gains its first observer and stop it after the last, stand for outside state with an atom, hold a value observed, and dispose a realm to end everything it runs. |
-| [live-data.md](references/live-data.md) | Read when a socket, a subscription, or a query library feeds state: starting on the first observer, stopping after the last. |
-| [async-state.md](references/async-state.md) | Read when a value comes from a request or another library. Load a promise into a value while it is observed, give it a status type of the application's own, hold it for a store that loads once, and copy a query from TanStack Query or another library into a box. |
+| [live-data.md](references/live-data.md) | Read when state comes from a socket or a server. Open a socket while a value is observed and reconnect after a drop, write each event in one update, refetch without losing row identity, and keep an aborted request from writing. |
+| [async-state.md](references/async-state.md) | Read when a value comes from a request. Load a promise into a value while it is observed, map its failure into the value, and keep the status and retry policy in the request library. |
 
 ## Another skill applies
 

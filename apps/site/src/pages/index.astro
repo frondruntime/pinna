@@ -39,7 +39,7 @@ const designUrl = (anchor: string) => `${fileUrl("docs/design.md")}#${anchor}`;
 // identifiers with backticks; the page renders them as `<code>`.
 
 // The principles section: the README's six, each cut or filled to about the same length so the
-// cards line up; the README and the principles page keep the full text.
+// cards line up; the README and the Why Pinna page keep the full text.
 const principles: ReadonlyArray<{ readonly title: string; readonly body: string }> = [
   {
     title: "Glitch-free by construction.",
@@ -76,7 +76,7 @@ const corePoints: ReadonlyArray<{
   {
     title: "Create",
     body: "A realm holds every observable it makes. `Box.make` holds a value, `Computed.make` derives one from what it reads, and `Collection.make` keeps rows by key.",
-    doc: { href: `${docsPath("start/concepts")}#building-blocks`, label: "Building blocks" },
+    doc: { href: `${docsPath("start")}#building-blocks`, label: "Building blocks" },
   },
   {
     title: "Read and observe",
@@ -465,7 +465,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
           <p>
             Six rules shape the API; the principles page explains why.
           </p>
-          <a href={docsPath("start/principles")} class="section-doclink">Principles</a>
+          <a href={docsPath("start/why")} class="section-doclink">Why Pinna</a>
         </header>
 
         <ol class="fused pinna-principles">
@@ -518,7 +518,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
             call about one observable, such as <code>useValue</code> or <code>Source.inspect</code>, takes
             the observable.
           </p>
-          <a href={docsPath("start/concepts")} class="section-doclink">Core concepts</a>
+          <a href={`${docsPath("start")}#building-blocks`} class="section-doclink">Building blocks</a>
         </header>
 
         {

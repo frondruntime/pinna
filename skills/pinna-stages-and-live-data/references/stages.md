@@ -1,302 +1,105 @@
-# Updates: Stages
+# Stages
 
 <!-- Generated in the Pinna repository (github.com/frondruntime/pinna) by scripts/skills/build.ts; a change goes there, not in this file. -->
-From docs/public/state/updates.md, its section "Stages".
+From docs/public/state/stages.md.
 
-## Stages
+Sections: Example, Rules, Answers, With Effect, See also.
 
-A stage holds back the writes of asynchronous work until it succeeds:
-`Stage.apply` lands them in one update, and `Stage.drop` discards them. Until
-then no box changes, so nothing renders a half-done result and a failure
-leaves nothing to undo. A write meant to show before the work succeeds
-goes in a visible stage ([Visible stages](visible-stages.md#visible-stages)).
+## Example
 
-```ts
-import { Box, Realm } from "@frondruntime/pinna";
-
-const realm = Realm.make();
-const $balance = Box.make(realm, 100);
-const $status = Box.make<"idle" | "sent">(realm, "idle");
-```
+A stage holds the writes of asynchronous work until it succeeds: `Stage.apply` lands them in one update, `Stage.drop` discards them. Until then no box changes, so nothing renders a half-done result and a failure leaves nothing to undo.
 
 ```ts
 import { Stage } from "@frondruntime/pinna";
+import { $messages, type Message } from "./messages.ts";
+import { app } from "./realm.ts";
+import { $composer } from "./state.ts";
 
-const transfer = async (amount: number, send: (amount: number) => Promise<void>) => {
-  const stage = Stage.make(realm, { name: "transfer" });
+// The message lands once the server takes it; until then no box changes and
+// nothing reruns, so the composer still shows the text. A post that fails
+// leaves the composer and the messages as they were.
+const sendStaged = async (message: Message, post: Post) => {
+  const stage = Stage.make(app, { name: "send" });
   try {
     Stage.update(stage, (read, write) => {
-      write($balance, read($balance) - amount);
-      write($status, "sent");
+      write.upsert($messages, message, { at: "end" });
+      // The recipe runs again at apply: text typed while the server took the
+      // message is kept, and only the text that was sent is cleared.
+      if (read($composer).text === message.text) write($composer, { text: "", replyTo: null });
     });
-    // Until applyStage, $balance and $status keep their values and nothing reruns.
-    await send(amount);
+    await post(message);
     Stage.apply(stage);
   } finally {
-    // Does nothing once applied: a failure anywhere above leaves nothing behind.
+    // Does nothing once applied: a throw anywhere above leaves nothing behind.
     Stage.drop(stage);
   }
 };
 ```
 
-A read through the stage sees the stage's own writes everywhere: a box, a
-collection's `keys`, `rows`, `row`, and `read.row`, and a computed value,
-which the stage evaluates over its own values. A refetch stages
-`write.replaceAll` and decides on the result before anything shows.
-
-```ts
-import { Collection, Computed, Stage } from "@frondruntime/pinna";
-
-interface Line {
-  readonly sku: string;
-  readonly price: number;
-}
-
-const $lines = Collection.make<string, Line>(realm, { keyOf: (line) => line.sku });
-const $total = Computed.make(realm, (read) =>
-  read($lines.rows).reduce((total, line) => total + line.price, 0),
-);
-
-const refetch = async (load: () => Promise<ReadonlyArray<Line>>) => {
-  const stage = Stage.make(realm);
-  try {
-    const lines = await load();
-    Stage.update(stage, (read, write) => {
-      write.replaceAll($lines, lines);
-      // The stage reads its own rows: $total here is the refetched total.
-      if (read($total) > 1000) {
-        write($status, "idle");
-      }
-    });
-    Stage.apply(stage);
-  } finally {
-    Stage.drop(stage);
-  }
-};
-```
-
-`Stage.realmRead` reads what the realm holds, to compare it with the stage.
-
-```ts
-import { Stage } from "@frondruntime/pinna";
-
-const pendingDebit = (stage: Stage): number =>
-  Stage.realmRead(stage, (read) => read($balance)) - Stage.read(stage, (read) => read($balance));
-```
-
-A function that hands back a change returns a `UpdateRecipe`, which `Realm.update` and
-`Stage.update` both run.
-
-```ts
-import { Box, Model, Realm, type UpdateRecipe } from "@frondruntime/pinna";
-
-class Cart extends Model.Class {
-  readonly $count = Box.make(this.realm, 0);
-
-  // A change handed back as a Recipe runs in an update or in a stage alike.
-  add(amount: number): UpdateRecipe {
-    return (read, write) => write(this.$count, read(this.$count) + amount);
-  }
-}
-
-const cart = new Cart(realm);
-Realm.update(realm, cart.add(1));
-```
-
-A recipe runs once when staged and once per `Stage.apply` along its path
-through parent stages to the realm. Row listeners run for each change on
-each run. Root replay runs in a fresh overlay over the realm's current values under the same
-recipe guard, then one update lands the final state without user code in
-its recipe. Anything it creates, an id, a time, a model, is made outside it
-and closed over, so all
-runs land the same thing.
+A stage made with `{ visible: true }` shows its writes over the realm's confirmed values at once, until it applies or drops. An optimistic write is a visible stage, and a failure takes it off.
 
 ```ts
 import { Collection, Stage } from "@frondruntime/pinna";
+import { $messages, type Message } from "./messages.ts";
+import { app } from "./realm.ts";
 
-const $orders = Collection.make<string, { readonly id: string; readonly at: number }>(realm, {
-  keyOf: (order) => order.id,
-});
+// The ids of the messages the server has not taken yet.
+const $sending = Collection.make(app, { keyOf: (id: string) => id, name: "sending" });
 
-const placeOrder = (stage: Stage) => {
-  // Made outside the recipe: the recipe runs again when the stage is applied,
-  // and a new id or time there would land a different order than the one staged.
-  const order = { id: crypto.randomUUID(), at: Date.now() };
-  Stage.update(stage, (_read, write) => {
-    write.upsert($orders, order);
-  });
-  return order.id;
-};
-```
-
-A child stage, opened over a stage, is a savepoint: applied, it replays into
-its parent; dropped, it leaves the parent as it was.
-
-```ts
-import { Box, Stage } from "@frondruntime/pinna";
-
-const $note = Box.make<string | undefined>(realm, undefined);
-
-const transferWithNote = async (amount: number, describe: () => Promise<string>) => {
-  const stage = Stage.make(realm);
+// The message shows at once, marked as sending, over the realm's confirmed
+// values; the guess is the answer, so the stage applies on success.
+const sendShown = async (message: Message, post: Post) => {
+  const guess = Stage.make(app, { name: "send (guess)", visible: true });
   try {
-    Stage.update(stage, (read, write) => {
-      write($balance, read($balance) - amount);
+    Stage.update(guess, (_read, write) => {
+      write.upsert($messages, message, { at: "end" });
+      // Marks the message as sending for exactly as long as the guess shows.
+      write.upsert($sending, message.id);
     });
-    // A child stage is a savepoint: dropped, it leaves the outer stage as it was.
-    const section = Stage.make(stage);
-    try {
-      // A note that fails to load leaves the transfer to land without one.
-      const note = await describe();
-      Stage.update(section, (_read, write) => {
-        write($note, note);
-      });
-      Stage.apply(section);
-    } catch {
-      Stage.drop(section);
-    }
-    Stage.apply(stage);
+    await post(message);
+    Stage.update(guess, (_read, write) => {
+      write.remove($sending, message.id);
+    });
+    Stage.apply(guess);
   } finally {
-    Stage.drop(stage);
+    // A failed post takes the message off the screen.
+    Stage.drop(guess);
   }
 };
 ```
 
-A stage opened with `{ conflicts: "fail" }` refuses to land when something it
-read changed in the realm since: a box, a collection, or an atom, read
-directly or beneath a computed value. An atom read beneath a computed value
-is reported by that value's name.
+## Rules
 
-```ts
-import { Box, Stage, StageConflictError } from "@frondruntime/pinna";
+- Make an id, a time, or a model outside a recipe and close over it. A recipe runs at `Stage.update` and again at each `Stage.apply`, so a value made inside it lands differently than the one staged.
+- A recipe creates no observable and calls no stage call, `Realm.watch`, or `Realm.autorun`; each throws in every build. `Realm.update(otherRealm, ...)` is not guarded, runs on every replay, and its writes survive `Stage.drop`.
+- `{ conflicts: "fail" }` makes `Stage.apply` throw `StageConflictError` and drop the stage when a box or collection it read or wrote changed. By default it lands: adding 2 at 1 gives 7 after another update set 5.
+- A stage closes once, `"applied"` or `"dropped"`; `Stage.drop` after that does nothing, so a `finally` drops whether or not the work applied. Any other call on a closed stage throws `StageClosedError`.
+- A stage left open holds its overlay until applied, dropped, or its realm is disposed. A test realm's dispose reports it ([Testing](https://pinna.frondruntime.dev/docs/guides/testing.md)).
+- A `Realm.update` recipe reads and writes confirmed values, not a guess: adding 1 to a shown 11 leaves 12 after the guess drops. Change a guessed value in a stage above it; Pinna does not check this.
+- When the server's answer wins over the guess, hold the answer in a hidden stage and apply it and drop the guess in one `Realm.update`, so a watcher runs once with the settled value.
 
-const $price = Box.make(realm, 10);
+## Answers
 
-const checkout = (stage: Stage) => {
-  Stage.update(stage, (read, write) => {
-    write($balance, read($balance) - read($price));
-  });
-};
+| Call | Answers |
+| --- | --- |
+| `Stage.make(realm, { name?, conflicts?, visible? })` | A `Stage` over the realm, holding nothing. `conflicts: "fail"` makes `Stage.apply` refuse on a change. `visible: true` shows its writes until it applies or drops. |
+| `Stage.make(stage, { name? })` | A child stage: a savepoint that applies into its parent. A parent with an open child does not apply; dropping the parent drops the child. |
+| `Stage.update(stage, (read, write) => ...)` | Runs the recipe at once and keeps it. No box changes; over a visible stage, readers rerun on what is shown. A recipe that throws is not kept. |
+| `Stage.read(stage, (read) => ...)` | The function's result, reading the stage's writes, then the realm's current values. |
+| `Stage.realmRead(stage, (read) => ...)` | The function's result, reading the realm's confirmed values, ignoring every stage. |
+| `Stage.apply(stage)` | Replays the recipes, then lands the final state in one update, nested in an open one. A conflict or a replay throw drops the stage and reaches the caller. |
+| `Stage.drop(stage)` | Closes the stage and its open children, discarding their writes. |
+| `Stage.status(stage)` | `"open"`, `"applied"`, or `"dropped"`. |
+| `Stage.inspect(stage)` | Name, parent, status, conflict mode, what the stage wrote and read, `showing`, and `failure`. A visible stage that `Stage.apply` would refuse stops showing and keeps its error in `failure`. |
+| `StageClosedError` | Thrown by a call on a closed stage; carries `stage` and `status`. |
+| `StageConflictError` | Thrown by `Stage.apply` on a conflict; carries `stage` and `changed`, the names of what changed. |
 
-const land = (stage: Stage): boolean => {
-  try {
-    Stage.apply(stage);
-    return true;
-  } catch (error) {
-    // Opened with { conflicts: "fail" }: $price changed since the stage read it.
-    if (error instanceof StageConflictError) {
-      return false;
-    }
-    throw error;
-  }
-};
+## With Effect
 
-const priced = Stage.make(realm, { conflicts: "fail" });
-checkout(priced);
-```
+`Stage.scoped` applies a stage when an Effect section succeeds and drops it when the section fails, dies, or is interrupted; a conflict fails with `StageConflictError`. See [Programs](https://pinna.frondruntime.dev/docs/effect/programs.md).
 
-A host that has its own update open lands the stage inside it, and records a
-failed replay in the same update.
+## See also
 
-```ts
-import { Box, Realm, Stage } from "@frondruntime/pinna";
-
-const $log = Box.make<ReadonlyArray<string>>(realm, []);
-
-const landWithLog = (stage: Stage, entry: string) => {
-  Realm.update(realm, (_read, write) => {
-    write.modify($log, (log) => {
-      log.push(entry);
-    });
-    // Nested in this update: watchers see the log entry and the staged writes
-    // once, together. A replay that throws undoes only the stage's writes.
-    try {
-      Stage.apply(stage);
-    } catch {
-      write.modify($log, (log) => {
-        log.push(`${entry} failed`);
-      });
-    }
-  });
-};
-```
-
-### Rules
-
-- Every call takes the stage first, as `Realm.update` takes the realm. The realm
-  keeps no current stage, so `Realm.update` and `read` cost the same with stages
-  in use.
-- A recipe is a function of its `read`. It runs once when staged and once
-  per `Stage.apply` through its parents to the realm, over the destination's
-  values at that moment, so an id, a time, or an observable it made would
-  differ between runs. Inside a recipe, inside a `Stage.read` function, and
-  inside a computed value the stage evaluates, making a box, a computed
-  value, a computed function, an atom, a collection, or a model throws, and
-  so do `Realm.update` writing the realm, a `read` or a `write` kept from another place,
-  `Realm.untracked`, `Realm.watch`, `Realm.autorun`, `Source.observe`, `Source.onObserved`, `Collection.onRowChange`,
-  and every stage call. The guard covers the stage's own realm;
-  `Realm.update(otherRealm, ...)` runs on every recipe run, and its writes survive
-  `Stage.drop`. Pinna has no
-  development mode, so these checks run in every build.
-- A read through a stage sees the stage's writes; what it did not write
-  reads the realm's current value. It is not a snapshot: a box the stage
-  did not write can change between two reads with an `await` between them.
-  Once a stage writes a collection it holds that collection's rows and
-  order, so the two agree.
-- A computed value read through a stage runs its own function against the
-  stage's `read`, outside the graph: it starts no `Source.onObserved` source, and
-  a value nothing observes reads what its boxes hold. The result is cached
-  on the stage until the stage, a parent stage, or the realm changes.
-- A stage writes boxes (`write`, `write.modify`), collections
-  (`write.upsert`, `write.remove`, `write.replaceAll`), and atoms
-  (`write.changed`, which reruns observers when the stage is applied). A
-  collection write keeps a row equal to the one held, merges a refetched
-  `Model.Schema` into the held instance, and runs `Collection.onRowChange` listeners
-  with the stage's `read` and `write`, as in an update.
-- A schema box or a schema collection checks a staged write at
-  `Stage.update`, so the work learns of a refused value where it wrote it,
-  and during each `Stage.apply`'s guarded replay. Landing skips the check
-  already performed by that same box or collection.
-- `Stage.apply` replays over the realm's values when it runs. By default it
-  does not detect a conflict: a stage that added 2 to a box at 1 lands 7
-  when another update moved the box to 5. With `{ conflicts: "fail" }` it
-  throws a `StageConflictError` instead and lands nothing, when a box or
-  collection the stage read, directly or through a computed value, changed
-  since. A `write.modify` counts as a read of its box when its base comes
-  from the realm, as `read` does. A box or collection the stage wrote
-  without reading counts too: under `"fail"` the first writer wins, so a
-  change underneath a blind write is a conflict, not a silent overwrite.
-  Under `"replay"` that box is the last writer's. Reading two different versions of one box or collection
-  conflicts even if a rollback restores the first version.
-- `Stage.apply` replays into a fresh overlay, then lands its final box
-  values, collection rows and order, and atom marks in one update, nested
-  in an update already open. Row listeners run during replay, once per
-  change; landing does not call them again. A replay throw, including a
-  refused write, discards the overlay without changing the realm and
-  reaches the caller; the caller's update keeps its own writes if it
-  catches it. Several stages in one update land in apply order. Final
-  values equal to the realm's values change no version and notify nobody.
-  If an enclosing update rolls back the landing, the stage reads
-  `"dropped"`; stage the work again in a new stage. An empty journal stays
-  `"applied"`, since it had no landing to undo.
-- A stage closes once, `"applied"` or `"dropped"`, and `Stage.status` says
-  which. A conflict or a replay throw drops it. A `Stage.apply` precondition
-  failure, such as an open child or a call inside a recipe or computed
-  value, leaves it open. After closing, `Stage.status` and `Stage.inspect`
-  remain callable outside a recipe; `Stage.drop` does nothing, so a `finally`
-  drops whether or not the work applied. Every other stage call throws
-  `StageClosedError`. A `read` or a `write` kept past its recipe throws.
-- Watch effects and autoruns settle after landing. Their errors go to
-  `onError` and the stage stays `"applied"`.
-- A child stage reads through its parent. `Stage.apply` replays it into the
-  parent as one `Stage.update`, and a throw leaves the parent as it was. A
-  parent with an open child does not apply; dropping the parent drops its
-  children.
-- A hidden stage's values are not observable. Nothing subscribes to them, and
-  `Stage.read` and `Stage.realmRead` throw in a computed value, a watch's select,
-  or a selector, which would go stale on them. `Stage.update` and
-  `Stage.apply` throw there as `Realm.update` does.
-- A stage left open holds its overlay until it is collected. A test realm's
-  dispose reports it as `stage "name" still running`, and drops it
-  ([Testing](https://pinna.frondruntime.dev/docs/guides/testing.md)). `Stage.inspect` reports its name,
-  parent, status, and what it holds.
+- [Updates](https://pinna.frondruntime.dev/docs/state/updates.md): `Realm.update`, which a stage lands in.
+- [Programs](https://pinna.frondruntime.dev/docs/effect/programs.md): `Stage.scoped`.
+- [Testing](https://pinna.frondruntime.dev/docs/guides/testing.md): a stage left open in a test realm.

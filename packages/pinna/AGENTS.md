@@ -90,7 +90,7 @@ no other entry. `@frondruntime/pinna-effect` holds every member of
    is rolled back, but only its writes: a request sent inside the recipe
    has gone out. Run an effect that cannot be taken back after the update,
    from a `Realm.watch`
-   (<https://pinna.frondruntime.dev/docs/state/updates#effects-after-the-update>).
+   (<https://pinna.frondruntime.dev/docs/state/reacting>).
 4. **A box with a schema checks every write.** A `Box.schema` or a
    `Model.boxField` throws on a value its schema rejects. A `Box.make` checks nothing,
    from either package. A `Collection.make` rejects `undefined` rows and checks

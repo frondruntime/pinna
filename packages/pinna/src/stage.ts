@@ -1289,8 +1289,8 @@ export const onStageChange = (realm: Realm, listener: () => void): (() => void) 
  * A new stage, holding nothing. Over a realm, `Stage.apply` lands it in the
  * realm; over another stage, a child, `Stage.apply` replays it into that
  * stage, and dropping the parent drops it. A stage neither applied nor
- * dropped holds its overlay until it is collected; under `testRealm`, the
- * realm's dispose reports it.
+ * dropped holds its overlay until its realm is disposed: the realm keeps
+ * every open stage. Under `testRealm`, the realm's dispose reports it.
  */
 export const openStage = (over: Realm | Stage, options?: StageOptions): Stage => {
   checkName(options?.name);

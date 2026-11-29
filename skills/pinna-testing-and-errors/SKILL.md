@@ -50,7 +50,7 @@ mind while writing code.
    is rolled back, but only its writes: a request sent inside the recipe
    has gone out. Run an effect that cannot be taken back after the update,
    from a `Realm.watch`
-   (<https://pinna.frondruntime.dev/docs/state/updates#effects-after-the-update>).
+   (<https://pinna.frondruntime.dev/docs/state/reacting>).
 
 ## Rules
 
@@ -122,10 +122,9 @@ Open a file under `references/` when its condition holds.
 
 | File | Read when |
 | --- | --- |
-| [testing.md](references/testing.md) | Read when writing tests. Make a test realm per test, read and write as application code does, record what a select changed to, check what a collection still holds, and test models and programs with Effect. |
-| [testing-programs.md](references/testing-programs.md) | Read when testing an Effect program on Pinna: the test realm in a scope, and what it reports left running. |
+| [testing.md](references/testing.md) | Read when writing tests. Make a test realm per test, record what a select changes to, check what a collection still holds, hold every stop in using, and test programs on TestClock. |
 | [messages.md](references/messages.md) | Read when Pinna throws or logs a message. Every message Pinna and pinna-effect throw or log, its _tag or code, what caused it, and the fix. |
-| [errors.md](references/errors.md) | Read when something throws or reruns unexpectedly. Know which errors reach the caller and which go to onError, how a computed value keeps its error, find why a value recomputed with inspect and names, and know the errors Effect adds. |
+| [errors.md](references/errors.md) | Read when something throws or reruns unexpectedly. Know which errors reach the caller and which go to onError, find why a value recomputed with inspect, and tell errors apart. |
 
 ## Another skill applies
 

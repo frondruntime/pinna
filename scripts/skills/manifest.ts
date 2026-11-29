@@ -59,7 +59,7 @@ export const skills: ReadonlyArray<Skill> = [
     claim:
       "Maps the whole library: each module and its members, what each package adds, and the call and the skill for each kind of task.",
     hub: [{ section: "Where each call lives" }],
-    references: [{ file: "concepts.md", page: "start/concepts.md" }],
+    references: [{ file: "why.md", page: "start/why.md" }],
     neighbors: [
       {
         skill: "pinna-state",
@@ -132,24 +132,12 @@ export const skills: ReadonlyArray<Skill> = [
     ],
     references: [
       { file: "start.md", page: "start/index.md" },
+      { file: "realms.md", page: "state/realms.md" },
       { file: "boxes.md", page: "state/boxes.md" },
-      {
-        file: "updates.md",
-        page: "state/updates.md",
-        sections: ["Example", "Rules", "Answers"],
-        when: "Read when writing state. One update, drafts of arrays and objects, rollback on a throw.",
-      },
+      { file: "updates.md", page: "state/updates.md" },
       { file: "collections.md", page: "state/collections.md" },
       { file: "views.md", page: "state/views.md" },
-      { file: "row-indexes.md", page: "guides/row-indexes.md" },
       { file: "reacting.md", page: "state/reacting.md" },
-      {
-        file: "effects-after-the-update.md",
-        page: "state/updates.md",
-        sections: ["Effects after the update"],
-        when: "Read when an update must send a request, log, or touch the DOM: the effect goes in a watch after the update.",
-      },
-      { file: "principles.md", page: "start/principles.md" },
     ],
     neighbors: [
       { skill: "pinna-react-components", when: "a component that shows or changes the state" },
@@ -268,32 +256,7 @@ export const skills: ReadonlyArray<Skill> = [
       { file: "classes.md", page: "effect/classes.md" },
       { file: "collections.md", page: "effect/collections.md" },
       { file: "equality.md", page: "effect/equality.md" },
-      {
-        file: "programs.md",
-        page: "effect/programs.md",
-        sections: [
-          "",
-          "Example",
-          "Rules",
-          "Answers",
-          "Lifetimes",
-          "Failures as values",
-          "See also",
-        ],
-        when: "Read when an Effect program watches, streams, or feeds Pinna state: the `Scoped` forms, lifetimes, and failures as values.",
-      },
-      {
-        file: "programs-stages.md",
-        page: "effect/programs.md",
-        sections: ["Stages"],
-        when: "Read when an Effect section holds its writes in a stage: `Stage.scoped`, a visible section, `{ guess }`, conflicts.",
-      },
-      {
-        file: "live-data-with-effect.md",
-        page: "guides/live-data.md",
-        sections: ["With Effect"],
-        when: "Read when a socket or a request is an Effect or a `Stream`: `Program.whileObserved`, `Program.fromStream`, `Program.fromEffect`.",
-      },
+      { file: "programs.md", page: "effect/programs.md" },
     ],
     neighbors: [
       { skill: "pinna-state", when: "a plain box or model that checks nothing" },
@@ -335,25 +298,9 @@ export const skills: ReadonlyArray<Skill> = [
       "Brings state in from outside while something observes it, ends it with its realm, and holds the writes of asynchronous work until it succeeds or shows them at once.",
     hub: [{ rule: 7 }, { rule: 8 }, { rule: 9 }],
     references: [
-      {
-        file: "stages.md",
-        page: "state/updates.md",
-        sections: ["Stages"],
-        when: "Read when writes of asynchronous work must not show early: making, updating, applying, and dropping a stage, child stages, conflicts.",
-      },
-      {
-        file: "visible-stages.md",
-        page: "state/updates.md",
-        sections: ["Visible stages"],
-        when: "Read when a write must show before the work succeeds: the two optimistic flows, pending markers, a guess that stops showing.",
-      },
+      { file: "stages.md", page: "state/stages.md" },
       { file: "lifecycles.md", page: "state/lifecycles.md" },
-      {
-        file: "live-data.md",
-        page: "guides/live-data.md",
-        sections: ["Example", "Rules", "See also"],
-        when: "Read when a socket, a subscription, or a query library feeds state: starting on the first observer, stopping after the last.",
-      },
+      { file: "live-data.md", page: "guides/live-data.md" },
       { file: "async-state.md", page: "guides/async-state.md" },
     ],
     neighbors: [
@@ -438,12 +385,6 @@ export const skills: ReadonlyArray<Skill> = [
     hub: [{ section: "In a test" }, { section: "When it throws" }],
     references: [
       { file: "testing.md", page: "guides/testing.md" },
-      {
-        file: "testing-programs.md",
-        page: "effect/programs.md",
-        sections: ["Testing"],
-        when: "Read when testing an Effect program on Pinna: the test realm in a scope, and what it reports left running.",
-      },
       { file: "messages.md", page: "reference/errors.md" },
       { file: "errors.md", page: "guides/errors.md" },
     ],

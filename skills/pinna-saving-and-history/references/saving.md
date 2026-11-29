@@ -7,57 +7,46 @@ Sections: Example, Rules, With Effect, See also.
 
 ## Example
 
-A workspace keeps a theme and whether the sidebar is open across reloads,
-in `localStorage`. The storage is passed in, so a test hands the model one
-that keeps the saves in memory, or one that refuses them.
+The chat keeps `$settings` ([Snapshots](snapshots.md)) in
+`localStorage` across reloads. The storage is passed in, so a test hands the
+saver one that keeps saves in memory or refuses them. Disposing the saver stops
+its watch and writes a save still queued.
 
 ```ts
-interface SettingsStorage {
+import { Box, Computed, Model, Realm } from "@frondruntime/pinna";
+import type { Settings } from "./snapshots.ts";
+
+interface TextStorage {
   readonly load: () => string | undefined;
   // Throws when the storage refuses the write, as a full localStorage does.
   readonly save: (text: string) => void;
 }
 
-const browserStorage: SettingsStorage = {
-  load: () => localStorage.getItem("workspace") ?? undefined,
-  save: (text) => localStorage.setItem("workspace", text),
+const browserStorage: TextStorage = {
+  load: () => localStorage.getItem("chat-settings") ?? undefined,
+  save: (text) => localStorage.setItem("chat-settings", text),
 };
-```
 
-The model saves a computed projection: `$saved` is the text to store, built
-from the boxes that are saved and from nothing else. `$hovered` is shown on
-screen and never saved: `$saved` does not read it, so a write to it neither
-recomputes `$saved` nor runs the watch.
+class SettingsSaver extends Model.Class implements Disposable {
+  readonly $storageError = Box.make<string | undefined>(this.realm, undefined, {
+    name: "storageError",
+  });
 
-The constructor and `flush` read `$saved` through `Realm.untracked`, which reads
-without subscribing.
-
-```ts
-import { Box, Computed, Model, Realm } from "@frondruntime/pinna";
-
-type Theme = "light" | "dark";
-
-class Workspace extends Model.Class implements Disposable {
-  readonly $theme = Box.make<Theme>(this.realm, "light");
-  readonly $sidebarOpen = Box.make(this.realm, true);
-  // Shown, never saved: a restart begins with nothing hovered.
-  readonly $hovered = Box.make<string | undefined>(this.realm, undefined);
-  readonly $storageError = Box.make<string | undefined>(this.realm, undefined);
-
-  // The text to save, and nothing else: it never reads $hovered, so a write
-  // to $hovered leaves it, and the watch below, untouched.
-  private readonly $saved = Computed.make(this.realm, (read) =>
-    JSON.stringify({ theme: read(this.$theme), sidebarOpen: read(this.$sidebarOpen) }),
-  );
-
-  private readonly storage: SettingsStorage;
+  // The text to save, and nothing else: it reads $settings alone, so a write
+  // to the open room or the hovered room leaves it, and the watch below,
+  // untouched.
+  private readonly $saved: Computed<string>;
+  private readonly $settings: Box<Settings>;
+  private readonly storage: TextStorage;
   private readonly stopSaving: () => void;
   private queued = false;
   private lastSaved: string;
 
-  constructor(realm: Realm, storage: SettingsStorage) {
+  constructor(realm: Realm, $settings: Box<Settings>, storage: TextStorage) {
     super(realm);
+    this.$settings = $settings;
     this.storage = storage;
+    this.$saved = Computed.make(realm, (read) => JSON.stringify(read($settings)));
     // Restored before the watch starts, so restoring saves nothing back.
     this.restore();
     this.lastSaved = Realm.untracked(realm, (read) => read(this.$saved));
@@ -73,16 +62,20 @@ class Workspace extends Model.Class implements Disposable {
   private restore() {
     const text = this.storage.load();
     if (text === undefined) return;
-    let saved: { readonly theme?: unknown; readonly sidebarOpen?: unknown } | null;
+    let saved: { readonly notifications?: unknown; readonly theme?: unknown } | null;
     try {
       saved = JSON.parse(text);
     } catch {
       return; // a damaged save starts from the defaults
     }
     // Each field is taken only when it is valid, so one bad field keeps the rest.
-    Realm.update(this.realm, (_read, write) => {
-      if (saved?.theme === "light" || saved?.theme === "dark") write(this.$theme, saved.theme);
-      if (typeof saved?.sidebarOpen === "boolean") write(this.$sidebarOpen, saved.sidebarOpen);
+    Realm.update(this.realm, (read, write) => {
+      const settings = read(this.$settings);
+      write(this.$settings, {
+        notifications:
+          typeof saved?.notifications === "boolean" ? saved.notifications : settings.notifications,
+        theme: saved?.theme === "light" || saved?.theme === "dark" ? saved.theme : settings.theme,
+      });
     });
   }
 
@@ -97,7 +90,11 @@ class Workspace extends Model.Class implements Disposable {
     if (!this.queued) return;
     this.queued = false;
     const text = Realm.untracked(this.realm, (read) => read(this.$saved));
-    if (text === this.lastSaved) return; // the burst ended where it began
+    if (text === this.lastSaved) {
+      // The burst ended where it began: the storage already holds this text.
+      Realm.update(this.realm, (_read, write) => write(this.$storageError, undefined));
+      return;
+    }
     try {
       this.storage.save(text);
       this.lastSaved = text;
@@ -116,62 +113,37 @@ class Workspace extends Model.Class implements Disposable {
 }
 ```
 
-The workspace is made once, in module code.
-
-```ts
-import { Realm } from "@frondruntime/pinna";
-
-const realm = Realm.make();
-const workspace = new Workspace(realm, browserStorage);
-```
+`$saved` reads `$settings` alone, so a write to the hovered room neither
+recomputes it nor runs the watch.
 
 ## Rules
 
-- Save a `Computed.make` that builds the stored text, not the boxes one by one.
-  The watch runs only when that text changes, so state the screen shows
-  but the save leaves out, such as a hover or a selection, writes nothing to
-  the storage.
-- Restore before starting the watch, and set the last saved text from the
-  restored state. A restore after the watch starts writes boxes the watch
-  reads, which queues a save of what the restore loaded.
-- Take each restored field only when it is valid, and keep the default for
-  the rest. A save written by an older version, or edited by hand, then
-  loses one field, not the whole workspace; text that does not parse starts
-  from the defaults.
-- Queue the save with `queueMicrotask`, read the text when it runs, and skip
-  it when the text equals the last one written. A watch runs once per
-  outermost update, so an event handler that makes several updates runs it
-  several times; the queued save runs once, after the handler returns, and
-  a burst that ends where it began, such as a toggle clicked twice, writes
-  nothing.
-- Catch a storage error in `flush` and write it to a box. `flush` runs from a
-  microtask, where a throw reaches no caller; as state, the screen shows it.
-  The last saved text stays as it was, so the next change saves again.
-- Save state a visible stage writes from the records of `Realm.onUpdate`,
-  or from a value a `Realm.update` recipe read and the code stores after
-  that update returns. `$saved` is a tracked place, and a tracked place
-  reads the shown values, so while a stage shows a guess the stored text
-  holds the guess; a recipe's `read` and a record hold the confirmed
-  values alone. A stored guess that later drops is a value nothing
-  confirmed. The storage write itself runs after the update, never inside
-  its recipe: an update that throws undoes its writes, not the save
+- Save a `Computed.make` that builds the stored text, not the boxes one by
+  one: the watch runs only when it changes.
+- Restore before starting the watch, taking each field only when valid and keeping the
+  default for the rest; otherwise the restore queues a save of what it loaded.
+  Set the last saved text from it.
+- Queue the save with `queueMicrotask`, read the text when it runs, and skip it
+  when it equals the last text written. A watch runs once per outermost update,
+  so a burst saves once; one ending where it began saves nothing.
+- Catch a storage error in `flush` and write it to a box: a microtask has no
+  caller to receive a throw. The last saved text stays, so the next change saves again.
+- Save state a visible stage writes from the records of `Realm.onUpdate`, never
+  from a watch: a tracked read returns the shown guess, a record the confirmed
+  value. Run the storage write after the update, not in its recipe
   ([Updates](https://pinna.frondruntime.dev/docs/state/updates.md)).
-- Dispose with `using` or `[Symbol.dispose]()`: it stops the watch, then
-  writes a save still queued, at once. A workspace made right after the
-  dispose loads what it saved, and a test realm's dispose finds no watch
-  still running.
 
 ## With Effect
 
-Stored text comes from outside the program: an older version wrote it, or
-a person edited it. With Effect, `restore` decodes it through a schema
-instead of checking each field by hand, so the check and the type come from
-one declaration and cannot drift apart. Each field recovers from a refusal with
-`Schema.catchDecoding` and decodes to no field at all, so one bad field
-keeps its default and the others still restore.
+`readSaved` decodes stored text through a schema, and each field recovers from a
+refusal with `Schema.catchDecoding`, so one bad field keeps its default and the
+others restore. `$settings` stays a plain box: only the restore needs the check.
 
 ```ts
+import { Realm } from "@frondruntime/pinna-effect";
 import { Effect, Option, Schema } from "effect";
+import { app } from "./realm.ts";
+import { $settings } from "./snapshots.ts";
 
 // A field the schema refuses decodes to no field at all, so it keeps its
 // default and the other fields still restore.
@@ -180,25 +152,28 @@ const SavedSettings = Schema.fromJsonString(
     theme: Schema.optionalKey(
       Schema.Literals(["light", "dark"]).pipe(Schema.catchDecoding(() => Effect.succeedNone)),
     ),
-    sidebarOpen: Schema.optionalKey(
+    notifications: Schema.optionalKey(
       Schema.Boolean.pipe(Schema.catchDecoding(() => Effect.succeedNone)),
     ),
   }),
 );
 
-// Text that does not parse decodes to no fields, so the workspace keeps its defaults.
+// Text that does not parse decodes to no fields, so the settings keep their defaults.
 const readSaved = (text: string): typeof SavedSettings.Type =>
   Schema.decodeUnknownOption(SavedSettings)(text).pipe(Option.getOrElse(() => ({})));
-```
 
-`restore` writes each field `readSaved` returns, in one update. The boxes
-stay plain: the workspace writes them itself, so only the restore needs the
-check.
+// Each field the save holds, over the current settings, in one update.
+const restoreSaved = (text: string): void => {
+  Realm.update(app, (read, write) => {
+    write($settings, { ...read($settings), ...readSaved(text) });
+  });
+};
+```
 
 ## See also
 
-- [Reacting](https://pinna.frondruntime.dev/docs/state/reacting.md): `Realm.watch` and when its effect runs.
-- [Updates](https://pinna.frondruntime.dev/docs/state/updates.md): an effect that cannot be taken back runs after the update.
-- [Boxes and computed](https://pinna.frondruntime.dev/docs/state/boxes.md): a `Model` and its `$` fields.
-- [Testing](https://pinna.frondruntime.dev/docs/guides/testing.md): `testRealm`, and the dispose that finds a watch still running.
-- [Errors](https://pinna.frondruntime.dev/docs/guides/errors#fields-a-schema-refuses): what a schema reports for a field it refuses.
+- [Snapshots](snapshots.md): `$settings`, and a shape read as plain data.
+- [Stages](https://pinna.frondruntime.dev/docs/state/stages.md): a visible stage, shown and confirmed values.
+- [Change stream](changes.md): `Realm.onUpdate` and its records.
+- [Reacting](https://pinna.frondruntime.dev/docs/state/reacting.md): `Realm.watch` and `Realm.untracked`.
+- [Testing](https://pinna.frondruntime.dev/docs/guides/testing.md): `testRealm`, and the dispose that checks for a running watch.

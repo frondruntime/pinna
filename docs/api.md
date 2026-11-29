@@ -794,7 +794,7 @@ there too.
     only by a type, a removed state, or a throw at a check that already
     runs. A check that costs an allocation or a branch on a read, a write,
     or a recompute is not added for an edge: the edge gets one sentence
-    under "Some mistakes are not caught" (`docs/public/start/principles.md`),
+    under "Some mistakes are not caught" (`docs/public/start/why.md`),
     no code and no test. A mistake in the application's own logic gets
     nothing. Only the owner promotes an edge. Closing every imaginable
     misuse added code whose own states needed closing. Amended by 71: its
@@ -1339,7 +1339,7 @@ there too.
       not implied by this one.
     - **Edges recorded, not fixed** (ruling 67), each with one sentence
       under "Some mistakes are not caught" in
-      `docs/public/start/principles.md` and a test that pins the current
+      `docs/public/start/why.md` and a test that pins the current
       behavior: D2-3 and D2-4 (`Reaction.adopt` of the raw core from a
       derived value, and inside the reaction's own `trackPending` run), D3-3
       (`Model.restore` or `Collection.reconcile` from a nested watch's

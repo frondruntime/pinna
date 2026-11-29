@@ -128,7 +128,7 @@ export function loadNames(): Names {
 /**
  * Names the docs print for another library, which resolve in none of
  * Pinna's packages: MobX's hook in the translation table of
- * `start/mobx.md`, and Effect's `Atom.batch` in `start/principles.md`.
+ * `start/mobx.md`, and Effect's `Atom.batch` in `start/why.md`.
  */
 const foreign: ReadonlySet<string> = new Set([
   "useLocalObservable",

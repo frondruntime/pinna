@@ -5,7 +5,8 @@ description: Read when Pinna throws or logs a message. Every message Pinna and p
 
 This page lists every message Pinna and `@frondruntime/pinna-effect` throw or
 log, grouped by the call that causes it, with its `_tag` or `code`, the
-cause, and the fix.
+cause, and the fix. It holds no samples: each group names the page whose
+samples make the calls, so a case is shown once.
 [Errors and debugging](../guides/errors.md) covers where an error goes and
 how to find why a value recomputed.
 
@@ -30,14 +31,17 @@ how to find why a value recomputed.
 - Every message starts with `pinna: `, except the test realm's
   ([Testing](../guides/testing.md)).
 - A part in angle brackets is filled in. `<name>` is the value's `{ name }`.
-  Without one, a `read` or a `write` message prints `$observable`, and a
-  message from a computed value prints `a derived value`.
+  Without one, a `read`, a `write`, or a stage message prints `$observable`;
+  a cycle or a write while computing prints `a derived value`, and
+  `pinna/depth-rebuilt` prints `a computed value`.
 - A `read` or a `write` message puts the name in quotes, such as
   `read("count")`.
 
 ## Answers
 
 ### Reading and writing
+
+The calls are on [Updates](../state/updates.md) and [Boxes and computed](../state/boxes.md).
 
 | Error | Code | Answers |
 | --- | --- | --- |
@@ -46,11 +50,13 @@ how to find why a value recomputed.
 | `pinna: write inside Realm.update` | `pinna/write-outside-update` | A `write` kept past its update. |
 | `pinna: Source.peek runs where reads are tracked, ...` | `pinna/peek-while-tracking` | `Source.peek` inside a computed value, a watch's select, or an autorun, where the result would go stale. Read with that place's `read`. |
 | `pinna: Source.peek runs inside a stage recipe, ...` | `pinna/peek-in-recipe` | `Source.peek` inside a stage recipe, where it would read the value from before the stage. Read through the recipe's own `read`. |
-| `pinna: <verb>(<name>) is handed an observable of another realm. ...` | `pinna/foreign-realm` | A `read` or a `write` of one realm given what another realm made. `<verb>` is `read`, `read.row`, `write`, `write.modify`, `write.upsert`, `write.remove`, `write.replaceAll`, or `write.changed`. A realm made with `Realm.make({ name })` is named in the message, such as `(realm "quotes", not "ui")`. Build each observable from the realm that reads it. |
+| `pinna: <verb>(<name>) is handed an observable of another realm. ...` | `pinna/foreign-realm` | A `read` or a `write` of one realm given what another realm made. `<verb>` is `read`, `read.row`, `write`, `write.modify`, `write.upsert`, `write.remove`, `write.replaceAll`, or `write.changed`. A realm made with `Realm.make({ name })` is named in the message, such as `(realm "inbox", not "app")`. Build each observable from the realm that reads it. |
 | `pinna: <call> needs a box, a computed value, or an atom` | `pinna/not-made-by-pinna` | `Source.onObserved`, `Source.observe`, or `Source.inspect` given a value Pinna did not make. |
-| `pinna: expected a box, a computed value, or an atom` | `pinna/not-made-by-pinna` | `useValues` given a value Pinna did not make. |
+| `pinna: expected a box, a computed value, or an atom` | `pinna/not-made-by-pinna` | `useValues`, `Source.peek`, or `Program.changes` given a value Pinna did not make. |
 
 ### Updates
+
+The calls are on [Updates](../state/updates.md).
 
 | Error | Code | Answers |
 | --- | --- | --- |
@@ -61,6 +67,8 @@ how to find why a value recomputed.
 | `pinna: <name> cannot write while it computes` | `pinna/write-while-computing` | A computed value that wrote, through a `write` kept from an update. |
 
 ### Stages
+
+The calls are on [Stages](../state/stages.md).
 
 | Error | Code | Answers |
 | --- | --- | --- |
@@ -84,10 +92,12 @@ how to find why a value recomputed.
 | `pinna: <name> is read while a stage evaluates it (cycle)` | `pinna/cycle` | A computed value that reads itself, read through a stage. |
 | `pinna: Stage.update cannot run in a computed value; ...` | `pinna/update-in-derivation` | As for `Realm.update`, with `Stage.update` or `Stage.apply` in its place, and the same for a watch's select or a selector. This precondition failure leaves the stage open. |
 | `pinna: Stage.read cannot run in a computed value; ...` | `pinna/update-in-derivation` | `Stage.read` or `Stage.realmRead` in a computed value, a watch's select, or a selector: a stage's reads are not tracked, so the derivation would go stale. |
-| `pinna: Stage.update recipes are synchronous; await outside, then Stage.update` | `pinna/async-recipe` | A `Stage.update` recipe that returned a promise. Its writes to the stage are put back. |
+| `pinna: Stage.update recipes are synchronous; await outside, then Stage.update` | `pinna/async-recipe` | A `Stage.update` recipe that returned a promise. Its writes to the stage are undone. |
 | `pinna: a Stage.update recipe returns nothing` | `pinna/recipe-returns-value` | A `Stage.update` recipe that returned a value other than `undefined` or a promise. |
 
 ### Drafts
+
+`write.modify` is on [Updates](../state/updates.md).
 
 | Error | Code | Answers |
 | --- | --- | --- |
@@ -102,12 +112,16 @@ how to find why a value recomputed.
 
 ### Declaring
 
+The calls are on [Boxes and computed](../state/boxes.md).
+
 | Error | Code | Answers |
 | --- | --- | --- |
 | `pinna: a name is a non-empty string` | `pinna/empty-name` | `{ name: "" }`, `Realm.update`'s included. |
 | `pinna: Box.make takes a value, not a schema; ...` | `pinna/box-takes-schema` | `Box.make` given an Effect schema. A box that checks a schema is `Box.schema` from `@frondruntime/pinna-effect`. |
 
 ### Computed values and watchers
+
+The calls are on [Boxes and computed](../state/boxes.md) and [Reacting](../state/reacting.md).
 
 | Error | Code | Answers |
 | --- | --- | --- |
@@ -122,27 +136,29 @@ how to find why a value recomputed.
 
 ### Collections
 
+The calls are on [Collections](../state/collections.md).
+
 | Error | Code | Answers |
 | --- | --- | --- |
 | `pinna: the collection key <key> appears twice` | `pinna/repeated-key` | A [collection](../state/collections.md)'s `write.replaceAll` given two rows of one key. Nothing is written. |
 | `pinna: a collection row cannot be undefined` | `pinna/undefined-row` | A collection made, or a `write.upsert` or `write.replaceAll`, given an `undefined` row, even where the row schema accepts `undefined`: `row(key)` and `read.row` return `undefined` for a missing key, so an `undefined` row would read as no row. Nothing is written. |
 | `pinna: reconcile: the key <key> appears twice` | `pinna/repeated-key` | `Collection.reconcile` given two items of one key in `next`. |
-| `pinna: <verb> on the collection a Collection.onRowChange listener is reporting; ...` | `pinna/row-listener-reentrant` | A listener that wrote the collection it listens to. `<verb>` is `write.upsert`, `write.remove`, or `write.replaceAll`. The write fails and is put back. |
+| `pinna: <verb> on the collection a Collection.onRowChange listener is reporting; ...` | `pinna/row-listener-reentrant` | A listener that wrote the collection it listens to. `<verb>` is `write.upsert`, `write.remove`, or `write.replaceAll`. The write fails and is undone. |
 | `pinna: Collection.onRowChange on the collection a Collection.onRowChange listener is reporting` | `pinna/row-listener-reentrant` | A listener that added another listener to the collection it listens to. |
-| `pinna: a Collection.onRowChange listener is synchronous and returns nothing` | `pinna/row-listener-returns-value` | A listener that returned a value, such as a promise. The write fails and is put back. |
+| `pinna: a Collection.onRowChange listener is synchronous and returns nothing` | `pinna/row-listener-returns-value` | A listener that returned a value, such as a promise. The write fails and is undone. |
 | `pinna: Collection.onRowChange needs a collection made by Pinna` | `pinna/not-made-by-pinna` | `Collection.onRowChange` given a value Pinna did not make. |
 | `pinna: retainedKeys takes a collection Pinna made` | `pinna/not-made-by-pinna` | `retainedKeys` from the testing entry given a value Pinna did not make. |
 
 ### Views
 
-`<view>` is the call that made the [view](../state/views.md), with its name when it has one: `View.ordered "byAmount"`, or `View.ordered`.
+`<view>` is the call that made the [view](../state/views.md), with its name when it has one: `View.ordered "timeline"`, or `View.ordered`.
 
 | Error | Code | Answers |
 | --- | --- | --- |
 | `pinna: <view> is disposed, so its <read> is no longer kept up to date` | `pinna/view-disposed` | A read through a view after `View.dispose` or `Realm.dispose`: `size`, `totalSize`, `keys`, `range`, `group`, or `groups`. Make a new view, or read the collection. |
-| `pinna: <view>'s compare finds the rows of keys <a> and <b> equal, and keys that are not both strings, numbers, or bigints cannot break the tie; break it in compare` | `pinna/view-tie` | `View.ordered`'s comparator returned 0 for two rows whose keys have no order. The write fails and is put back. |
-| `pinna: <view>'s compare returned <value>; it returns a negative number, zero, or a positive number` | `pinna/view-compare-result` | `View.ordered`'s comparator returned `NaN` or a non-number. The write fails and is put back. |
-| `pinna: <view> did not find the row of key <key> where <callbacks> placed it; ...` | `pinna/view-out-of-step` | A view's callbacks answered differently for a row than when it was placed, or the row was changed after it was written. `<callbacks>` names `compare`, `filter`, `compare and filter`, or `groupOf`. The write fails and is put back. Make the callbacks a function of the row alone, and write a new row instead of changing one. |
+| `pinna: <view>'s compare finds the rows of keys <a> and <b> equal, and keys that are not both strings, numbers, or bigints cannot break the tie; break it in compare` | `pinna/view-tie` | `View.ordered`'s comparator returned 0 for two rows whose keys have no order. The write fails and is undone. |
+| `pinna: <view>'s compare returned <value>; it returns a negative number, zero, or a positive number` | `pinna/view-compare-result` | `View.ordered`'s comparator returned `NaN` or a non-number. The write fails and is undone. |
+| `pinna: <view> did not find the row of key <key> where <callbacks> placed it; ...` | `pinna/view-out-of-step` | A view's callbacks answered differently for a row than when it was placed, or the row was changed after it was written. `<callbacks>` names `compare`, `filter`, `compare and filter`, `groupOf`, or `project`. The write fails and is undone. Make the callbacks a function of the row alone, and write a new row instead of changing one. |
 | `pinna: <call> cannot start while <stage> holds writes to its collection; ...` | `pinna/view-staged-rows` | `View.ordered`, `View.grouped`, or `View.totals` made while an open hidden stage has written the collection; a visible stage does not count. `<stage>` is `a stage` or `the stage "<name>"`. Make the view before the stage writes the collection, or after it is applied or dropped. |
 | `pinna: <view>.range takes whole numbers from 0, not <start> and <end>` | `pinna/view-range` | `range` given a negative, fractional, or non-finite rank. |
 | `pinna: View.ordered needs a collection made by Pinna` | `pinna/not-made-by-pinna` | `View.ordered`, `View.grouped`, or `View.totals` given a value Pinna did not make; the message names the call. |
@@ -152,17 +168,21 @@ A view is made where `Collection.onRowChange` can be called, and its creation th
 
 ### Snapshots
 
+The calls are on [Snapshots](../state/snapshots.md).
+
 | Error | Code | Answers |
 | --- | --- | --- |
 | `pinna: read.snapshot at <path> finds <what>; a shape holds boxes, collections, Model.Schema instances, ...` | `pinna/snapshot-not-state` | A [snapshot](../state/snapshots.md)'s shape holds a computed value, an atom, a `Model.Class` instance, or a plain value at `<path>`, or a collection holds a `Model.Class` row. Put the boxes a computed value reads in the shape, and a `Model.Class` instance's boxes by name. `write.restore` throws the same for its shape. |
 | `pinna: read.snapshot at <path> reaches an object that holds it; a shape is a tree` | `pinna/snapshot-cycle` | A shape that holds itself. `write.restore` throws the same. |
-| `pinna: write.restore at <path> takes <expected>, and the data holds <what>` | `pinna/restore-shape` | The data at `<path>` is not the shape's form: an object for an object, an array of the same length for an array, an array of rows for a collection, a model's data or an instance of its class for a `Model.Schema`. The restore's writes are put back. |
+| `pinna: write.restore at <path> takes <expected>, and the data holds <what>` | `pinna/restore-shape` | The data at `<path>` is not the shape's form: an object for an object, an array of the same length for an array, an array of rows for a collection, a model's data or an instance of its class for a `Model.Schema`. The restore's writes are undone. |
 | `pinna: write.restore at <path> takes the shape's keys exactly; the data lacks "<key>", and the data adds "<key>"` | `pinna/restore-shape` | The data at `<path>` misses a key of the shape or adds one. Restore a smaller shape for a partial restore. |
 | `pinna: write.restore at <path> cannot key a data row: the collection's keyOf throws on it; ...` | `pinna/restore-shape` | A collection whose `keyOf` calls a method of a `Model.Schema` row, which the row's data lacks. Key rows by a plain field, which the data holds under the same name. |
 | `pinna: write.restore at <path> finds "<key>" of the <Class> held there different in the data; ...` | `pinna/restore-plain-field` | A plain field of a `Model.Schema` that the data, or an instance standing in for it, holds differently, or holds where the other leaves an optional field out. A plain field is never written after the model is made: restore into a model whose plain fields match, or make a new one with `Model.decode`. Also `Model.restore` for a decoded input whose plain field differs from the held instance's. |
 | `pinna: write.restore at <path>[key <key>] adds a model row from plain data; a restore never makes a model. ...` | `pinna/restore-cannot-make-row` | A collection of `Model.Schema` rows that lacks `<key>`, given plain data for it. Pass the instance in the data, made with `Model.decode` or `make`, or decode the whole input with `Model.restore`. |
 
 ### Change stream
+
+The calls are on [Change stream](../state/changes.md).
 
 | Error | Code | Answers |
 | --- | --- | --- |
@@ -171,11 +191,13 @@ A view is made where `Collection.onRowChange` can be called, and its creation th
 | `pinna: write.revert needs the row under <key> of <collection> to be the record's after, and it changed since; ...` | `pinna/record-not-applicable` | The same for a row the record changed: the row held under `<key>` is not the record's `after` (`before` for `write.replay`), by `Object.is`, absent counted as `undefined`. Nothing is written. |
 | `pinna: write.revert needs the key order of <collection> to be the record's after, and it changed since; ...` | `pinna/record-not-applicable` | The same for a key order the record moved, compared key by key. Nothing is written. |
 | `pinna: write.revert cannot apply a record whose update added a Collection.onRowChange listener to <collection>: ...` | `pinna/record-not-applicable` | A record of a `Realm.update` inside which `Collection.onRowChange` added a listener, whether or not the update changed rows. The record holds what the new listener wrote as it heard the rows held, and its `before` holds that state from before the listener existed, so restoring it leaves a running listener with state that does not match the rows. Add listeners at rest, outside an update: the record of that registration restores. A view is in no record and is never refused. `write.replay` throws the same. |
-| `pinna: write.revert wrote the row under <key> of <collection>, and a Collection.onRowChange listener added after the record changed it as it heard the restore of another collection; ...` | `pinna/record-not-applicable` | `write.revert` or `write.replay` of a record that lists two or more collections, where a `Collection.onRowChange` listener added after the record, hearing a later collection's restore, wrote a row the record lists, or a key order it moved, in a collection restored before. Each collection is compared, by `Object.is`, with what its own restore left once all are written; writing it again would run its later listeners again, so the restore throws rather than land a value the record does not hold. Reads `the key order` for a moved order. Every write the call made is put back. Stop that listener before the restore, or apply the change with `Realm.update`. |
+| `pinna: write.revert wrote the row under <key> of <collection>, and a Collection.onRowChange listener added after the record changed it as it heard the restore of another collection; ...` | `pinna/record-not-applicable` | `write.revert` or `write.replay` of a record that lists two or more collections, where a `Collection.onRowChange` listener added after the record, hearing a later collection's restore, wrote a row the record lists, or a key order it moved, in a collection restored before. Each collection is compared, by `Object.is`, with what its own restore left once all are written; writing it again would run its later listeners again, so the restore throws rather than land a value the record does not hold. Reads `the key order` for a moved order. Every write the call made is undone. Stop that listener before the restore, or apply the change with `Realm.update`. |
 | `pinna: write.replay needs <collection> to hold the rows its Collection.onRowChange listener heard when it was added, and they changed since; ...` | `pinna/record-not-applicable` | `write.replay` or `write.revert` of the record a listener added at rest made, while the collection holds other rows or another key order than the ones that listener first heard. Apply records in the order they landed. Nothing is written. |
-| `pinna: write.replay needs the row under <key> of <collection>, which neither the record nor the collection holds; ...` | `pinna/record-not-applicable` | A key the record's order needs that neither its rows nor the collection hold. The check above runs first, so a record applied in order never meets it. Every write the call made is put back. |
+| `pinna: write.replay needs the row under <key> of <collection>, which neither the record nor the collection holds; ...` | `pinna/record-not-applicable` | A key the record's order needs that neither its rows nor the collection hold. The check above runs first, so a record applied in order never meets it. Every write the call made is undone. |
 
 ### Disposal
+
+The calls are on [Realms](../state/realms.md).
 
 | Error | Code | Answers |
 | --- | --- | --- |
@@ -185,9 +207,11 @@ A view is made where `Collection.onRowChange` can be called, and its creation th
 
 ### Testing
 
+The calls are on [Testing](../guides/testing.md).
+
 | Error | Code | Answers |
 | --- | --- | --- |
-| `The test realm is not at rest: <problems>.` | `pinna/test-realm-not-at-rest` | A `testRealm` disposed with a watch, an autorun, an observer, or a hook still running. The realm is disposed anyway, so the next use of it throws `pinna/realm-disposed`. Stop each in the test. |
+| `The test realm is not at rest: <problems>.` | `pinna/test-realm-not-at-rest` | A `testRealm` disposed with a watch, an autorun, a `Source.observe`, a `Collection.onRowChange` listener, a view, a `Realm.onUpdate` listener, or a stage still running. The realm is disposed anyway, so the next use of it throws `pinna/realm-disposed`. Stop each in the test. |
 
 ### Internal
 
@@ -203,6 +227,8 @@ through a bug in Pinna. Report one with its stack.
 
 ### React
 
+The hooks are on [Hooks](../react/hooks.md).
+
 | Error | Code | Answers |
 | --- | --- | --- |
 | `pinna: useRealm and useSelect need a RealmProvider above the component` | `pinna-react/no-provider` | `useRealm` or `useSelect` with no `RealmProvider` above. `useValue` and `useValues` need none. |
@@ -211,9 +237,11 @@ through a bug in Pinna. Report one with its stack.
 
 ## With Effect
 
+The calls are on [Schema-checked boxes](../effect/boxes.md), [Classes](../effect/classes.md), and [Programs](../effect/programs.md).
+
 | Error | Code | Answers |
 | --- | --- | --- |
-| `pinna: the box rejects this value: ...` | `_tag` `ValueRejectedError` | A write the schema refused: `reason` says why, and `cause` is the `Schema.SchemaError`. The update rolled back. |
+| `pinna: the box rejects this value: ...` | `_tag` `ValueRejectedError` | A write the schema refused: `reason` says why, and `cause` is the `Schema.SchemaError`. The update is undone. |
 | `pinna: Todo.a and Todo.b both read "key"; rename one` | `pinna-effect/wire-key-twice` | Two fields under one wire key, thrown when the class is defined. |
 | `pinna: Todo.realm reads "realm", ...` | `pinna-effect/field-named-realm` | A field whose wire key is `realm`, which the instance holds. Rename the field. |
 | `pinna: Todo.__proto__ cannot hold a plain field, ...` | `pinna-effect/reserved-field-name` | A plain field named `__proto__`, whose value would be lost on decode because assignment sets the prototype. Rename the field, or declare it `$__proto__` as a box field. |
@@ -233,3 +261,4 @@ through a bug in Pinna. Report one with its stack.
 - [Updates](../state/updates.md): what an update undoes when it throws.
 - [Collections](../state/collections.md): the writes that report a repeated key.
 - [Classes](../effect/classes.md): the naming errors a `Model.Schema` throws when it is defined.
+- [Testing](../guides/testing.md): what the test realm's dispose reports.

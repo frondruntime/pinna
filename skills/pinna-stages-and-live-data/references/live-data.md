@@ -1,323 +1,221 @@
-# Live data: Example, Rules
+# Live data
 
 <!-- Generated in the Pinna repository (github.com/frondruntime/pinna) by scripts/skills/build.ts; a change goes there, not in this file. -->
-From docs/public/guides/live-data.md, its sections "Example", "Rules", "See also".
+From docs/public/guides/live-data.md.
 
-Sections: Example, Rules, See also.
+Sections: Example, Rules, With Effect, See also.
 
 ## Example
 
-A quote feed keeps one row per symbol, written from a WebSocket. The server
-sends a snapshot of every quote when the socket opens, then one change per
-message. The parser checks each message by hand, builds new objects with
-the fields a quote has, and returns `undefined` for anything else.
+The chat's messages arrive over a WebSocket: a history when it opens, then
+one event per message sent or deleted. The socket is open while something
+observes the feed, and reconnects after a drop.
 
 ```ts
-interface Quote {
-  readonly symbol: string;
-  readonly bid: number;
-  readonly ask: number;
-}
+import { Atom, Computed, Realm } from "@frondruntime/pinna";
+import { $messages } from "./messages.ts";
+import { app } from "./realm.ts";
+import { $connection } from "./state.ts";
 
-type QuoteMessage =
-  | { readonly type: "snapshot"; readonly quotes: ReadonlyArray<Quote> }
-  | { readonly type: "upsert"; readonly quote: Quote }
-  | { readonly type: "delete"; readonly symbol: string };
+const chatUrl = "wss://example.com/chat";
 
-const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === "object" && value !== null;
+// Stands for the socket: observing a value below that reads it opens it.
+const $socket = Atom.make(app);
 
-const isPrice = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
-
-// A new object with a quote's fields alone, or undefined.
-const toQuote = (value: unknown): Quote | undefined => {
-  if (!isRecord(value)) {
-    return undefined;
-  }
-  const { symbol, bid, ask } = value;
-  return typeof symbol === "string" && isPrice(bid) && isPrice(ask)
-    ? { symbol, bid, ask }
-    : undefined;
-};
-
-// The message in `data`, or undefined. A snapshot that repeats a symbol is
-// no message: `write.replaceAll` would throw on it.
-const parseMessage = (data: unknown): QuoteMessage | undefined => {
-  let value: unknown;
-  try {
-    value = JSON.parse(String(data));
-  } catch {
-    return undefined;
-  }
-  if (!isRecord(value)) {
-    return undefined;
-  }
-  const { type, quotes, quote, symbol } = value;
-  if (type === "snapshot" && Array.isArray(quotes)) {
-    const parsed: Array<Quote> = [];
-    const seen = new Set<string>();
-    for (const item of quotes) {
-      const next = toQuote(item);
-      if (next === undefined || seen.has(next.symbol)) {
-        return undefined;
-      }
-      seen.add(next.symbol);
-      parsed.push(next);
-    }
-    return { type, quotes: parsed };
-  }
-  if (type === "upsert") {
-    const next = toQuote(quote);
-    return next === undefined ? undefined : { type, quote: next };
-  }
-  if (type === "delete" && typeof symbol === "string") {
-    return { type, symbol };
-  }
-  return undefined;
-};
-```
-
-The socket is open while something observes the feed. A private atom stands
-for the socket, and `$status`, `$symbols`, and each `quote(symbol)` read it,
-so the first observer of any of them runs `connect`, and the last one
-leaving runs its cleanup, which closes the socket and cancels a pending
-reconnect. A hook on `keys` would miss a reader of one row: `row(key)` never
-reads `keys`.
-
-```ts
-import { Atom, Box, Collection, Computed, Model, Realm, Source } from "@frondruntime/pinna";
-
-type Status = "connecting" | "open" | "closed";
-
-const quotesUrl = "wss://example.com/quotes";
-
-class QuoteFeed extends Model.Class {
-  // Stands for the socket: observing any public field below opens it.
-  private readonly $socket = Atom.make(this.realm);
-  private readonly $state = Box.make<Status>(this.realm, "closed");
-  private readonly $rows = Collection.make(this.realm, {
-    keyOf: (quote: Quote) => quote.symbol,
-    // A snapshot builds new objects; a quote with the same prices is kept.
-    equals: (previous, next) => previous.bid === next.bid && previous.ask === next.ask,
-  });
-
-  readonly $status = Computed.make(this.realm, (read) => {
-    read(this.$socket);
-    return read(this.$state);
-  });
-
-  readonly $symbols = Computed.make(this.realm, (read) => {
-    read(this.$socket);
-    return read(this.$rows.keys);
-  });
-
-  readonly quote = Computed.fn(this.realm, (read, symbol: string) => {
-    read(this.$socket);
-    return read.row(this.$rows, symbol);
-  });
-
-  constructor(realm: Realm) {
-    super(realm);
-    Source.onObserved(this.$socket, () => this.connect());
-  }
-
-  // Opens the socket, and reopens it after each drop: 0.5 s after the
-  // first, doubling up to 30 s, back to 0.5 s once a message arrives.
-  // Returns what closes it. The state lives in this call, so a socket from
-  // an earlier observation never schedules a reconnect.
-  private connect(): () => void {
-    let socket: WebSocket | undefined;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    let attempt = 0;
-    const open = () => {
-      this.setStatus("connecting");
-      const next = new WebSocket(quotesUrl);
-      next.onopen = () => {
-        this.setStatus("open");
-      };
-      next.onmessage = (event: MessageEvent) => {
-        attempt = 0;
-        this.receive(event.data);
-      };
-      next.onclose = () => {
-        this.setStatus("closed");
-        timer = setTimeout(open, Math.min(30_000, 500 * 2 ** attempt));
-        attempt++;
-      };
-      socket = next;
-    };
-    open();
-    return () => {
-      clearTimeout(timer);
-      if (socket !== undefined) {
-        socket.onclose = null;
-        socket.close();
-      }
-    };
-  }
-
-  private setStatus(status: Status): void {
-    Realm.update(this.realm, (_read, write) => write(this.$state, status));
-  }
-
-  private receive(data: unknown): void {
-    const message = parseMessage(data);
-    if (message === undefined) {
-      // The host's error sink, which a realm made without onError uses too.
-      reportError(new TypeError("quotes: dropped a message that is not one"));
-      return;
-    }
-    // One update per message: a reader sees all of it or none of it.
-    Realm.update(this.realm, (_read, write) => {
-      switch (message.type) {
-        case "snapshot":
-          // A quote equal to the one held keeps its row and notifies nobody.
-          return write.replaceAll(this.$rows, message.quotes);
-        case "upsert":
-          return write.upsert(this.$rows, message.quote, { at: "end" });
-        case "delete":
-          return write.remove(this.$rows, message.symbol);
-      }
-    });
-  }
-}
-```
-
-A watch, an autorun, `Source.observe`, or a mounted `useValue(feed.$symbols)` opens
-the socket.
-
-```ts
-import { Realm } from "@frondruntime/pinna";
-
-const realm = Realm.make();
-const feed = new QuoteFeed(realm);
-
-// The first observer opens the socket; stopping the last one closes it.
-const stop = Realm.watch(
-  realm,
-  (read) => read(feed.$status),
-  (status) => {
-    console.log(`quotes: ${status}`);
+// The socket's state, read through the atom.
+const $status = Computed.make(
+  app,
+  (read) => {
+    read($socket);
+    return read($connection);
   },
+  { name: "status" },
 );
+
+// One room's messages, read through the atom.
+const messagesIn = Computed.fn(
+  app,
+  (read, roomId: string) => {
+    read($socket);
+    return read($messages.rows).filter((message) => message.roomId === roomId);
+  },
+  { name: "messagesIn" },
+);
+
+const setConnection = (state: "connecting" | "open" | "closed") => {
+  Realm.update(app, (_read, write) => write($connection, state));
+};
+
+const receive = (data: unknown) => {
+  const event = parseEvent(data);
+  if (event === undefined) {
+    // The host's error sink, which a realm made without onError uses too.
+    reportError(new TypeError("chat: dropped an event that is not one"));
+    return;
+  }
+  // One update per event: a reader sees all of it or none of it.
+  Realm.update(app, (_read, write) => {
+    switch (event.type) {
+      case "history":
+        // A message equal to the one held keeps its row and notifies nobody.
+        return write.replaceAll($messages, event.messages);
+      case "message":
+        return write.upsert($messages, event.message, { at: "end" });
+      case "deleted":
+        return write.remove($messages, event.id);
+    }
+  });
+};
+```
+```ts
+import { Source } from "@frondruntime/pinna";
+
+// Opens the socket, and reopens it after each drop: 0.5 s after the first,
+// doubling up to 30 s, back to 0.5 s once an event arrives. Returns what
+// closes it. The state lives in this call, so a socket from an earlier
+// observation never schedules a reconnect.
+const connect = () => {
+  let socket: WebSocket | undefined;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let attempt = 0;
+  const open = () => {
+    setConnection("connecting");
+    const next = new WebSocket(chatUrl);
+    next.onopen = () => {
+      setConnection("open");
+    };
+    next.onmessage = (event: MessageEvent) => {
+      attempt = 0;
+      receive(event.data);
+    };
+    next.onclose = () => {
+      setConnection("closed");
+      timer = setTimeout(open, Math.min(30_000, 500 * 2 ** attempt));
+      attempt++;
+    };
+    socket = next;
+  };
+  open();
+  return () => {
+    clearTimeout(timer);
+    if (socket !== undefined) {
+      socket.onclose = null;
+      socket.close();
+    }
+    // $canSend reads $connection without observing the feed: it must not
+    // stay "open" once the socket is closed.
+    setConnection("closed");
+  };
+};
+
+Source.onObserved($socket, connect);
 ```
 
-A request is the same shape without a socket. An `AbortController` cancels
-the request a newer one replaces, and `Collection.reconcile` keeps each unchanged row's
-instance, so a refetch that changed nothing notifies nobody. The parser
-reuses `isRecord` and `isPrice` from the first sample and throws on a body
-that does not fit, and the status ends in `"failed"`.
+A request without a socket takes the same shape: a newer request aborts the
+older one, and `Collection.reconcile` keeps unchanged members' objects.
 
 ```ts
-import { Box, Collection, Model, Realm } from "@frondruntime/pinna";
-
-interface Position {
-  readonly id: string;
-  readonly symbol: string;
-  readonly quantity: number;
-}
+import { Box, Collection, Realm } from "@frondruntime/pinna";
+import { app } from "./realm.ts";
 
 type Load =
   | { readonly state: "loading" }
   | { readonly state: "loaded" }
   | { readonly state: "failed"; readonly error: unknown };
 
-const positionsUrl = "https://example.com/positions";
+const membersUrl = "https://example.com/members";
 
-const toPosition = (value: unknown): Position => {
+interface Member {
+  readonly id: string;
+  readonly name: string;
+}
+
+const $members = Box.make<ReadonlyArray<Member>>(app, [], { name: "members" });
+
+const $membersLoad = Box.make<Load>(app, { state: "loading" }, { name: "membersLoad" });
+
+const toMember = (value: unknown): Member => {
   if (isRecord(value)) {
-    const { id, symbol, quantity } = value;
-    if (typeof id === "string" && typeof symbol === "string" && isPrice(quantity)) {
-      return { id, symbol, quantity };
+    const { id, name } = value;
+    if (typeof id === "string" && typeof name === "string") {
+      return { id, name };
     }
   }
-  throw new TypeError("positions: a row is not a position");
+  throw new TypeError("members: a row is not a member");
 };
 
-class Positions extends Model.Class {
-  readonly $rows = Box.make<ReadonlyArray<Position>>(this.realm, []);
-  readonly $load = Box.make<Load>(this.realm, { state: "loading" });
-  private controller: AbortController | undefined;
+let controller: AbortController | undefined;
 
-  // Loads the account's positions. A newer call aborts this one, and an
-  // aborted call writes nothing, so the last call wins. The rows stay on
-  // screen while the next ones load.
-  async refresh(account: string): Promise<void> {
-    this.controller?.abort();
-    const controller = new AbortController();
-    this.controller = controller;
-    Realm.update(this.realm, (_read, write) => write(this.$load, { state: "loading" }));
-    try {
-      const response = await fetch(`${positionsUrl}/${encodeURIComponent(account)}`, {
-        signal: controller.signal,
-      });
-      if (!response.ok) {
-        throw new Error(`positions: the server answered ${response.status}`);
-      }
-      const body: unknown = await response.json();
-      if (!Array.isArray(body)) {
-        throw new TypeError("positions: the body is not a list");
-      }
-      const next = body.map(toPosition);
-      if (controller.signal.aborted) {
-        return;
-      }
-      Realm.update(this.realm, (read, write) => {
-        // Unchanged positions keep their instance; nothing changed keeps the array.
-        write(
-          this.$rows,
-          Collection.reconcile(read(this.$rows), next, {
-            keyOf: (position) => position.id,
-            equals: (previous, current) =>
-              previous.symbol === current.symbol && previous.quantity === current.quantity,
-          }),
-        );
-        write(this.$load, { state: "loaded" });
-      });
-    } catch (error) {
-      // An aborted fetch rejects too; the newer call owns the status.
-      if (controller.signal.aborted) {
-        return;
-      }
-      Realm.update(this.realm, (_read, write) => write(this.$load, { state: "failed", error }));
+// Loads a room's members. A newer call aborts this one, and an aborted call
+// writes nothing, so the last call wins. The members stay on screen while
+// the next ones load.
+const refreshMembers = async (roomId: string): Promise<void> => {
+  controller?.abort();
+  const current = new AbortController();
+  controller = current;
+  Realm.update(app, (_read, write) => write($membersLoad, { state: "loading" }));
+  try {
+    const response = await fetch(`${membersUrl}/${encodeURIComponent(roomId)}`, {
+      signal: current.signal,
+    });
+    if (!response.ok) {
+      throw new Error(`members: the server answered ${response.status}`);
     }
+    const body: unknown = await response.json();
+    if (!Array.isArray(body)) {
+      throw new TypeError("members: the body is not a list");
+    }
+    const next = body.map(toMember);
+    if (current.signal.aborted) {
+      return;
+    }
+    Realm.update(app, (read, write) => {
+      // Unchanged members keep their object; nothing changed keeps the array.
+      write(
+        $members,
+        Collection.reconcile(read($members), next, {
+          keyOf: (member) => member.id,
+          equals: (previous, latest) => previous.name === latest.name,
+        }),
+      );
+      write($membersLoad, { state: "loaded" });
+    });
+  } catch (error) {
+    // An aborted fetch rejects too; the newer call owns the status.
+    if (current.signal.aborted) {
+      return;
+    }
+    Realm.update(app, (_read, write) => write($membersLoad, { state: "failed", error }));
   }
-}
+};
 ```
 
 ## Rules
 
-- Write each message in one update. A reader then sees a snapshot whole or
-  not at all; a write per row would show every row in between.
-- Write a snapshot through `write.replaceAll` on a collection with `equals`.
-  An unchanged row keeps its instance, so a reconnect that sends the same
-  quotes reruns no reader. `write.replaceAll` throws on a repeated key and
-  writes nothing, so reject one at the boundary.
-- Await a request, then write its result in an update of its own: an update
-  is synchronous ([Updates](https://pinna.frondruntime.dev/docs/state/updates.md)).
-- Check that a request was not aborted before writing its result or its
-  failure. An aborted `fetch` rejects, and without the check the older
-  request's failure overwrites the newer one's `"loading"`.
-- The hook writes `"connecting"`, in an update. The cleanup writes nothing,
-  so rows and status stay as last written while nothing observes the feed,
-  and the next snapshot replaces the rows.
-- Keep a connection's state inside the call that opens it, and detach the
-  socket's `onclose` before closing it, so a socket from an earlier
-  observation schedules no reconnect.
-- A message the parser drops goes to the host's `reportError`, where a realm
-  made without `onError` also reports. A realm made with `onError` does not
-  see it.
+- Hang `Source.onObserved` on an atom that `$status` and `messagesIn` read,
+  not on `$messages.keys`: `row(key)` never reads `keys`, so a hook there
+  misses a reader of one row.
+- Write each event in one update, and a history through `write.replaceAll`
+  on a collection with `equals`: a reader sees a history whole, and an
+  unchanged row keeps its object, so a reconnect reruns no reader.
+- Write `"connecting"` in the hook and `"closed"` in the cleanup:
+  `$canSend` reads the state without observing the feed, and would offer
+  Send on a closed socket if `"open"` stayed.
+- Keep a connection's state inside the call that opens it, and detach
+  `onclose` before closing, so a socket from an earlier observation
+  schedules no reconnect.
+- Check `signal.aborted` before writing a result or a failure: an aborted
+  `fetch` rejects, and its failure would overwrite the newer request's
+  `"loading"`.
 
-`Source.onObserved` and atoms are on [Lifecycles](lifecycles.md), the
-writes to a collection on [Collections](https://pinna.frondruntime.dev/docs/state/collections.md), and
-`Collection.reconcile` on [Updates](https://pinna.frondruntime.dev/docs/state/updates.md).
+## With Effect
+
+`Program.fromStream` ([Programs](https://pinna.frondruntime.dev/docs/effect/programs.md)) feeds a value from
+an Effect stream that owns the socket.
 
 ## See also
 
-- [Lifecycles](lifecycles.md): `Source.onObserved`, atoms, and `Source.observe`.
-- [Collections](https://pinna.frondruntime.dev/docs/state/collections.md): `keys`, `row(key)`, and `equals`.
-- [Updates](https://pinna.frondruntime.dev/docs/state/updates.md): what an update undoes when it throws.
-- [Programs](https://pinna.frondruntime.dev/docs/effect/programs.md): `Program.changes`, `Program.watchScoped`, `Program.fromStream`, and who owns a feed.
-- [Classes](https://pinna.frondruntime.dev/docs/effect/classes.md): `Model.Schema`, `Model.boxField`, and `Model.decode`.
+- [Lifecycles](lifecycles.md): `Source.onObserved`, atoms, `Source.observe`.
+- [Collections](https://pinna.frondruntime.dev/docs/state/collections.md): `write.replaceAll`, `equals`, `Collection.reconcile`.
+- [Updates](https://pinna.frondruntime.dev/docs/state/updates.md): an update is synchronous.
 - [Hooks](https://pinna.frondruntime.dev/docs/react/hooks.md): `useValue` and a list that rerenders one row.

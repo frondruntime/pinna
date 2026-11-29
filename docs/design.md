@@ -1843,11 +1843,11 @@ own `description` states.
 
 | Skill | Hub | References |
 | --- | --- | --- |
-| `pinna-overview` | "Where each call lives": every module and member, what `read` and `write` hand out, the hooks, the testing entry, and a task-to-call-and-skill table (ruling 77) | none |
-| `pinna-state` | rules 1 to 6 (models without Effect, collections, views, row listeners, reconcile), rule 10, `read.row` | `start/index`, `state/boxes`, `state/updates` (to "Stages", and "Effects after the update"), `state/collections`, `state/views`, `guides/row-indexes`, `state/reacting`, `start/principles` |
+| `pinna-overview` | "Where each call lives": every module and member, what `read` and `write` hand out, the hooks, the testing entry, and a task-to-call-and-skill table (ruling 77) | `start/why` |
+| `pinna-state` | rules 1 to 6 (models without Effect, collections, views, row listeners, reconcile), rule 10, `read.row` | `start/index`, `state/realms`, `state/boxes`, `state/updates` (to "Stages", and "Effects after the update"), `state/collections`, `state/views`, `state/reacting` |
 | `pinna-react-components` | rule 9, "In a component", "No lint rule" | `react/hooks` |
 | `pinna-with-effect` | rule 4, the Effect bullets of rules 6, 7, 8, 12, and rule 9 | `effect/boxes`, `effect/classes`, `effect/collections`, `effect/equality`, `effect/programs` (two parts), `guides/live-data` ("With Effect") |
-| `pinna-stages-and-live-data` | rules 7, 8, 9 | `state/updates` ("Stages", "Visible stages"), `state/lifecycles`, `guides/live-data`, `guides/async-state` |
+| `pinna-stages-and-live-data` | rules 7, 8, 9 | `state/stages`, `state/lifecycles`, `guides/live-data`, `guides/async-state` |
 | `pinna-saving-and-history` | rules 11, 12 | `state/snapshots`, `guides/saving`, `state/changes` |
 | `pinna-testing-and-errors` | "In a test", "When it throws" | `guides/testing`, `effect/programs` ("Testing"), `reference/errors`, `guides/errors` |
 | `pinna-from-mobx` | "MobX habits that do not carry over" | `start/mobx` |

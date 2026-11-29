@@ -1,81 +1,72 @@
 ---
 title: Coming from MobX
-description: Read when moving an app from MobX. Find the Pinna call for each MobX one, and the habits that do not carry over.
+description: Read when moving an app from MobX. The chat's composer as a MobX store and as a Pinna model, the Pinna call for each MobX one, and the habits that do not carry over.
 ---
 
 ## Example
 
-A cart in MobX: an observable class, a getter, an action, a reaction, and an
-`observer` component.
+The chat's composer in MobX: an observable class, a getter, two actions, a
+reaction, and an `observer` component.
 
-<!-- region mobx.tsx#mobx -->
+<!-- region chat/mobx.tsx#mobx -->
 
-The same cart in Pinna. The fields that change are boxes, named with `$`. The
-getter is a computed value, the action a method that calls `Realm.update`, the
-reaction a `Realm.watch`. The component reads with `useValue` and needs no wrapper.
-The cart is a `Model` made from a realm, so a test or a screen can make one of
-its own.
+In Pinna the same composer is the `Chat` model: the fields that change are
+boxes named with `$`, the getter is a computed value, and each action calls
+`Realm.update`.
 
-<!-- region mobx.tsx#pinna -->
+<!-- region chat/model.ts#chat -->
 
 ## Rules
 
-- Nothing is read by property access. `store.total` becomes
-  `read(cart.$total)` in a place, or `useValue(cart.$total)` in a component.
-- Nothing is written by assignment. `store.quantity += 1` becomes
-  `write(cart.$quantity, ...)` in a `Realm.update`.
-- There are no deep proxies. A box holds plain data, replaced whole or through
-  `write.modify`. A keyed list is a collection, tracked row by row: see
-  [Collections](../state/collections.md).
-- An update is synchronous and atomic. An update that throws is undone: every
-  write before the throw in the same update is taken back.
-- There is no global state. Every observable belongs to the realm that made
-  it, as with `configure({ isolateGlobalState: true })` for every store.
-- `Realm.watch` runs for changes, not for the current value. Where MobX passes
-  `fireImmediately: true` to `reaction`, pass `{ immediate: true }`: the
-  effect also runs at the call, with `previous` `undefined`.
-- `flow` has no counterpart: `await` outside, then one `Realm.update` per step. For
-  cancellation, write the work as an Effect program.
-- A `Realm.autorun` writes through `Realm.update`, whose reads do not subscribe it.
-- `toJS` is not needed: values are plain data already.
+- Read through `read` and write through `write`, never by property access or
+  assignment: `store.hasText` becomes `read(chat.$hasText)` or
+  `useValue(chat.$hasText)`, an assignment `write.modify(chat.$composer, ...)`
+  in a `Realm.update`. A read is tracked only through a `read` it is handed.
+- A box holds plain data and belongs to one realm: there are no deep proxies
+  (a keyed list is a [collection](../state/collections.md)) and no global state,
+  so two realms share no batch, tracking, or watcher.
+- `Realm.watch` runs for changes only. Where MobX passes `fireImmediately: true`,
+  pass `{ immediate: true }`.
+- `flow` has no counterpart: `await` outside, then one `Realm.update` per step,
+  checking an `AbortController` before each write ([Live data](../guides/live-data.md)).
 
 ## Answers
 
 | MobX | Pinna |
 | --- | --- |
 | `observable.box` | `Box.make(realm, initial)` |
-| `makeAutoObservable`, `makeObservable`, `@observable` | `class X extends Model` with `$` fields made by `Box.make(this.realm, ...)` and `Computed.make(this.realm, ...)`; with Effect, `Model.boxField(schema)` in a `Model.Schema` |
+| `makeAutoObservable`, `makeObservable`, `@observable` | `class X extends Model.Class` with `$` fields; with Effect, `Model.boxField(schema)` in a `Model.Schema` |
 | `observable` arrays and objects | a `Box.make` of plain data, written whole or through `write.modify` |
 | `ObservableMap` | `Collection.make(realm, { keyOf })`, or a box of an array written through `Collection.reconcile`; with Effect, a `Model.collectionField` |
 | `computed`, a getter | `Computed.make(realm, (read) => ...)` |
 | `computedFn` (mobx-utils) | `Computed.fn` |
 | `action`, `runInAction` | `Realm.update(realm, (read, write) => ...)` |
+| `flow` | an `async` function that awaits outside and opens one `Realm.update` per step |
 | `reaction(select, effect)` | `Realm.watch(realm, (read) => ..., effect)` |
 | `autorun` | `Realm.autorun(realm, (read) => ...)` |
-| `when`, a `reaction` with `delay` | a `Realm.watch`; with Effect, `Program.changes($x)` and an Effect `Stream` |
+| `when`, a `reaction` with `delay` | a `Realm.watch`; with Effect, `Program.changes($x)` |
 | `untracked` | `Realm.untracked(realm, (read) => ...)` |
-| `onBecomeObserved`, `onBecomeUnobserved` | `Source.onObserved($x, start)`: `start` runs when `$x` gains its first observer and returns the cleanup, which runs when the last leaves; `Source.onObserved` returns the function that removes the hook |
+| `onBecomeObserved`, `onBecomeUnobserved` | `Source.onObserved($x, start)` ([Lifecycles](../state/lifecycles.md)) |
 | `computed({ keepAlive: true })` | `Source.observe($x)`, released when done |
 | `createAtom` | `Atom.make(realm)` |
-| `fromPromise` (mobx-utils) | `Computed.fromPromise(realm, () => promise, initial)`, with a status union of the application's own in place of `state` and `case` ([Async state](../guides/async-state.md)) |
+| `fromPromise` (mobx-utils) | `Computed.fromPromise(realm, (signal) => fetch(url, { signal }), initial)` ([Async state](../guides/async-state.md)) |
 | `fromStream`, `fromResource` (mobx-utils) | `Program.fromStream` from `pinna-effect` |
 | `trace`, `getDependencyTree` | `Source.inspect($x)` |
 | `onReactionError` | `Realm.make({ onError })` |
-| `observer(Component)` | `useValue($x)` for each value the component shows |
+| `observer(Component)` | nothing: `useValue($x)` for each value the component shows |
 | `useLocalObservable` | `useState(() => Box.make(realm, ...))`, with the realm from `useRealm()` |
+| `toJS` | nothing: a box holds plain data |
 
 ## With Effect
 
-An application on Effect Schema writes the store as a `Model.Schema`: its `$`
-fields are `Model.boxField(schema)`, every write is checked, and `Model.decode` makes it
-from server data. This is the same cart, with the `Realm.watch` and the component as
-above.
-
-<!-- region models.ts#cart -->
+An application on Effect Schema writes the store as a `Model.Schema` with
+`Model.boxField` fields, so every write is checked: see
+[Classes](../effect/classes.md).
 
 ## See also
 
-- [Start](./index.md): a realm, a box, and a computed value.
-- [Updates](../state/updates.md): drafts and atomic updates.
+- [Start](./index.md): a realm, boxes, and a computed value.
+- [Boxes and computed](../state/boxes.md): the `Chat` model and its fields.
+- [Updates](../state/updates.md): atomic updates, where `action` maps.
 - [Classes](../effect/classes.md): `Model.Schema`, `Model.boxField`, and `Model.decode`.
 - [Live data](../guides/live-data.md): a WebSocket feed and a fetch that refetches, with and without Effect, where MobX would use `flow`.

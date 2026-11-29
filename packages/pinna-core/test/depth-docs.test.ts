@@ -12,7 +12,9 @@ const declared = (name: string): number => {
 };
 
 test("the pinna/depth-rebuilt row of errors.md states the budget graph.ts declares", () => {
-  const row = errors.split("\n").find((line) => line.includes("`pinna/depth-rebuilt`"));
+  const row = errors
+    .split("\n")
+    .find((line) => line.startsWith("|") && line.includes("`pinna/depth-rebuilt`"));
   if (row === undefined) throw new Error("errors.md has no pinna/depth-rebuilt row");
   const depth = declared("maximumComputeDepth");
   const restarts = declared("maximumRestarts");

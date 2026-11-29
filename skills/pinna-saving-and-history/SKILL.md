@@ -50,7 +50,7 @@ mind while writing code.
    is rolled back, but only its writes: a request sent inside the recipe
    has gone out. Run an effect that cannot be taken back after the update,
    from a `Realm.watch`
-   (<https://pinna.frondruntime.dev/docs/state/updates#effects-after-the-update>).
+   (<https://pinna.frondruntime.dev/docs/state/reacting>).
 
 ## Rules
 
@@ -109,9 +109,9 @@ Open a file under `references/` when its condition holds.
 
 | File | Read when |
 | --- | --- |
-| [snapshots.md](references/snapshots.md) | Read when state goes out as plain data and comes back. Declare a shape of boxes and collections, read it with read.snapshot, write it back with write.restore, keep a live snapshot in a computed value, preview a stage, and hydrate a Model.Schema with Model.restore. |
-| [saving.md](references/saving.md) | Read when state outlives a reload. Save a computed projection of what to keep, restore before the watch starts, write a burst of changes once, skip a save that changes nothing, keep a storage error as state, and write a pending save on dispose. |
-| [changes.md](references/changes.md) | Read when tools need every write as data. Listen to each landed update's record with Realm.onUpdate, name an update, build undo and replay with write.revert and write.replay, map boxes to paths for persistence, and stream records with Program.updates. |
+| [snapshots.md](references/snapshots.md) | Read when state goes out as plain data and comes back. Declare a shape of boxes and collections, read it with read.snapshot, and write it back with write.restore. |
+| [saving.md](references/saving.md) | Read when state outlives a reload. Save a computed projection of what to keep, restore before the watch starts, write one save per burst, and save state a visible stage shows from the records of Realm.onUpdate. |
+| [changes.md](references/changes.md) | Read when tools need every write as data. Listen to each landed update's record with Realm.onUpdate, and build undo and replay with write.revert and write.replay. |
 
 ## Another skill applies
 

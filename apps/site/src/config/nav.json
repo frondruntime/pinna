@@ -8,12 +8,8 @@
           "slug": "start"
         },
         {
-          "label": "Core concepts",
-          "slug": "start/concepts"
-        },
-        {
-          "label": "Design principles",
-          "slug": "start/principles"
+          "label": "Why Pinna",
+          "slug": "start/why"
         },
         {
           "label": "Coming from MobX",
@@ -22,8 +18,12 @@
       ]
     },
     {
-      "label": "Core",
+      "label": "State",
       "items": [
+        {
+          "label": "Realms",
+          "slug": "state/realms"
+        },
         {
           "label": "Boxes and computed",
           "slug": "state/boxes"
@@ -39,22 +39,48 @@
         {
           "label": "Views",
           "slug": "state/views"
+        }
+      ]
+    },
+    {
+      "label": "Async work",
+      "items": [
+        {
+          "label": "Stages",
+          "slug": "state/stages"
         },
+        {
+          "label": "Live data",
+          "slug": "guides/live-data"
+        },
+        {
+          "label": "Async state",
+          "slug": "guides/async-state"
+        },
+        {
+          "label": "Lifecycles",
+          "slug": "state/lifecycles"
+        }
+      ]
+    },
+    {
+      "label": "Reacting and history",
+      "items": [
         {
           "label": "Reacting",
           "slug": "state/reacting"
-        },
-        {
-          "label": "Snapshots",
-          "slug": "state/snapshots"
         },
         {
           "label": "Change stream",
           "slug": "state/changes"
         },
         {
-          "label": "Lifecycles",
-          "slug": "state/lifecycles"
+          "label": "Snapshots",
+          "slug": "state/snapshots"
+        },
+        {
+          "label": "Saving state",
+          "slug": "guides/saving"
         }
       ]
     },
@@ -93,31 +119,15 @@
       ]
     },
     {
-      "label": "Guides",
+      "label": "When things go wrong",
       "items": [
         {
-          "label": "Live data",
-          "slug": "guides/live-data"
-        },
-        {
-          "label": "Async state",
-          "slug": "guides/async-state"
-        },
-        {
-          "label": "Indexes and sets",
-          "slug": "guides/row-indexes"
-        },
-        {
-          "label": "Saving state",
-          "slug": "guides/saving"
+          "label": "Errors and debugging",
+          "slug": "guides/errors"
         },
         {
           "label": "Testing",
           "slug": "guides/testing"
-        },
-        {
-          "label": "Errors and debugging",
-          "slug": "guides/errors"
         }
       ]
     },
