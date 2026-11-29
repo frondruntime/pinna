@@ -176,7 +176,7 @@ Install commands are on [Start](https://pinna.frondruntime.dev/docs/start#instal
 Where a guarantee and speed conflict, the guarantee wins and the budget says
 by how much. The rules ship with the package, in
 [AGENTS.md](https://github.com/frondruntime/pinna/blob/main/packages/pinna/AGENTS.md),
-and the [agent skills](https://pinna.frondruntime.dev/docs/start#install) carry them one task at a time.
+and the [agent skills](skills.md) carry them one task at a time.
 
 ## See also
 

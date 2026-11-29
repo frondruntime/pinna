@@ -131,7 +131,7 @@ Open a file under `references/` when its condition holds.
 
 | File | Read when |
 | --- | --- |
-| [start.md](references/start.md) | Read when starting with Pinna. Install it, make a realm, boxes, and a computed value for a chat's composer, write in an update, show the value in React, and install the agent skills. |
+| [start.md](references/start.md) | Read when starting with Pinna. Install it, make a realm, boxes, and a computed value for a chat's composer, write in an update, and show the value in React. |
 | [realms.md](references/realms.md) | Read when deciding where state lives and when it ends. Make a realm, keep each observable to the realm that made it, see where errors with no caller go, and dispose a realm. |
 | [boxes.md](references/boxes.md) | Read when declaring state. Make a box, derive a cached computed value, make one per argument, stand for outside state with an atom, and read a value outside an update. |
 | [updates.md](references/updates.md) | Read when writing state. Write boxes and rows in one update, draft arrays and objects, await before an update, rely on an update being undone when it throws, and run effects after it ends. |

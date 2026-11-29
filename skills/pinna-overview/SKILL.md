@@ -109,6 +109,7 @@ Open a file under `references/` when its condition holds.
 | File | Read when |
 | --- | --- |
 | [why.md](references/why.md) | Read when deciding whether Pinna fits, or when one of its rules looks arbitrary. The claims behind its design, what each costs, when to pick it, and which package holds what. |
+| [skills.md](references/skills.md) | Read when an agent writes code on Pinna. Install the agent skills, see which skill covers each task, and point an agent without skills at llms.txt. |
 
 ## Another skill applies
 

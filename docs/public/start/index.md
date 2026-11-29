@@ -1,6 +1,6 @@
 ---
 title: Start
-description: Read when starting with Pinna. Install it, make a realm, boxes, and a computed value for a chat's composer, write in an update, show the value in React, and install the agent skills.
+description: Read when starting with Pinna. Install it, make a realm, boxes, and a computed value for a chat's composer, write in an update, and show the value in React.
 ---
 
 ## Install
@@ -22,14 +22,8 @@ bun add @frondruntime/pinna @frondruntime/pinna-react
 bun add @frondruntime/pinna @frondruntime/pinna-effect effect
 ```
 
-The `skills` command line (<https://skills.sh>) installs the agent skills
-into a project. `pinna-overview` loads first and names the skill for each
-task. `node_modules/@frondruntime/pinna/AGENTS.md` holds the same rules at the
-installed version and wins where the two differ.
-
-```bash
-npx skills add frondruntime/pinna
-```
+The rules for an agent install as skills, one per task:
+[Agent skills](./skills.md).
 
 ## Example
 
