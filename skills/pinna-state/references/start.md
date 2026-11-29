@@ -24,14 +24,8 @@ bun add @frondruntime/pinna @frondruntime/pinna-react
 bun add @frondruntime/pinna @frondruntime/pinna-effect effect
 ```
 
-The `skills` command line (<https://skills.sh>) installs the agent skills
-into a project. `pinna-overview` loads first and names the skill for each
-task. `node_modules/@frondruntime/pinna/AGENTS.md` holds the same rules at the
-installed version and wins where the two differ.
-
-```bash
-npx skills add frondruntime/pinna
-```
+The rules for an agent install as skills, one per task:
+[Agent skills](https://pinna.frondruntime.dev/docs/start/skills.md).
 
 ## Example
 

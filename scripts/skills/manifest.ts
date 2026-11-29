@@ -59,7 +59,10 @@ export const skills: ReadonlyArray<Skill> = [
     claim:
       "Maps the whole library: each module and its members, what each package adds, and the call and the skill for each kind of task.",
     hub: [{ section: "Where each call lives" }],
-    references: [{ file: "why.md", page: "start/why.md" }],
+    references: [
+      { file: "why.md", page: "start/why.md" },
+      { file: "skills.md", page: "start/skills.md" },
+    ],
     neighbors: [
       {
         skill: "pinna-state",
@@ -81,7 +84,7 @@ export const skills: ReadonlyArray<Skill> = [
       { skill: "pinna-testing-and-errors", when: "a test of code on Pinna, or an error to trace" },
       { skill: "pinna-from-mobx", when: "code moving from MobX" },
     ],
-    budget: 120,
+    budget: 125,
     prompts: {
       loads: [
         "Which Pinna module holds the function that reads a value without tracking",

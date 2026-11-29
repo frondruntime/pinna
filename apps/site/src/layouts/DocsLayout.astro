@@ -38,7 +38,7 @@ const { title, description = siteDescription, slug, markdownPath, headings } = A
     slug={slug}
     headings={headings}
     sidebar={sidebar}
-    contextLinks={[{ label: "Agent skills", href: `${docsPath("start")}#agent-skills` }]}
+    contextLinks={[{ label: "Agent skills", href: docsPath("start/skills") }]}
   >
     <slot />
     <SiteFooter slot="footer" />

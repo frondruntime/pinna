@@ -85,3 +85,14 @@ describe("skills.sh.json", () => {
     for (const group of config.groupings) expect(group.title.length).toBeGreaterThan(0);
   });
 });
+
+describe("docs/public/start/skills.md", () => {
+  test("lists every skill once and names no other", async () => {
+    const page = await Bun.file(
+      new URL("../../docs/public/start/skills.md", import.meta.url),
+    ).text();
+    const listed = [...page.matchAll(/^\| `(pinna-[a-z-]+)` \|/gm)].map((match) => match[1]);
+    expect(new Set(listed).size).toBe(listed.length);
+    expect([...listed].sort()).toEqual(skills.map((skill) => skill.name).sort());
+  });
+});
