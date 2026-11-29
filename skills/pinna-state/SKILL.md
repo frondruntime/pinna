@@ -13,12 +13,12 @@ Declares the state an application starts from, writes it, keeps rows by key and 
 
 For an agent writing an application on Pinna. Pinna is not Pinia, Vue's
 store; it shares no API with it. Import the modules from
-`@frondruntime/pinna`, whose boxes and models take no schema, or from
-`@frondruntime/pinna-effect`, whose modules hold the same members and add
-`Box.schema` and `Model.Schema` to check a schema (`effect` is its peer
-dependency); the hooks come from `@frondruntime/pinna-react`. Every call is
-a member of its type's module, and the module's name is also the type:
-`const $count: Box<number> = Box.make(realm, 0)`, `Realm.update`,
+`@frondruntime/pinna`, whose boxes and models take no schema, or, opt-in on
+Effect, from `@frondruntime/pinna-effect`, whose modules hold the same
+members and add `Box.schema` and `Model.Schema` to check a schema (`effect`
+is its peer dependency); the hooks come from `@frondruntime/pinna-react`.
+Every call is a member of its type's module, and the module's name is also
+the type: `const $count: Box<number> = Box.make(realm, 0)`, `Realm.update`,
 `Stage.apply`, `Model.Class`. Import from one of the two packages in a
 file, never both: each exports its own `Box`. The full documentation is at
 <https://pinna.frondruntime.dev/docs/start>; this page is what to keep in
@@ -131,7 +131,7 @@ Open a file under `references/` when its condition holds.
 
 | File | Read when |
 | --- | --- |
-| [start.md](references/start.md) | Read when starting with Pinna. Make a realm, a box, and a computed value, write in an update, show the value in React, and choose between a plain box and a schema box. |
+| [start.md](references/start.md) | Read when starting with Pinna. Install it with Bun, npm, pnpm, or Yarn, make a realm, a box, and a computed value, write in an update, show the value in React, and choose between a plain box and a schema box. |
 | [boxes.md](references/boxes.md) | Read when declaring state. Make a box, derive a cached value from it, make a computed value per argument, and name or compare them. |
 | [updates.md](references/updates.md) | Read when writing state. One update, drafts of arrays and objects, rollback on a throw. |
 | [collections.md](references/collections.md) | Read when state holds rows by key. Make a keyed collection, add and remove rows, read one row, render one row per key, and write a refetch without rerunning what did not change. |

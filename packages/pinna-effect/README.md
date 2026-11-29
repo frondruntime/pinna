@@ -6,13 +6,19 @@ Effect programs that react to state. It re-exports every name of
 `@frondruntime/pinna` as it is, so an application imports from one package.
 `effect` 4.1 or a later 4.x is a peer dependency.
 
+Pinna is glitch-free reactive state for applications. Its overview, principles,
+and building blocks are in the [`@frondruntime/pinna` README](https://www.npmjs.com/package/@frondruntime/pinna).
+
 Pinna is before 1.0: any version may change the API.
 
 ## Install
 
-```bash
-bun add @frondruntime/pinna-effect effect
-```
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/pinna-effect effect` |
+| npm | `npm install @frondruntime/pinna-effect effect` |
+| pnpm | `pnpm add @frondruntime/pinna-effect effect` |
+| Yarn | `yarn add @frondruntime/pinna-effect effect` |
 
 ## Example
 

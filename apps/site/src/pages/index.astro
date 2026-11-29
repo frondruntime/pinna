@@ -10,6 +10,7 @@ import type { FrameworkName } from "../../../../packages/pinna/test/conformance/
 import counterSample from "../../../playground/src/landing/counter.tsx?raw";
 import effectSample from "../../../playground/src/landing/effect.ts?raw";
 import explicitSample from "../../../playground/src/landing/explicit.ts?raw";
+import moreSample from "../../../playground/src/landing/more.ts?raw";
 import pointsSample from "../../../playground/src/landing/points.tsx?raw";
 import todoSample from "../../../playground/src/landing/todo.tsx?raw";
 import FrondGraph from "../components/FrondGraph.astro";
@@ -18,8 +19,9 @@ import SiteHeader from "../components/SiteHeader.astro";
 import { docsPath } from "../config/sidebar";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { benchCell, benchLegend, benchLibraries, benchTables } from "../lib/benchResults";
-import { highlightSample } from "../lib/landingSamples";
+import { highlightSample, highlightShell } from "../lib/landingSamples";
 import { projectRepositoryUrl, siteDescription } from "../lib/siteMetadata";
+import "@frondruntime/site-kit/styles/landing.css";
 import "../styles/landing.css";
 
 const title = "Pinna — Reactive state that’s hard to get wrong";
@@ -32,8 +34,105 @@ const fileUrl = (path: string) => `${projectRepositoryUrl}/blob/main/${path}`;
 const performanceUrl = fileUrl("docs/performance.md");
 const designUrl = (anchor: string) => `${fileUrl("docs/design.md")}#${anchor}`;
 
-// The explicit section: one region of `explicit.ts` per rule, its correct use, then the mistakes it
-// stops, each labeled under its line as a type error or a throw.
+// The page follows the README's order: what Pinna is, its principles, its building blocks and a
+// row of further blocks, its performance and conformance, and the install. A body marks its
+// identifiers with backticks; the page renders them as `<code>`.
+
+// The principles section: the README's six, each cut or filled to about the same length so the
+// cards line up; the README and the principles page keep the full text.
+const principles: ReadonlyArray<{ readonly title: string; readonly body: string }> = [
+  {
+    title: "Glitch-free by construction.",
+    body: "A write pushes marks; a read pulls and validates. A derived value checks its sources' versions before it recomputes, and watchers run after the write settles, so no reader sees a half-applied update.",
+  },
+  {
+    title: "Reads are explicit.",
+    body: "What can change is an observable, named with a leading `$`; everything else is plain data. Every place that reads hands its function a `read`, and `read($x)` returns the value and subscribes that place.",
+  },
+  {
+    title: "Writes are bounded.",
+    body: "A box changes only inside `Realm.update`, through the `write` it hands out. An update is atomic: one that throws is undone, and watchers run once, when it ends. A kept `write` throws.",
+  },
+  {
+    title: "Misuse is loud.",
+    body: "A write outside `Realm.update`, or an update started in a computed value, a watch's select, or a selector, throws and says where to write instead. So does a read of another realm's observable.",
+  },
+  {
+    title: "Observation is a lifecycle.",
+    body: "A source is live while something observes it. `Source.onObserved` is the one hook for starting and stopping work: it starts with the first observer, and its cleanup runs when the last one leaves.",
+  },
+  {
+    title: "The graph imports nothing.",
+    body: "`@frondruntime/pinna-core` has no runtime dependencies. `pinna` and `pinna-react` import nothing from Effect; only the opt-in `pinna-effect` does, so an application without Effect never loads it.",
+  },
+];
+
+// The core part's points: the jobs of its sample, each with the page that covers it.
+const corePoints: ReadonlyArray<{
+  readonly title: string;
+  readonly body: string;
+  readonly doc: { readonly href: string; readonly label: string };
+}> = [
+  {
+    title: "Create",
+    body: "A realm holds every observable it makes. `Box.make` holds a value, `Computed.make` derives one from what it reads, and `Collection.make` keeps rows by key.",
+    doc: { href: `${docsPath("start/concepts")}#building-blocks`, label: "Building blocks" },
+  },
+  {
+    title: "Read and observe",
+    body: "`read($x)` returns the value and subscribes the place that reads it. `Realm.watch` and `Realm.autorun` rerun after a change, and `Source.onObserved` runs work while something reads.",
+    doc: { href: docsPath("state/reacting"), label: "Reacting" },
+  },
+  {
+    title: "Write",
+    body: "`write` exists only inside `Realm.update`, so a change is a function that calls it, from a handler or a watch. An update that throws is undone.",
+    doc: { href: docsPath("state/updates"), label: "Updates" },
+  },
+];
+
+// The install section: one block per set of packages, the Bun command, then a comment naming the
+// other package managers' verb for the same packages. The packages after the first go on a
+// continued line so a third of the page holds the command. Each command saves to `dependencies`
+// with no flag.
+const installAlternatives = "# or npm install, pnpm add, yarn add";
+
+const installSets: ReadonlyArray<{
+  readonly title: string;
+  readonly note: string;
+  readonly bar: string;
+  readonly html: string;
+}> = await Promise.all(
+  [
+    {
+      title: "Pinna",
+      note: "No Effect, no React.",
+      bar: "the core",
+      packages: ["@frondruntime/pinna"],
+    },
+    {
+      title: "+ React",
+      note: "`pinna` and React 19 or later are peer dependencies.",
+      bar: "with the hooks",
+      packages: ["@frondruntime/pinna", "@frondruntime/pinna-react"],
+    },
+    {
+      title: "+ Effect",
+      note: "`pinna` and `effect` 4.1 or a later 4.x are peer dependencies. An application without Effect never installs it.",
+      bar: "with Effect Schema, opt-in",
+      packages: ["@frondruntime/pinna", "@frondruntime/pinna-effect effect"],
+    },
+  ].map(async (set) => ({
+    title: set.title,
+    note: set.note,
+    bar: set.bar,
+    html: await highlightShell(
+      `bun add ${set.packages.join(" \\\n  ")}\n${installAlternatives}`,
+    ),
+  })),
+);
+
+// The principles section's samples: one region of `explicit.ts` per rule, its correct use, then the
+// mistakes it stops, each labeled under its line as a type error or a throw.
 const rules: ReadonlyArray<{
   readonly region: string;
   readonly title: string;
@@ -67,7 +166,7 @@ const ruleSections = await Promise.all(
   })),
 );
 
-// The React section: one sample, and the three things it assumes.
+// The React part of the building blocks: one sample, and the three things it assumes.
 const reactHtml = await highlightSample(pointsSample, "react");
 // A body marks its identifiers with backticks; the page renders them as `<code>`.
 const reactPoints: ReadonlyArray<{
@@ -92,85 +191,42 @@ const reactPoints: ReadonlyArray<{
   },
 ];
 
-// The core section: Pinna without Effect, every job in one sample.
-const apiHtml = await highlightSample(counterSample, "api");
-
-// Every module member and hook, by package. Source: `packages/pinna/src/modules`,
-// `packages/pinna-react/src/index.ts`, and `packages/pinna-effect/src/modules`, which hold every
-// member of pinna's and are counted for the members they add; types and errors are not counted. The export note
-// below counts from here.
-type ApiPackage = "pinna" | "pinna-react" | "pinna-effect";
-const apiPackages: ReadonlyArray<{
-  readonly name: ApiPackage;
-  readonly about: string;
-  readonly names: ReadonlyArray<string>;
+// The "And more" section: blocks the core sample leaves out, one short sample each, three in a
+// row on a wide screen. Their pages cover the rest.
+const morePoints: ReadonlyArray<{
+  readonly title: string;
+  readonly body: string;
+  readonly bar: string;
+  readonly html: string;
+  readonly doc: { readonly href: string; readonly label: string };
 }> = [
   {
-    name: "pinna",
-    about: "The realm, boxes, computed values, collections, models, updates, and watchers. It needs no Effect.",
-    names: [
-      "Realm.make",
-      "Atom.make",
-      "Box.make",
-      "Collection.make",
-      "Collection.onRowChange",
-      "Computed.make",
-      "Computed.fn",
-      "Model.Class",
-      "Realm.update",
-      "Source.observe",
-      "Realm.watch",
-      "Realm.autorun",
-      "Source.onObserved",
-      "Realm.untracked",
-      "Realm.isTracking",
-      "Collection.reconcile",
-      "Source.inspect",
-      "Source.peek",
-      "Realm.dispose",
-      "Realm.status",
-      "Stage.make",
-      "Stage.update",
-      "Stage.read",
-      "Stage.realmRead",
-      "Stage.apply",
-      "Stage.drop",
-      "Stage.status",
-      "Stage.inspect",
-    ],
+    title: "Views",
+    body: "`View.ordered`, `View.grouped`, and `View.totals` keep an order, groups, and totals over a collection. A write to one row moves that row; nothing sorts or sums again.",
+    bar: "a sorted order and a window",
+    html: await highlightSample(moreSample, "views"),
+    doc: { href: docsPath("state/views"), label: "Views" },
   },
   {
-    name: "pinna-react",
-    about: "The provider that hands components the realm, and the hooks that read it.",
-    names: ["RealmProvider", "useRealm", "useSelect", "useValue", "useValues"],
+    title: "Stages",
+    body: "A stage holds the writes of a request. `Stage.apply` lands them in one update; `Stage.drop` discards them, so a failed request leaves nothing to undo.",
+    bar: "writes that wait for a request",
+    html: await highlightSample(moreSample, "stages"),
+    doc: { href: `${docsPath("state/updates")}#stages`, label: "Stages" },
   },
   {
-    name: "pinna-effect",
-    about: "Models on Effect Schema, and Effect programs that stop with their scope. It re-exports every name of `pinna`.",
-    names: [
-      "Box.schema",
-      "Model.Schema",
-      "Model.boxField",
-      "Model.collectionField",
-      "Collection.schema",
-      "Model.context",
-      "Model.decode",
-      "Collection.reconcile",
-      "RealmService",
-      "Program.watchScoped",
-      "Realm.scoped",
-      "Stage.scoped",
-      "Program.changes",
-      "Source.observeScoped",
-      "Program.fromStream",
-      "Program.whileObserved",
-    ],
+    title: "Testing",
+    body: "`Testing.testRealm` makes a realm per test and throws at its end if a watch still runs. `Testing.record` keeps each value a select changed to.",
+    bar: "a test realm and a recording",
+    html: await highlightSample(moreSample, "testing"),
+    doc: { href: docsPath("guides/testing"), label: "Testing" },
   },
 ];
-const apiCount = (name: ApiPackage) =>
-  apiPackages.filter((entry) => entry.name === name).reduce((total, entry) => total + entry.names.length, 0);
 
-// The Effect section: one sample, and what it shows. The whole story is on /effect.
+// The core part of the building blocks: Pinna alone, every job in one sample.
+const apiHtml = await highlightSample(counterSample, "api");
+
+// The Effect part of the building blocks: one sample, and what it shows. The whole story is on /effect.
 const effectHtml = await highlightSample(effectSample, "effect");
 const effectPoints: ReadonlyArray<{
   readonly title: string;
@@ -179,7 +235,7 @@ const effectPoints: ReadonlyArray<{
 }> = [
   {
     title: "A model is a Model.Schema.",
-    body: "An Effect `Schema.Class` whose `$` fields are boxes: it decodes server data, checks every write, and encodes back.",
+    body: "An Effect `Schema.Class` whose `$` fields are boxes that check every write (`Model.boxField`) or collections that check each row (`Model.collectionField`). `Model.decode(realm, schema)(input)` makes one from wire data, and it encodes back.",
     test: "packages/pinna-effect/test/mix.test.ts",
   },
   {
@@ -191,6 +247,65 @@ const effectPoints: ReadonlyArray<{
     title: "Programs stop with their scope.",
     body: "`Program.watchScoped` runs an effect on each change, `Program.fromStream` turns a stream into a value, and both stop when their scope closes.",
     test: "packages/pinna-effect/test/effect.test.ts",
+  },
+];
+
+// The building blocks section: one part per package, its main points beside one sample. `pinna`
+// knows neither React nor Effect; `pinna-react` and `pinna-effect` are opt-in.
+const parts: ReadonlyArray<{
+  readonly id: string;
+  readonly title: string;
+  readonly name: "pinna" | "pinna-react" | "pinna-effect";
+  readonly optIn: boolean;
+  readonly lede: string;
+  readonly doc?: { readonly href: string; readonly label: string };
+  readonly points: ReadonlyArray<{
+    readonly title: string;
+    readonly body: string;
+    readonly test?: string;
+    readonly doc?: { readonly href: string; readonly label: string };
+  }>;
+  readonly bar: string;
+  readonly html: string;
+  readonly codeClass: string;
+  readonly mirrored: boolean;
+}> = [
+  {
+    id: "core",
+    title: "Core",
+    name: "pinna",
+    optIn: false,
+    lede: "A state manager decides where state lives, then creates it, reads and observes it, and writes it. The sample uses `@frondruntime/pinna` alone.",
+    points: corePoints,
+    bar: "the five jobs",
+    html: apiHtml,
+    codeClass: "code-block-pinna",
+    mirrored: true,
+  },
+  {
+    id: "react",
+    title: "React",
+    name: "pinna-react",
+    optIn: true,
+    lede: "Components read through hooks, and no component is wrapped. Each feature below works with plain hooks and has a test.",
+    points: reactPoints,
+    bar: "a provider, a hook read, and a write from a handler",
+    html: reactHtml,
+    codeClass: "code-block-pinna",
+    mirrored: false,
+  },
+  {
+    id: "effect",
+    title: "Effect",
+    name: "pinna-effect",
+    optIn: true,
+    lede: "For an application already on Effect: models on Effect Schema, and programs that stop with their scope. Every other sample on the page uses `pinna` and `pinna-react`, which import nothing from Effect; an application without Effect never installs it.",
+    doc: { href: "/effect", label: "Pinna for Effect" },
+    points: effectPoints,
+    bar: "a model, a checked write, and a program",
+    html: effectHtml,
+    codeClass: "code-block-effect",
+    mirrored: true,
   },
 ];
 
@@ -283,11 +398,11 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
   },
   {
     // 7 files in pinna, 3 in pinna-effect, 1 in pinna-react; one of them,
-    // become-observed.test.ts, is ported from MobX's tests.
+    // become-observed.test.ts, is ported from MobX's tests and keeps its MIT notice.
     figure: "11 files",
     label: "of MobX as an application uses it, each case run on MobX and on Pinna, with every difference stated in the file",
     files: [mobxUses("pinna"), mobxUses("pinna-effect"), mobxUses("pinna-react")],
-    source: { text: "run against MobX 7.1.7; one file ported, MIT, Michel Weststrate", href: "https://github.com/mobxjs/mobx" },
+    source: { text: "against MobX 7.1.7", href: "https://github.com/mobxjs/mobx" },
   },
 ];
 
@@ -296,7 +411,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
 <BaseLayout title={title} description={siteDescription}>
   <div class="preview-banner">
     <span class="preview-banner-label">v0 · Developer Preview</span>
-    <span class="preview-banner-detail">Pinna is under active development. APIs may change between releases.</span>
+    <span class="preview-banner-detail">Before 1.0, with one application built on it so far. The API may change between releases; a migration ships as a codemod.</span>
   </div>
   <SiteHeader />
   <main>
@@ -315,9 +430,13 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
           </h1>
 
           <p class="lede">
-            <span class="lede-c-pinna">Pinna</span> is synchronous state for domain models, built so
-            the usual state bugs cannot happen and the rest fail where you, or your agent, can see
-            them.
+            <span class="lede-c-pinna">Pinna</span> is glitch-free reactive state for applications:
+            granular reads and updates, cached derived values, and lifecycles driven by observation.
+            One way to declare a model, one way to write, and an error instead of silent misuse.
+          </p>
+          <p class="lede lede-small">
+            <code>@frondruntime/pinna</code> and <code>@frondruntime/pinna-react</code> import nothing
+            from Effect; Effect Schema support is a separate, opt-in package.
           </p>
 
           <div class="hero-actions">
@@ -330,31 +449,40 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
       </div>
 
       <div class="code-block code-block-pinna pinna-hero-code">
-        <div class="code-bar"><span>a todo, the row that renders it, and its realm</span></div>
+        <div class="code-bar"><span>the graph above, as code: a realm, a box, a computed value, an update, and a row</span></div>
         <div set:html={todoHtml} />
       </div>
     </section>
 
     <!-- ═══════════════════════════════════════════════════════════
-         3. EXPLICIT
+         PRINCIPLES
          ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="explicit" aria-labelledby="explicit-title">
+    <section class="section" id="principles" aria-labelledby="principles-title">
       <div class="section-shell">
-        <a class="section-anchor" href="#explicit" aria-label="Link to section: Reads and writes are explicit. A mistake is loud.">explicit</a>
+        <a class="section-anchor" href="#principles" aria-label="Link to section: The principles.">principles</a>
         <header class="section-header">
-          <h2 id="explicit-title">Reads and writes are explicit. A mistake is loud.</h2>
+          <h2 id="principles-title">The principles.</h2>
           <p>
-            Pinna is glitch-free, at the cost of a call at every read, which the tables below
-            measure.
+            Six rules shape the API; the principles page explains why.
           </p>
-          <p>
-            A mistake is a type error or an error that says where the call belongs; the few that
-            pass are <a href={`${docsPath("start/principles")}#misuse-is-loud`}>listed</a>. Agents
-            get the rules as{" "}
-            <a href={fileUrl("packages/pinna/AGENTS.md")} target="_blank" rel="noopener noreferrer">AGENTS.md</a>{" "}
-            and the documentation as <a href="/llms-full.txt" target="_blank" rel="noopener noreferrer">llms-full.txt</a>.
-          </p>
+          <a href={docsPath("start/principles")} class="section-doclink">Principles</a>
         </header>
+
+        <ol class="fused pinna-principles">
+          {
+            principles.map((item, index) => (
+              <li class="fused-cell">
+                <div class="fused-text">
+                  <span class="pinna-principle-number">{String(index + 1).padStart(2, "0")}</span>
+                  <h3>{item.title}</h3>
+                  <p>
+                    <InlineCode text={item.body} />
+                  </p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
 
         <div class="pinna-points">
           {
@@ -376,256 +504,137 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
     </section>
 
     <!-- ═══════════════════════════════════════════════════════════
-         API
+         BUILDING BLOCKS
          ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="api" aria-labelledby="api-title">
+    <section class="section" id="building-blocks" aria-labelledby="building-blocks-title">
       <div class="section-shell">
-        <a class="section-anchor" href="#api" aria-label="Link to section: The API, in one sample.">api</a>
+        <a class="section-anchor" href="#building-blocks" aria-label="Link to section: Building blocks.">blocks</a>
         <header class="section-header">
-          <h2 id="api-title">The API, in one sample.</h2>
+          <h2 id="building-blocks-title">Building blocks.</h2>
           <p>
-            A state manager decides where state lives, then does five jobs: create it, read it,
-            write it, observe it, and start work while something reads it. The sample uses{" "}
-            <code>@frondruntime/pinna</code>, which needs no Effect.
+            Three packages. <code>@frondruntime/pinna</code> holds every block and knows neither React
+            nor Effect; <code>pinna-react</code> and <code>pinna-effect</code> are opt-in layers over it. A
+            call that makes an observable, opens an update, or starts a watcher takes the realm first; a
+            call about one observable, such as <code>useValue</code> or <code>Source.inspect</code>, takes
+            the observable.
           </p>
-          <a href={docsPath("start")} class="section-doclink">Boxes, computed values, and updates</a>
+          <a href={docsPath("start/concepts")} class="section-doclink">Core concepts</a>
         </header>
 
-        <div class="pinna-points">
-          <article class="pinna-point is-mirrored">
-            <ul class="pinna-point-list" aria-label="Every value export of Pinna, by package">
-              {
-                apiPackages.map((entry) => (
-                  <li>
-                    <h3>{entry.name}</h3>
-                    <p>
-                      <InlineCode text={entry.about} />
-                    </p>
-                    <p class="pinna-point-names">
-                      {entry.names.map((name) => (
-                        <code>{name}</code>
-                      ))}
-                    </p>
-                    <a
-                      class="pinna-point-test"
-                      href={sourceUrl(`packages/${entry.name}/src/index.ts`)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {`${entry.name}/src/index.ts`}
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-            <div class="pinna-point-text">
-              <div class="code-block code-block-pinna">
-                <div class="code-bar"><span>the five jobs</span></div>
-                <div set:html={apiHtml} />
-              </div>
-              <p class="pinna-bench-note">
-                Pinna exports {apiCount("pinna") + apiCount("pinna-react") + apiCount("pinna-effect")} names:{" "}
-                <code>pinna</code> {apiCount("pinna")}, <code>pinna-react</code> {apiCount("pinna-react")}, and{" "}
-                <code>pinna-effect</code> {apiCount("pinna-effect")} of its own, plus all of{" "}
-                <code>pinna</code>.
-              </p>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════
-         REACT
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="react" aria-labelledby="react-title">
-      <div class="section-shell">
-        <a class="section-anchor" href="#react" aria-label="Link to section: In React.">react</a>
-        <header class="section-header">
-          <h2 id="react-title">In React.</h2>
-          <p>
-            Components read through hooks, and no component is wrapped. Each feature below works with
-            plain hooks and has a test.
-          </p>
-        </header>
-
-        <div class="pinna-points">
-          <article class="pinna-point">
-            <ul class="pinna-point-list">
-              {
-                reactPoints.map((item) => (
-                  <li>
-                    <h3>{item.title}</h3>
-                    <p>
-                      <InlineCode text={item.body} />
-                    </p>
-                    <a
-                      class="pinna-point-test"
-                      href={sourceUrl(item.test)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {item.test.split("/").pop()}
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-            <div class="code-block code-block-pinna">
-              <div class="code-bar"><span>a provider, a hook read, and a write from a handler</span></div>
-              <div set:html={reactHtml} />
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════
-         7. EFFECT
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="effect" aria-labelledby="effect-title">
-      <div class="section-shell">
-        <a class="section-anchor" href="#effect" aria-label="Link to section: With Effect.">effect</a>
-        <header class="section-header">
-          <h2 id="effect-title">With <span class="lede-c-effect">Effect</span>.</h2>
-          <p>
-            <code>@frondruntime/pinna-effect</code> puts Pinna on Effect Schema and adds programs
-            that stop with their scope.
-          </p>
-          <a href="/effect" class="section-doclink">Pinna for Effect</a>
-        </header>
-
-        <div class="pinna-points">
-          <article class="pinna-point">
-            <ul class="pinna-point-list">
-              {
-                effectPoints.map((item) => (
-                  <li>
-                    <h3>{item.title}</h3>
-                    <p>
-                      <InlineCode text={item.body} />
-                    </p>
-                    <a
-                      class="pinna-point-test"
-                      href={sourceUrl(item.test)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {item.test.split("/").pop()}
-                    </a>
-                  </li>
-                ))
-              }
-            </ul>
-            <div class="code-block code-block-effect">
-              <div class="code-bar"><span>a model, a checked write, and a program</span></div>
-              <div set:html={effectHtml} />
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- ═══════════════════════════════════════════════════════════
-         CONFORMANCE
-         ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="conformance" aria-labelledby="conformance-title">
-      <div class="section-shell">
-        <a class="section-anchor" href="#conformance" aria-label="Link to section: Conformance.">conformance</a>
-        <header class="section-header">
-          <h2 id="conformance-title">Conformance.</h2>
-          <p>
-            Every suite runs in <code>bun run test</code>, and a gap that opens or closes fails the
-            run.
-          </p>
-        </header>
-
-        <div class="pinna-proof">
-
-          <div class="info-card suite-grid">
-            <h3>
-              <a href={suiteSource} target="_blank" rel="noopener noreferrer">reactive-framework-test-suite</a>
-            </h3>
-            <p class="suite-source">
-              {suiteCases.length} cases, one square each, in suite order.
-              reactive-framework-test-suite 0.2.0, MIT, Johnson Chu;{" "}
-              <a href={sourceUrl("packages/pinna/test/conformance/shared-suite")} target="_blank" rel="noopener noreferrer">shared-suite</a>.
-            </p>
-            {
-              suiteRows.map((row) => (
-                <div class="suite-row">
-                  <p class="suite-row-head">
-                    <span class="suite-row-name">{row.name}</span>
-                    <span>{row.summary}</span>
+        {
+          parts.map((part) => {
+            return (
+              <div class="pinna-part" id={part.id}>
+                <header class="section-header pinna-subheader">
+                  <h3>
+                    {part.title}
+                    {part.optIn && <span class="pinna-block-tag">opt-in</span>}
+                    <code class="pinna-block-made">{`@frondruntime/${part.name}`}</code>
+                  </h3>
+                  <p>
+                    <InlineCode text={part.lede} />
                   </p>
-                  <div class="suite-cells" role="img" aria-label={`${row.name}: ${row.summary}`}>
-                    {row.squares.map((square) => (
-                      <span class={`suite-cell is-${square.state}`} />
-                    ))}
-                  </div>
-                </div>
-              ))
-            }
-            <ul class="suite-legend">
-              {
-                suiteLegend.map((entry) => (
-                  <li>
-                    <span class={`suite-cell is-${entry.state}`} aria-hidden="true" />
-                    {entry.text}
-                  </li>
-                ))
-              }
-            </ul>
-            <p class="suite-probes">
-              Pinna differs on case #154, which expects a batch that throws to keep its writes:{" "}
-              <a href="#explicit">an update that throws is undone</a>.
-            </p>
-            <p class="suite-probes">
-              {probeTotal} probes record which valid design a library takes: Pinna answers{" "}
-              {pinnaProbeMisses === 0 ? "every one" : `${probeTotal - pinnaProbeMisses}, and ${pinnaProbeMisses} fail`}.{" "}
-              <a href={designUrl("reactive-framework-test-suite")} target="_blank" rel="noopener noreferrer">The design notes</a>{" "}
-              list each answer.
-            </p>
-          </div>
+                  {part.doc !== undefined && (
+                    <a href={part.doc.href} class="section-doclink">
+                      {part.doc.label}
+                    </a>
+                  )}
+                </header>
 
-          <ul class="suite-figures">
-            {
-              otherSuites.map((suite) => (
-                <li>
-                  <span class="suite-figure">{suite.figure}</span>
-                  <span class="suite-figure-label">{suite.label}</span>
-                  <span class="suite-figure-files">
-                    {suite.files.map((file) => (
-                      <a href={file.href} target="_blank" rel="noopener noreferrer">
-                        {file.text}
-                      </a>
-                    ))}
-                    {suite.source !== undefined && (
-                      <a href={suite.source.href} target="_blank" rel="noopener noreferrer">
-                        {suite.source.text}
-                      </a>
-                    )}
-                  </span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
+                <div class="pinna-points">
+                  <article class:list={["pinna-point", { "is-mirrored": part.mirrored }]}>
+                    <ul class="pinna-point-list" aria-label={`The main points of ${part.name}`}>
+                      {part.points.map((item) => (
+                        <li>
+                          <h3>{item.title}</h3>
+                          <p>
+                            <InlineCode text={item.body} />
+                          </p>
+                          {item.doc !== undefined && (
+                            <a class="pinna-point-test" href={item.doc.href}>
+                              {item.doc.label}
+                            </a>
+                          )}
+                          {item.test !== undefined && (
+                            <a
+                              class="pinna-point-test"
+                              href={sourceUrl(item.test)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {item.test.split("/").pop()}
+                            </a>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                    <div class={`code-block ${part.codeClass}`}>
+                      <div class="code-bar">
+                        <span>{part.bar}</span>
+                      </div>
+                      <div set:html={part.html} />
+                    </div>
+                  </article>
+                </div>
+              </div>
+            );
+          })
+        }
+
       </div>
     </section>
 
     <!-- ═══════════════════════════════════════════════════════════
-         5. HERMES
+         AND MORE
          ═══════════════════════════════════════════════════════════ -->
-    <section class="section" id="hermes" aria-labelledby="hermes-title">
+    <section class="section" id="more" aria-labelledby="more-title">
       <div class="section-shell">
-        <a class="section-anchor" href="#hermes" aria-label="Link to section: Measurements.">hermes</a>
+        <a class="section-anchor" href="#more" aria-label="Link to section: And more.">more</a>
         <header class="section-header">
-          <h2 id="hermes-title">Measurements.</h2>
+          <h2 id="more-title">And more.</h2>
           <p>
-            Speed and memory for Pinna, alien-signals, Legend State, and MobX: in a React Native
-            app on iOS, with the web and Android not measured yet, and for the graph alone on Bun,
-            Node, and Hermes.
+            Blocks the core sample leaves out, all in <code>@frondruntime/pinna</code>. The docs cover
+            each one and the rest.
+          </p>
+        </header>
+
+        <ul class="fused" aria-label="Further blocks">
+          {
+            morePoints.map((item) => (
+              <li class="fused-cell">
+                <div class="fused-text">
+                  <h3>{item.title}</h3>
+                  <p>
+                    <InlineCode text={item.body} />
+                  </p>
+                  <a class="pinna-point-test" href={item.doc.href}>{item.doc.label}</a>
+                </div>
+                <div class="code-block code-block-pinna">
+                  <div class="code-bar"><span>{item.bar}</span></div>
+                  <div set:html={item.html} />
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         PERFORMANCE
+         ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="performance" aria-labelledby="performance-title">
+      <div class="section-shell">
+        <a class="section-anchor" href="#performance" aria-label="Link to section: Performance.">performance</a>
+        <header class="section-header">
+          <h2 id="performance-title">Performance.</h2>
+          <p>
+            Tracking every read costs speed, and Pinna does not trade it away. The cost is held to
+            a budget on Hermes, the engine React Native ships: the public layer within 2× of
+            alien-signals' time, the graph core within 1.6×, and faster than MobX everywhere. The tables
+            measure speed and memory for Pinna, alien-signals, Legend State, and MobX: in a React
+            Native app on iOS, with the web and Android not measured yet, and for the graph alone on
+            Bun, Node, and Hermes.
           </p>
           <a href={performanceUrl} class="section-doclink" target="_blank" rel="noopener noreferrer">
             How it is measured
@@ -970,6 +979,130 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
             </section>
           </details>
         </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         CONFORMANCE
+         ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="conformance" aria-labelledby="conformance-title">
+      <div class="section-shell">
+        <a class="section-anchor" href="#conformance" aria-label="Link to section: Conformance.">conformance</a>
+        <header class="section-header">
+          <h2 id="conformance-title">Conformance.</h2>
+          <p>
+            Every suite runs in <code>bun run test</code>, and a gap that opens or closes fails the
+            run.
+          </p>
+        </header>
+
+        <div class="pinna-proof">
+
+          <div class="info-card suite-grid">
+            <h3>
+              <a href={suiteSource} target="_blank" rel="noopener noreferrer">reactive-framework-test-suite</a>
+            </h3>
+            <p class="suite-source">
+              {suiteCases.length} cases, one square each, in suite order.
+              reactive-framework-test-suite 0.2.0, MIT, Johnson Chu;{" "}
+              <a href={sourceUrl("packages/pinna/test/conformance/shared-suite")} target="_blank" rel="noopener noreferrer">shared-suite</a>.
+            </p>
+            {
+              suiteRows.map((row) => (
+                <div class="suite-row">
+                  <p class="suite-row-head">
+                    <span class="suite-row-name">{row.name}</span>
+                    <span>{row.summary}</span>
+                  </p>
+                  <div class="suite-cells" role="img" aria-label={`${row.name}: ${row.summary}`}>
+                    {row.squares.map((square) => (
+                      <span class={`suite-cell is-${square.state}`} />
+                    ))}
+                  </div>
+                </div>
+              ))
+            }
+            <ul class="suite-legend">
+              {
+                suiteLegend.map((entry) => (
+                  <li>
+                    <span class={`suite-cell is-${entry.state}`} aria-hidden="true" />
+                    {entry.text}
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="suite-probes">
+              Pinna differs on case #154, which expects a batch that throws to keep its writes:{" "}
+              <a href="#principles">an update that throws is undone</a>.
+            </p>
+            <p class="suite-probes">
+              {probeTotal} probes record which valid design a library takes: Pinna answers{" "}
+              {pinnaProbeMisses === 0 ? "every one" : `${probeTotal - pinnaProbeMisses}, and ${pinnaProbeMisses} fail`}.{" "}
+              <a href={designUrl("reactive-framework-test-suite")} target="_blank" rel="noopener noreferrer">The design notes</a>{" "}
+              list each answer.
+            </p>
+          </div>
+
+          <ul class="suite-figures">
+            {
+              otherSuites.map((suite) => (
+                <li>
+                  <span class="suite-figure">{suite.figure}</span>
+                  <span class="suite-figure-label">{suite.label}</span>
+                  <span class="suite-figure-files">
+                    {suite.files.map((file) => (
+                      <a href={file.href} target="_blank" rel="noopener noreferrer">
+                        {file.text}
+                      </a>
+                    ))}
+                    {suite.source !== undefined && (
+                      <a href={suite.source.href} target="_blank" rel="noopener noreferrer">
+                        {suite.source.text}
+                      </a>
+                    )}
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         INSTALL
+         ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="install" aria-labelledby="install-title">
+      <div class="section-shell">
+        <a class="section-anchor" href="#install" aria-label="Link to section: Install.">install</a>
+        <header class="section-header">
+          <h2 id="install-title">Install.</h2>
+          <p>
+            Each command saves to <code>dependencies</code>. The agent skills install with{" "}
+            <code>npx skills add frondruntime/pinna</code>.
+          </p>
+          <a href={docsPath("start")} class="section-doclink">Getting started</a>
+        </header>
+
+        <ul class="fused pinna-install" aria-label="Install commands">
+          {
+            installSets.map((set) => (
+              <li class="fused-cell">
+                <div class="fused-text">
+                  <h3>{set.title}</h3>
+                  <p>
+                    <InlineCode text={set.note} />
+                  </p>
+                </div>
+                <div class="code-block code-block-pinna">
+                  <div class="code-bar"><span>{set.bar}</span></div>
+                  <div set:html={set.html} />
+                </div>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </section>
 

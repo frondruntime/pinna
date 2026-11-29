@@ -1,6 +1,6 @@
 /**
  * The graph shapes of js-reactivity-benchmark: kairo's eight, cellx, and
- * molBench, each on Pinna, on MobX, the library Pinna replaces, and on Legend
+ * molBench, each on Pinna, on MobX, and on Legend
  * State. They go through `graph-model.ts`'s `Library`, so each pays the same
  * wrapper calls.
  * A step is a hundred writes, each its own update as a socket handler makes

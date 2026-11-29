@@ -17,6 +17,15 @@ const description =
 
 const sourceUrl = (path: string) => `${projectRepositoryUrl}/tree/main/${path}`;
 
+// The install line under each package manager; the first is shown before a choice.
+const installPackages = "@frondruntime/pinna @frondruntime/pinna-effect effect";
+const installCommands: ReadonlyArray<{ readonly manager: string; readonly command: string }> = [
+  { manager: "bun", command: `bun add ${installPackages}` },
+  { manager: "npm", command: `npm install ${installPackages}` },
+  { manager: "pnpm", command: `pnpm add ${installPackages}` },
+  { manager: "yarn", command: `yarn add ${installPackages}` },
+];
+
 const modelHtml = await highlightSample(effectPageSample, "model");
 const programsHtml = await highlightSample(effectPageSample, "programs");
 
@@ -92,8 +101,20 @@ const referenceLinks: ReadonlyArray<{ readonly href: string; readonly text: stri
         </p>
 
         <div class="code-block code-block-effect effect-install">
-          <div class="code-bar"><span>install; effect 4.1 or a later 4.x is a peer dependency</span></div>
-          <pre class="shiki"><code>bun add @frondruntime/pinna @frondruntime/pinna-effect effect</code></pre>
+          <div class="code-bar">
+            <span>install; effect 4.1 or a later 4.x is a peer dependency</span>
+            <span class="install-managers" role="radiogroup" aria-label="Package manager">
+              {installCommands.map(({ manager }, index) => (
+                <label>
+                  <input type="radio" name="effect-install" value={manager} checked={index === 0} />
+                  {manager}
+                </label>
+              ))}
+            </span>
+          </div>
+          <pre class="shiki">{installCommands.map(({ manager, command }) => (
+            <code data-manager={manager}>{command}</code>
+          ))}</pre>
         </div>
 
         <div class="hero-actions">

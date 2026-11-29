@@ -1580,7 +1580,7 @@ Charts, games, and animation need no scheduler either. A chart may draw
 from its own `requestAnimationFrame` loop: a watch sets a flag, and the loop
 reads through `Realm.untracked` when the flag is set. A game loop keeps its
 per-frame state in plain code and writes domain state at most once a frame
-(`README.md`, "What it is for"). A high-rate source buffers in plain code and
+(`README.md`, "When to pick it"). A high-rate source buffers in plain code and
 opens one `Realm.update` per frame. That saves the writes as well as the runs: a
 scheduler after the write cannot take back the array copy each `Realm.update`
 pays. The cost is that every application with a high-rate source writes

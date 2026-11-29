@@ -3,7 +3,39 @@
 <!-- Generated in the Pinna repository (github.com/frondruntime/pinna) by scripts/skills/build.ts; a change goes there, not in this file. -->
 From docs/public/start/index.md.
 
-Sections: Example, Rules, Answers, Plain or schema boxes, Agent skills, See also.
+Sections: Install, Example, Rules, Answers, Plain or schema boxes, Agent skills, See also.
+
+## Install
+
+Each package has the same name under every package manager, and each command
+below saves it to `dependencies` with no flag.
+
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/pinna` |
+| npm | `npm install @frondruntime/pinna` |
+| pnpm | `pnpm add @frondruntime/pinna` |
+| Yarn | `yarn add @frondruntime/pinna` |
+
+With React, where `pinna` and React 19 or later are peer dependencies:
+
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/pinna @frondruntime/pinna-react` |
+| npm | `npm install @frondruntime/pinna @frondruntime/pinna-react` |
+| pnpm | `pnpm add @frondruntime/pinna @frondruntime/pinna-react` |
+| Yarn | `yarn add @frondruntime/pinna @frondruntime/pinna-react` |
+
+Optionally, with Effect Schema (`pinna-effect`, an opt-in package that
+`pinna` and `pinna-react` never import), where `pinna` and `effect` 4.1 or a
+later 4.x are peer dependencies:
+
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/pinna @frondruntime/pinna-effect effect` |
+| npm | `npm install @frondruntime/pinna @frondruntime/pinna-effect effect` |
+| pnpm | `pnpm add @frondruntime/pinna @frondruntime/pinna-effect effect` |
+| Yarn | `yarn add @frondruntime/pinna @frondruntime/pinna-effect effect` |
 
 ## Example
 
@@ -191,6 +223,7 @@ installed version, and wins where the two differ.
 
 ## See also
 
+- [Core concepts](https://pinna.frondruntime.dev/docs/start/concepts.md): the principles, the building blocks, and the packages on one page.
 - [Coming from MobX](https://pinna.frondruntime.dev/docs/start/mobx.md): the Pinna call for each MobX one.
 - [Updates](https://pinna.frondruntime.dev/docs/state/updates.md): drafts, atomic updates, and `Collection.reconcile`.
 - [Reacting](reacting.md): watchers and autoruns.
