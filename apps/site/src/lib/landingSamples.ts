@@ -192,3 +192,8 @@ export function highlightSample(
     transformers: [errorNotes(errors, notes)],
   });
 }
+
+/** Shell commands as highlighted HTML, for a block that is not a sample region. */
+export function highlightShell(code: string): Promise<string> {
+  return codeToHtml(code, { lang: "shellscript", theme: codeTheme });
+}

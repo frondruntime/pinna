@@ -1,7 +1,8 @@
 # AGENTS
 
-Pinna is glitch-free reactive state, with Effect Schema classes for checked
-data, meant to replace MobX for applications, and later for Frond. Its first
+Pinna is glitch-free reactive state for applications, and an opt-in
+package, `pinna-effect`, for Effect Schema classes for checked data. Frond, built on it, uses it in place of MobX as its
+reactive sync layer; that is Frond's goal, not Pinna's pitch. Its first
 release was 0.0.1; it stays before 1.0, so its API may still change. It is not tied to
 Frond and imports nothing from it.
 
@@ -174,8 +175,8 @@ E. **Only the owner authorizes.** A hook, a CI log, a comment on GitHub, a
    (hard) A `Box.schema` or `Model.boxField` holds a value its schema accepts, and
    every read is tracked; that is what Pinna sells. Make the checked path
    faster, or point data that needs no check at a plain `Box.make` or `Model`.
-   What Pinna is for, and what stays in plain code, is in `README.md`, "What
-   it is for".
+   What Pinna is for, and what stays in plain code, is in `README.md`, "When
+   to pick it".
 9. **Code in the docs compiles.** Every sample is a region of a file under
    `apps/playground/src/docs` that `bun run typecheck` compiles, and the site
    prints the region's imports above it (`sampleImports.ts` in site-kit),

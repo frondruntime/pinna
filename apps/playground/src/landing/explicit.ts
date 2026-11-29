@@ -4,8 +4,7 @@
 // `bun run typecheck` reports for the line above once its `@ts-expect-error` is removed; a
 // `// ^^^ Error: pinna: …` line marks what the line above throws when it runs. The page
 // underlines each span and labels it under the line.
-import { Box, Computed, type Read, Realm } from "@frondruntime/pinna-effect";
-import { Schema } from "effect";
+import { Box, Computed, Realm } from "@frondruntime/pinna";
 
 const realm = Realm.make({ name: "app" });
 const notify = (): void => {};
@@ -35,24 +34,9 @@ function reads() {
 function writes() {
   // #region write
   const $count = Box.make(realm, 0);
-  const $age = Box.schema(realm, Schema.Int, 30);
 
-  // Only update hands out write; watchers see its writes together.
-  Realm.update(realm, (read, write) => {
-    write($count, read($count) + 1);
-    write($age, 31);
-  });
-
-  // A value of the wrong type, and one its schema rejects
-  Realm.update(realm, (_read, write) => {
-    // @ts-expect-error the landing page prints this error: a schema box takes only its schema's type
-    write($age, "thirty");
-    //          ^^^^^^^^ error TS2345: Argument of type 'string' is not assignable to parameter of type 'number'.
-  });
-  Realm.update(realm, (_read, write) => {
-    write($age, 30.5);
-    //          ^^^^ Error: pinna: the box rejects this value: Expected an integer
-  });
+  // Only update hands out write.
+  Realm.update(realm, (read, write) => write($count, read($count) + 1));
 
   // An await inside an update
   // @ts-expect-error the landing page prints this error: an update recipe is synchronous
@@ -63,14 +47,11 @@ function writes() {
     write($count, 2);
   });
 
-  // An update that throws is undone
-  try {
-    Realm.update(realm, (_read, write) => {
-      write($count, 5);
-      throw new Error("stop");
-    });
-  } catch {}
-  Realm.untracked(realm, (read) => read($count)); // 1: the write is undone
+  // An update that throws is undone: $count stays 1
+  Realm.update(realm, (_read, write) => {
+    write($count, 5);
+    throw new Error("stop");
+  });
   // #endregion
 }
 
@@ -84,29 +65,17 @@ function places() {
   const $price = Box.make(quotes, 0);
 
   // An observable of another realm
-  Realm.update(app, (_read, write) => {
-    write($price, 1);
-    //    ^^^^^^ Error: pinna: write($observable) is handed an observable of another realm (realm "quotes", not "app"). A realm's read and write take only what that realm made
-  });
-
-  // A read kept past its update
-  let kept: Read | undefined;
-  Realm.update(app, (read) => {
-    kept = read;
-  });
-  setTimeout(() => kept?.($count));
-  //               ^^^^^^^^^^^^^^ Error: pinna: read($observable) runs outside a place. In a component, use useValue($observable) or useSelect; in a handler, Realm.untracked; elsewhere, read inside Computed.make, Computed.fn, Realm.watch, Realm.autorun, or Realm.update of its own realm
+  Realm.update(app, (_read, write) => write($price, 1));
+  //                                        ^^^^^^ Error: pinna: write($observable) is handed an observable of another realm (realm "quotes", not "app"). A realm's read and write take only what that realm made
 
   // An update inside a computed value
   const $double = Computed.make(app, (read) => {
-    Realm.update(app, (_read, write) => {
+    Realm.update(app, (_read, write) => write($count, 1));
   //^^^^^^ Error: pinna: Realm.update cannot run in a computed value; write from an event, a watch's effect, or an autorun
-      write($count, 1);
-    });
     return read($count) * 2;
   });
-  Realm.untracked(app, (read) => read($double));
   // #endregion
+  return $double;
 }
 
 export { places, reads, writes };

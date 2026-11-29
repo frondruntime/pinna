@@ -8,6 +8,10 @@
           "slug": "start"
         },
         {
+          "label": "Core concepts",
+          "slug": "start/concepts"
+        },
+        {
           "label": "Design principles",
           "slug": "start/principles"
         },
@@ -64,7 +68,7 @@
       ]
     },
     {
-      "label": "Effect",
+      "label": "Effect (opt-in)",
       "items": [
         {
           "label": "Schema-checked boxes",

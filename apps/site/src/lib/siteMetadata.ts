@@ -37,6 +37,6 @@ export const site: SiteIdentity = {
 
 /** What `/llms.txt`, `/llms-full.txt`, and each page's Markdown copy say about the site. */
 export const llmsIntro =
-  "Pinna is observable state for TypeScript and React, with Effect Schema or without it. Each link points to the Markdown source of a documentation page; the HTML page is at the same URL without `.md` (without `/index.md` for a section page).";
+  "Pinna is observable state for TypeScript and React. `@frondruntime/pinna` and `@frondruntime/pinna-react` import nothing from Effect; Effect Schema support is the separate, opt-in package `@frondruntime/pinna-effect`. Each link points to the Markdown source of a documentation page; the HTML page is at the same URL without `.md` (without `/index.md` for a section page).";
 export const llmsFullIntro =
   "This file is generated mechanically from the Markdown source for the Pinna documentation.";

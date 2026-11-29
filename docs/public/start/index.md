@@ -1,7 +1,39 @@
 ---
 title: Start
-description: Read when starting with Pinna. Make a realm, a box, and a computed value, write in an update, show the value in React, and choose between a plain box and a schema box.
+description: Read when starting with Pinna. Install it with Bun, npm, pnpm, or Yarn, make a realm, a box, and a computed value, write in an update, show the value in React, and choose between a plain box and a schema box.
 ---
+
+## Install
+
+Each package has the same name under every package manager, and each command
+below saves it to `dependencies` with no flag.
+
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/pinna` |
+| npm | `npm install @frondruntime/pinna` |
+| pnpm | `pnpm add @frondruntime/pinna` |
+| Yarn | `yarn add @frondruntime/pinna` |
+
+With React, where `pinna` and React 19 or later are peer dependencies:
+
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/pinna @frondruntime/pinna-react` |
+| npm | `npm install @frondruntime/pinna @frondruntime/pinna-react` |
+| pnpm | `pnpm add @frondruntime/pinna @frondruntime/pinna-react` |
+| Yarn | `yarn add @frondruntime/pinna @frondruntime/pinna-react` |
+
+Optionally, with Effect Schema (`pinna-effect`, an opt-in package that
+`pinna` and `pinna-react` never import), where `pinna` and `effect` 4.1 or a
+later 4.x are peer dependencies:
+
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/pinna @frondruntime/pinna-effect effect` |
+| npm | `npm install @frondruntime/pinna @frondruntime/pinna-effect effect` |
+| pnpm | `pnpm add @frondruntime/pinna @frondruntime/pinna-effect effect` |
+| Yarn | `yarn add @frondruntime/pinna @frondruntime/pinna-effect effect` |
 
 ## Example
 
@@ -121,6 +153,7 @@ installed version, and wins where the two differ.
 
 ## See also
 
+- [Core concepts](./concepts.md): the principles, the building blocks, and the packages on one page.
 - [Coming from MobX](./mobx.md): the Pinna call for each MobX one.
 - [Updates](../state/updates.md): drafts, atomic updates, and `Collection.reconcile`.
 - [Reacting](../state/reacting.md): watchers and autoruns.

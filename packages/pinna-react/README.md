@@ -4,13 +4,19 @@ React hooks for Pinna. A component reads observables through `useValue`,
 `useValues`, or `useSelect`, and rerenders when what it read changes. There
 is no `observer` wrapper, and the hooks work with the React Compiler.
 
+Pinna is glitch-free reactive state for applications. Its overview, principles,
+and building blocks are in the [`@frondruntime/pinna` README](https://www.npmjs.com/package/@frondruntime/pinna).
+
 Pinna is before 1.0: any version may change the API.
 
 ## Install
 
-```bash
-bun add @frondruntime/pinna @frondruntime/pinna-react
-```
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/pinna @frondruntime/pinna-react` |
+| npm | `npm install @frondruntime/pinna @frondruntime/pinna-react` |
+| pnpm | `pnpm add @frondruntime/pinna @frondruntime/pinna-react` |
+| Yarn | `yarn add @frondruntime/pinna @frondruntime/pinna-react` |
 
 React 19 or later is a peer dependency.
 

@@ -59,7 +59,7 @@ export const skills: ReadonlyArray<Skill> = [
     claim:
       "Maps the whole library: each module and its members, what each package adds, and the call and the skill for each kind of task.",
     hub: [{ section: "Where each call lives" }],
-    references: [],
+    references: [{ file: "concepts.md", page: "start/concepts.md" }],
     neighbors: [
       {
         skill: "pinna-state",

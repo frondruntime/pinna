@@ -276,12 +276,12 @@ p {
 }
 
 .code-block-effect {
-  --code-accent: var(--green);
-  --corner: var(--green);
+  --code-accent: var(--effect);
+  --corner: var(--effect);
 }
 
 .lede-c-effect {
-  color: var(--green);
+  color: var(--effect);
   font-weight: 700;
 }
 
@@ -476,8 +476,7 @@ p {
   overflow-wrap: anywhere;
 }
 
-/* A package's exports: names in a row that wraps. */
-.pinna-point-names,
+/* Names in a row that wraps. */
 .suite-figure-files {
   display: flex;
   flex-wrap: wrap;
@@ -1914,7 +1913,8 @@ p {
 }
 
 .effect-install {
-  max-width: 640px;
+  /* Wide enough for the bar's label and the package manager tabs on one line. */
+  max-width: 720px;
 }
 
 .effect-install pre {
@@ -1924,6 +1924,58 @@ p {
   white-space: pre;
 }
 
+/* The package manager tabs sit at the bar's end. A radio per manager picks which command the
+   panel shows, with no script; the first, bun, shows before a choice. */
+.effect-install .code-bar {
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  padding: 4px 8px 4px 16px;
+}
+
+.install-managers {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+
+.install-managers label {
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+.install-managers input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.install-managers label:has(input:checked) {
+  color: var(--ink-bright);
+  box-shadow: inset 0 -1px 0 currentColor;
+}
+
+.install-managers label:has(input:focus-visible) {
+  outline: 1px solid currentColor;
+  outline-offset: -1px;
+}
+
+.effect-install pre code {
+  display: none;
+}
+
+.effect-install pre code[data-manager="bun"],
+.effect-install:has(input[value="npm"]:checked) pre code[data-manager="npm"],
+.effect-install:has(input[value="pnpm"]:checked) pre code[data-manager="pnpm"],
+.effect-install:has(input[value="yarn"]:checked) pre code[data-manager="yarn"] {
+  display: block;
+}
+
+.effect-install:has(input:not([value="bun"]):checked) code[data-manager="bun"] {
+  display: none;
+}
+
 .effect-reference {
   display: flex;
   flex-wrap: wrap;
@@ -1931,4 +1983,126 @@ p {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* ─── The hero's second paragraph: the packages, smaller ─── */
+.lede-small {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.lede-small code {
+  color: var(--ink-bright);
+  font-size: 0.92em;
+}
+
+/* ─── Shared card text: principles ─── */
+.pinna-principles :is(h3, h4, p) {
+  margin: 0;
+}
+
+.pinna-principles p {
+  color: var(--lede);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.pinna-principles p code {
+  color: var(--ink-bright);
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+/* ─── Principles: six numbered cells, three to a row ─── */
+.pinna-principles .fused-text {
+  gap: 10px;
+}
+
+.pinna-principle-number {
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.pinna-principles h3 {
+  color: var(--ink-bright);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ─── Building blocks: the call that makes a block, under its name ─── */
+.pinna-block-made {
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+/* An opt-in package's tag: a beam frame that marks a state, as the house style draws one, in
+   the code bar's lettering. */
+.pinna-block-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--lit-line-soft);
+  background: var(--beam-corners);
+  background-color: var(--lit-fill);
+  color: var(--ink-bright);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+/* A package's part: its header, then its blocks, then its exports beside a sample. */
+.pinna-part {
+  display: grid;
+  gap: 48px;
+}
+
+.pinna-part + .pinna-part {
+  padding-top: 48px;
+  border-top: 1px solid var(--line);
+}
+
+/* The package's name and its tag stand on the heading's middle, so the three keep one line
+   whatever their sizes. */
+.pinna-subheader h3 .pinna-block-made {
+  color: var(--ink);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: none;
+}
+
+.pinna-subheader h3 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 0;
+  color: var(--display);
+  font-size: clamp(1.3rem, 2.4vw, 2rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1100px) {
+  .pinna-principles {
+    --fused-columns: 2;
+  }
+}
+
+@media (max-width: 700px) {
+  .pinna-principles {
+    --fused-columns: 1;
+  }
+
+  .pinna-principles .fused-text {
+    padding: 20px;
+  }
 }

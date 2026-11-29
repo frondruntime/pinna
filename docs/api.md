@@ -977,7 +977,7 @@ there too.
     - **What still goes to the owner.** An action under absolute rules A
       to E; a decision that reverses a ruling or the owner's dated word; a
       bend of a hard rule (4 and 8 of `AGENTS.md`); a change to what Pinna
-      is for (`README.md`, "What it is for"). Nothing else waits.
+      is for (`README.md`, "When to pick it"). Nothing else waits.
     - **Test 1, answered already.** A ruling, a settled point, a sentence
       under `docs/public`, or the owner's dated word that covers the case
       decides it, read by its purpose (ruling 55). A build default that

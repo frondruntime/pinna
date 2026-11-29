@@ -6,13 +6,19 @@ atoms, watchers, and reactions.
 its hooks. An application imports `@frondruntime/pinna`; this package is for
 code that builds on the graph itself.
 
+Pinna is glitch-free reactive state for applications. Its overview, principles,
+and building blocks are in the [`@frondruntime/pinna` README](https://www.npmjs.com/package/@frondruntime/pinna).
+
 Pinna is before 1.0: any version may change the API.
 
 ## Install
 
-```bash
-bun add @frondruntime/pinna-core
-```
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/pinna-core` |
+| npm | `npm install @frondruntime/pinna-core` |
+| pnpm | `pnpm add @frondruntime/pinna-core` |
+| Yarn | `yarn add @frondruntime/pinna-core` |
 
 ## Example
 

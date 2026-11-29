@@ -3,9 +3,10 @@ title: Design principles
 description: Read when deciding whether Pinna fits, or when one of its rules looks arbitrary. What Pinna is designed for, the mechanism behind each principle, and what each one costs.
 ---
 
-Pinna is written to be used by agents as much as by people. A read or a write
-in the wrong place fails with a type error or a named error instead of
-half-working; the mistakes that still pass silently are listed under
+Pinna is optimized for code an agent writes and a person reviews, not for the
+fewest keystrokes. A read or a write in the wrong place fails with a type
+error or a named error instead of half-working, so the agent sees the mistake
+and fixes it; the mistakes that still pass silently are listed under
 [Misuse is loud](#misuse-is-loud). That takes more code than a library that
 tracks reads implicitly, and it takes speed. Pinna pays both on purpose.
 
@@ -162,9 +163,12 @@ of alien-signals and the graph core within 1.6×. The measurements are in
 [performance.md](https://github.com/frondruntime/pinna/blob/main/docs/performance.md).
 
 That makes Pinna a library for domain state: models, forms, lists loaded from
-a server, totals derived from them, and the charts and canvases that draw
-them once a frame. Per-entity simulation state, such as particles or physics,
-stays in plain arrays and objects, and writes what the UI shows once a frame.
+a server, totals and views derived from them, large tables of streamed rows,
+and the charts and canvases that draw them once a frame. A simulation keeps
+its per-entity state, such as particles or physics bodies, in plain arrays its
+step mutates, and writes what the UI shows in one update a frame. Where the
+cost shows, row churn in a large collection and the schema path, is in
+[When to pick it](./concepts.md#when-to-pick-it).
 
 ## Hermes first
 

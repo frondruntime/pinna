@@ -1,6 +1,6 @@
 /**
  * The graph benchmark: the reactive graph alone, Pinna against alien-signals
- * (the fastest of the family), MobX (what Pinna replaces), and Legend State
+ * (the fastest of the family), MobX, and Legend State
  * (an observable store React Native teams pick today). Hosts run it:
  * `graph.ts` on Bun, `hermes-graph.ts` on Hermes.
  *
