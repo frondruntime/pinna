@@ -65,7 +65,10 @@ test("a nested update joins the outer one, and a throw undoes both", () => {
   expect(Source.peek($roomId)).toBe("random");
   expect(joined).toEqual(["random"]);
   stop();
-  Realm.update(app, (_read, write) => write($roomId, "general"));
+  Realm.update(app, (_read, write) => {
+    write($roomId, "general");
+    write($composer, { text: "", replyTo: null });
+  });
 });
 
 test("an update in a computed value throws, and so does an async recipe", () => {
