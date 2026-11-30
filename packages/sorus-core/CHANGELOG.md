@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.3.0](https://github.com/frondruntime/sorus/compare/sorus-core-v0.2.1...sorus-core-v0.3.0) (2026-11-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* Pinna is renamed Sorus. Install `@frondruntime/sorus`, `sorus-core`, `sorus-react`, and `sorus-effect`. `PinnaError`, `PinnaUsageError`, `isPinnaError`, `PinnaModel`, and the other `Pinna*` exports are `Sorus*`; error codes start with `sorus/`; the brand key is `sorusErrorKey` (`"~sorus/Error"`). No old name is re-exported.
+
+### Code Refactoring
+
+* rename Pinna to Sorus ([#25](https://github.com/frondruntime/sorus/issues/25)) ([ad3bcf7](https://github.com/frondruntime/sorus/commit/ad3bcf749235e16caf8d44e60115998a29c6287b))
+
 ## [0.2.1](https://github.com/frondruntime/pinna/compare/pinna-core-v0.2.0...pinna-core-v0.2.1) (2026-11-26)
 
 
