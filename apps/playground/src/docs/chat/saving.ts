@@ -1,5 +1,5 @@
 // The chat's settings kept across a reload (docs/public/guides/saving.md).
-import { Box, Computed, Model, Realm, Stage } from "@frondruntime/pinna";
+import { Box, Computed, Model, Realm, Stage } from "@frondruntime/sorus";
 import { $messages, type Message } from "./messages.ts";
 import { app } from "./realm.ts";
 import type { Settings } from "./snapshots.ts";

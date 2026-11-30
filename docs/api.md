@@ -1,6 +1,6 @@
-# Pinna decisions
+# Sorus decisions
 
-What the owner decided about Pinna's API, and why. The API as it stands is on
+What the owner decided about Sorus's API, and why. The API as it stands is on
 the site, whose source is `docs/public`; this page holds the reasons. Ruling
 numbers are stable, because tests, `design.md`, and `performance.md` cite
 them: a replaced ruling keeps its number and names what replaced it. Each
@@ -21,7 +21,7 @@ there too.
   observable of another realm. One module-level pair could not tell which
   realm called it, so a derived value of one realm read another realm's box
   untracked, and went stale.
-- Pinna keeps its own graph. alien-signals and MobX are test references,
+- Sorus keeps its own graph. alien-signals and MobX are test references,
   not dependencies.
 - Effect is pinned exactly, at the version the host applications use: 4.1.0.
 - Observability is explicit: `$` names, and `read($x)` with the `read` a
@@ -39,7 +39,7 @@ there too.
   the style of `Memo`, `Show`, `For`, or `Reactive`. An `observer` wrapper
   or hook-free tracking needs React internals or hides the subscription
   from the React Compiler.
-- No hook of Pinna's own takes part in transitions (2026-11-15): one would
+- No hook of Sorus's own takes part in transitions (2026-11-15): one would
   let two components of a render see different values. A slow render after
   a write takes `useDeferredValue`.
 - No speculative API, and what is asked for is built complete (ruling 55,
@@ -55,7 +55,7 @@ there too.
 ## Rulings
 
 1. **Realm, not graph** (2026-11-02). The public name is realm; the
-   dependency graph in `packages/pinna-core` keeps the name graph, since
+   dependency graph in `packages/sorus-core` keeps the name graph, since
    Frond is a graph too. The provider is `RealmProvider` and the hook
    `useRealm`.
 2. **`useValues` shape** (2026-11-02). An array in, a typed array out: an
@@ -78,7 +78,7 @@ there too.
 12. **Introspection** (2026-11-03). Names and recompute reasons are kept only
     for named values; no development warnings; `Source.inspect` reports the
     observer count; a devtools transport is out of 1.0. Amended by 70:
-    devtools is a package an application attaches by a call, and `pinna`
+    devtools is a package an application attaches by a call, and `sorus`
     holds no transport and no hook.
 13. **Error sink** (2026-11-03). A realm takes `onError` for a watch
     effect's error, a reaction's error, and watchers that never settle;
@@ -98,7 +98,7 @@ there too.
 17. **A sink's own runaway goes unreported** (2026-11-03). Watchers that a
     sink's writes set going and that never settle stop after 100 rounds
     without a second report, so the round limit stays a bound.
-18. **Pinna is v0** (2026-11-03). Built for Frond's own apps, which already
+18. **Sorus is v0** (2026-11-03). Built for Frond's own apps, which already
     ship Effect. Any API may change without a deprecation, and the public
     surface and the bundle size are not audited or gated; a standalone
     package revisits both.
@@ -151,7 +151,7 @@ there too.
     linked to a source it no longer reads. Amends 21.
 29. **A computed value cannot observe or release** (2026-11-04). `Source.observe`,
     `Realm.watch`, `Realm.autorun`, a release, or a `useValue` subscription inside a
-    compute or its `equals` throws `pinna: <name> cannot observe or release
+    compute or its `equals` throws `sorus: <name> cannot observe or release
     while it computes`. The test is that a computed value is computing, not
     `Realm.isTracking`, so `Source.observe` in a select or a render stays allowed. An
     observation made mid-compute would change links during another
@@ -180,7 +180,7 @@ there too.
     new version before the key is dropped, so a reader that read it inside
     the failed update follows the key when it is added again.
 36. **No clock** (2026-11-04). `realm.now` is removed, and realms take no
-    clock or scheduler option: the flush is synchronous, so nothing in Pinna
+    clock or scheduler option: the flush is synchronous, so nothing in Sorus
     reads time. A clock is an atom, a computed value that reads
     `Date.now()`, and a `Source.onObserved` hook that runs a timer;
     `apps/playground/src/clock.tsx` builds one. MobX keeps its clock out of
@@ -189,7 +189,7 @@ there too.
     wait for the next flush; the hook limit cuts a chain of hooks longer
     than 100; the probe answers that differ from MobX (#29, #167, #30, #62,
     #86, #107, #88, #172, #173, #174, #176, #241, #244, #132, #147) are
-    Pinna's behavior, as `design.md` lists them; hooks start from the source
+    Sorus's behavior, as `design.md` lists them; hooks start from the source
     up; `Source.observe` covers `keepAlive`, which is not added.
 38. **Hooks left due are reported as hooks** (2026-11-04), not as watchers.
     Amends 37.
@@ -221,27 +221,27 @@ there too.
 44. **Functions, and the schema in its own package** (2026-11-14). Each
     operation is a function that takes the realm first, or the observable
     when it carries its realm. The schema layer moves to
-    `@frondruntime/pinna-effect`; `pinna` imports nothing from `effect`, and
-    `pinna-effect` re-exports every function of `pinna`. A recipe and a
+    `@frondruntime/sorus-effect`; `sorus` imports nothing from `effect`, and
+    `sorus-effect` re-exports every function of `sorus`. A recipe and a
     watch effect return nothing. Amended by 62: each function is a member
     of its type's module, and the realm or the observable still comes first.
-45. **One flat surface, no namespace** (2026-11-14). No `Pinna` namespace,
-    which collided with `import * as Pinna`. Replaced by 62: a module per
-    type, and still no `Pinna` object inside the package.
+45. **One flat surface, no namespace** (2026-11-14). No `Sorus` namespace,
+    which collided with `import * as Sorus`. Replaced by 62: a module per
+    type, and still no `Sorus` object inside the package.
 46. **An autorun's body may update** (2026-11-14). The recipe runs
     untracked; a run that never settles stops at 100 rounds and reports to
     `onError`. An update still throws in a derivation. MobX lets an autorun
     write, and 15 cases of reactive-framework-test-suite write there.
     Replaces the write rule of 24.
-47. **A name says when it uses a schema** (2026-11-15). `pinna-effect`'s
+47. **A name says when it uses a schema** (2026-11-15). `sorus-effect`'s
     `Box.make`, `Collection.make`, and `Model.Class` check nothing, and
     `Box.make` given a schema throws and names `Box.schema`. The schema
     forms are `Box.schema`, `Collection.schema`, `Model.Schema`,
-    `Model.boxField`, and `Model.collectionField`, and pinna-effect's
+    `Model.boxField`, and `Model.collectionField`, and sorus-effect's
     `Collection.reconcile` works out `equals` from the schema when it is
     left out. `make` takes each `$` field's value, never a box, so a box is
     never shared with another instance; `extend`, `mapFields`, `makeOption`,
-    and `makeEffect` throw. `pinna` adds `Model`. Amends 44 and 45. Amended
+    and `makeEffect` throw. `sorus` adds `Model`. Amends 44 and 45. Amended
     by 62, which made the schema forms module members.
 48. **`read.row` looks a row up without a cell** (2026-11-15). In a
     tracked place it is `read(collection.row(key))`; where nothing tracks, it reads the held
@@ -253,10 +253,10 @@ there too.
     and from 3.0 to 0.9 MB. Amends 43: `read.row` is a property of the one
     `read`.
 49. **The Effect programs in the root** (2026-11-15). The
-    `pinna-effect/programs` entry is gone; `Program.watchScoped`, `Program.changes`,
+    `sorus-effect/programs` entry is gone; `Program.watchScoped`, `Program.changes`,
     `Source.observeScoped`, `Program.fromStream`, and `RealmService` come from the root.
     The scoped `Realm.watch` and `Source.observe` are renamed at the source with Effect's
-    `Scoped` suffix, not aliased on export, so `pinna`'s keep their names.
+    `Scoped` suffix, not aliased on export, so `sorus`'s keep their names.
     Amends 44. Amended by 62: the stream programs are on `Program`, and
     each scoped form sits beside its plain twin (`Realm.scoped`,
     `Source.observeScoped`, `Stage.scoped`). Amended by 72: `watchScoped`
@@ -279,7 +279,7 @@ there too.
     refetched values. Before it, every refetch replaced a row with a box and
     reran every reader of the row. The merge hook of the keyed collection
     stays internal: no application has needed it. Amends 47.
-52. **A testing entry** (2026-11-16). `@frondruntime/pinna/testing` exports
+52. **A testing entry** (2026-11-16). `@frondruntime/sorus/testing` exports
     `record`, `held`, and `testRealm`, and imports no test runner and no
     Effect. The test realm counts watches by wrapping `Realm.watch` on its own
     graph alone, so an application's realms pay nothing. Stop functions stay
@@ -289,7 +289,7 @@ there too.
 53. **Stages** (2026-11-20, completed 2026-11-21). `Stage.make(realm or
     stage, { name, conflicts })` makes a stage; `Stage.update`, `Stage.read`,
     `Stage.realmRead`, `Stage.apply`, `Stage.drop`, `Stage.status`, and
-    `Stage.inspect` take it first, from the root of `@frondruntime/pinna`
+    `Stage.inspect` take it first, from the root of `@frondruntime/sorus`
     (45; members of `Stage` since 62, with the scoped form `Stage.scoped`),
     with `StageClosedError`, `StageConflictError`, and the `UpdateRecipe`
     type. Frond asked for it: a host that runs asynchronous programs over a
@@ -390,15 +390,15 @@ there too.
       collections it wrote, and, under `{ conflicts: "fail" }`, what it
       read. A collection takes `{ name }` (`Collection.make`, `Collection.schema`,
       `Model.collectionField`), so a conflict names it: without one, every
-      collection read "a collection". `bun run --cwd packages/pinna
+      collection read "a collection". `bun run --cwd packages/sorus
       bench:stage` measures a refetch staged and replayed, and computed
       values read through a stage.
     - A stage left open is reported by a test realm's dispose by its name,
       through the hook `Collection.onRowChange` already uses, so an application's
       realm keeps no record of its stages.
-    - `pinna-effect`'s `Stage.scoped(realm or stage, section, options)` applies
+    - `sorus-effect`'s `Stage.scoped(realm or stage, section, options)` applies
       the stage when the section succeeds and drops it otherwise; a conflict
-      fails with pinna's `StageConflictError` (ruling 56 replaced the
+      fails with sorus's `StageConflictError` (ruling 56 replaced the
       tagged `StageConflict`), and a replay that throws is a defect. Frond wraps the plain calls itself, since it applies inside its
       own update and only when the call is still current; `Stage.scoped` is for
       authors' savepoints and for applications such as the desk.
@@ -428,7 +428,7 @@ there too.
     beside the stages' 53, until 2026-11-24).
     `write.upsert` and `write.replaceAll` reject an `undefined` row in every
     collection before changing any row, with
-    `pinna: a collection row cannot be undefined`; an uncaught rejection
+    `sorus: a collection row cannot be undefined`; an uncaught rejection
     rolls back the update. A `Model.collectionField` rejects it on decode too,
     even when the row schema accepts it. `row(key)` and `read.row` return
     `undefined` for a missing key, so readers cannot distinguish a present
@@ -443,7 +443,7 @@ there too.
     first write and never written itself. A draft the recipe wrote and left
     at a second key, inside itself, or inside an object the recipe placed at
     two keys, throws
-    `pinna: write.modify left an object it wrote under two keys` at
+    `sorus: write.modify left an object it wrote under two keys` at
     finalize; an unwritten draft at two keys finalizes to the one object the
     box held. Before it, an assigned object shared one draft per
     call and the next call split it, and `draft.right = draft.left` held one
@@ -457,7 +457,7 @@ there too.
     (2026-11-21; numbered 55, beside 55 on rules by purpose, until
     2026-11-24). A write that changes a collection's rows empties `rows`,
     and a write that changes a key's row empties that key's `row(key)`,
-    when nothing observes it, through pinna-core's `forgetValue`; the next
+    when nothing observes it, through sorus-core's `forgetValue`; the next
     read runs it again. A key that leaves empties its `row(key)`, which a
     caller may still hold, and a rolled-back update empties both, which
     would otherwise keep the rows it discarded until the next read. Both
@@ -482,39 +482,39 @@ there too.
     returned the kept value before; a write that changes no row empties
     nothing.
 
-56. **One error type, branded and tagged** (2026-11-23). Every error a Pinna
-    package throws is a `PinnaError`, a plain `Error` subclass in
-    pinna-core with no Effect dependency, branded with the string key
-    `"~pinna/Error"` and carrying a literal `_tag` equal to its exported
+56. **One error type, branded and tagged** (2026-11-23). Every error a Sorus
+    package throws is a `SorusError`, a plain `Error` subclass in
+    sorus-core with no Effect dependency, branded with the string key
+    `"~sorus/Error"` and carrying a literal `_tag` equal to its exported
     class name, written out on each class because minifiers rename
     classes. A condition code handles has its own class:
     `StageConflictError`, `StageClosedError`, `ValueRejectedError` (a write
     a box's check refuses, which threw a plain `Error` before), and
-    pinna-effect's `DecodeError` (which `Model.decode` throws where it threw
+    sorus-effect's `DecodeError` (which `Model.decode` throws where it threw
     Effect's `SchemaError`, now its `cause`). Misuse is one
-    `PinnaUsageError` whose `code`, prefixed by package (`pinna/…`,
-    `pinna-effect/…`, `pinna-react/…`), names it from a documented list,
-    typed `PinnaUsageCode | (string & {})` so a minor version can add a code
+    `SorusUsageError` whose `code`, prefixed by package (`sorus/…`,
+    `sorus-effect/…`, `sorus-react/…`), names it from a documented list,
+    typed `SorusUsageCode | (string & {})` so a minor version can add a code
     without breaking an exhaustive `switch`; the field is `code`, not
     `reason`, because Effect's `catchReason` expects `reason` to be an
-    object with its own `_tag`. `isPinnaError(value)` matches by brand, and
-    `isPinnaError(value, tag)` narrows to the class through the
-    `PinnaErrorByTag` interface, which each package augments with its own
-    classes. `instanceof` is not the match: two copies of Pinna in one
+    object with its own `_tag`. `isSorusError(value)` matches by brand, and
+    `isSorusError(value, tag)` narrows to the class through the
+    `SorusErrorByTag` interface, which each package augments with its own
+    classes. `instanceof` is not the match: two copies of Sorus in one
     application each have their own classes, and `Stage.scoped` matched with
     `instanceof` before, so a conflict from another copy died as a defect.
     `toJSON` gives `_tag`, `name`, `message`, and each class's fields;
     `StageConflictError` leaves out `observables`, which hold realms. The
     internal wait past the depth limit is branded too and never escapes a
-    compute. pinna-effect's `StageConflict`, a `Data.TaggedError`, is
-    removed: `Stage.scoped` fails with pinna's `StageConflictError`, which
+    compute. sorus-effect's `StageConflict`, a `Data.TaggedError`, is
+    removed: `Stage.scoped` fails with sorus's `StageConflictError`, which
     `Effect.catchTag` takes, since a plain class with a literal `_tag`
     narrows and rejects a misspelled tag (TS2769); a thrown error inside
     `Effect.sync` is a defect `catchTag` never sees, so `Stage.scoped` moves
-    the throw to a failure. No error channel is typed `PinnaError`: an open
+    the throw to a failure. No error channel is typed `SorusError`: an open
     `_tag` there would let `catchTag` accept any tag. Usage errors are
     defects and stay out of every channel. Messages are unchanged, except
-    `Model.decode`'s, which gains the `pinna: decode rejects the input: ` prefix;
+    `Model.decode`'s, which gains the `sorus: decode rejects the input: ` prefix;
     tests match `_tag` and `code`. Breaking at 0.x by the owner's word:
     `StageConflict` is gone, and `Model.decode` throws `DecodeError`. Amends 53;
     from the error part of the API redesign note, built ahead of the module
@@ -530,7 +530,7 @@ there too.
     `"open"`, `"disposing"`, or `"disposed"`, as `Stage.status` is for a
     stage. Disposing twice does nothing. From `"disposing"` on, `Realm.watch`,
     `Realm.autorun`, `Source.observe`, `Source.onObserved`, `Collection.onRowChange`, `Stage.make`, and a
-    hook mounting throw `pinna/realm-disposed`; from `"disposed"`, `Realm.update`
+    hook mounting throw `sorus/realm-disposed`; from `"disposed"`, `Realm.update`
     does too. Reads still work and return the last values (the owner's
     choice: a component that renders between the disposal and its unmount
     shows the last state, not an error). A watch, a `Source.observe`, or a mounted
@@ -541,7 +541,7 @@ there too.
     nothing measurable, since a hook begins once per source. Disposal from
     inside an update, a computed value, a watch's select or effect, an
     autorun, `Realm.untracked`, a hook, a stage recipe, or a row listener throws
-    `pinna/dispose-not-at-rest` and stops nothing: the owner ruled it a
+    `sorus/dispose-not-at-rest` and stops nothing: the owner ruled it a
     caller's bug, not a case to support, and refusing it costs one check
     of fields disposal reads anyway. The Effect form is `Realm.scoped`,
     a realm released with its scope; a `Layer` over it is one line in the
@@ -553,16 +553,16 @@ there too.
 58. **A scheduler on one watch or autorun** (2026-11-23). `Realm.watch`'s options
     and `Realm.autorun`'s new options argument take `scheduler`, a plain function
     `(run: () => void) => void` the application writes, and `Program.watchScoped`
-    takes it through `Realm.watch`'s options. Pinna ships none and names no
+    takes it through `Realm.watch`'s options. Sorus ships none and names no
     timing such as "frame": `requestAnimationFrame` and `setImmediate` exist
     on some hosts and not others, and a server or a test has no frame, so
-    ruling 36 holds and Pinna reads no time. A watch or autorun without one
+    ruling 36 holds and Sorus reads no time. A watch or autorun without one
     runs before `Realm.update` returns, as before; the realm takes no scheduler,
     since deferring the settle would break that for every watcher.
     - The first run is synchronous, so its error is thrown from `Realm.watch` or
       `Realm.autorun` and nothing is watched. MobX defers a scheduled `autorun`'s
       first run but not a `reaction`'s.
-    - Built on pinna-core's `Reaction`, the observer `pinna-react` uses,
+    - Built on sorus-core's `Reaction`, the observer `sorus-react` uses,
       notified when marked: the settle calls the scheduler with one `run`
       and brings nothing current, and `run` asks `changed()` and does
       nothing when no source changed. Every write before `run` joins it,
@@ -578,7 +578,7 @@ there too.
       error goes where a watch's does. A scheduler that throws reaches the
       settle as a watcher's error, and the next change schedules again.
     - `run` inside an update, a computed value, a watch's select, an
-      autorun, or a stage recipe throws `pinna/scheduled-run-not-at-rest`:
+      autorun, or a stage recipe throws `sorus/scheduled-run-not-at-rest`:
       there values are partial, and a run between two writes of one recipe
       saw a pair no settled state held. Deferring it to the update's end
       would hide the caller's bug behind a timing nobody asked for.
@@ -590,13 +590,13 @@ there too.
     - A deferred run that writes what it read runs again at the next call
       of its scheduler, past the reach of the round limit. At 100 notices
       in a row that arrive during the reaction's own run,
-      `pinna/watchers-unsettled` goes to `onError` and that schedule is
+      `sorus/watchers-unsettled` goes to `onError` and that schedule is
       skipped; the next change from outside schedules it (the owner's
       choice of the counting guard over a documented loop).
     - Order: every synchronous watcher of an update has run before any
       deferred run of it can start; between deferred reactions, the
       scheduler's order.
-    - No option on the `pinna-react` hooks: React decides when a component
+    - No option on the `sorus-react` hooks: React decides when a component
       renders.
     - MobX's `delay: ms` is left out: it is the scheduler
       `(run) => setTimeout(run, ms)`, one line in the application.
@@ -614,21 +614,21 @@ there too.
     `Collection` (`make`, `onRowChange`, `reconcile`), `Stage` (`make`,
     `update`, `read`, `realmRead`, `apply`, `drop`, `status`, `inspect`),
     `Model` (`Class`), and `Source` (`peek`, `observe`, `onObserved`,
-    `inspect`). pinna-effect's modules hold every member of pinna's, the
+    `inspect`). sorus-effect's modules hold every member of sorus's, the
     same function, and add the schema forms (`Box.schema`,
     `Collection.schema`, `Model.Schema`, `Model.boxField`,
     `Model.collectionField`, `Model.context`, `Model.decode`), the scoped
     forms (`Program.watchScoped`, `Realm.scoped`, `Source.observeScoped`,
     `Stage.scoped`), and `Program` (`changes`, `fromStream`,
     `whileObserved`). Its `Collection.reconcile` is the schema form, which
-    hands a call with `equals` to pinna's unchanged; pinna's requires
+    hands a call with `equals` to sorus's unchanged; sorus's requires
     `equals`, so a call either accepts behaves the same.
     - A module and its type share one name: `Box.make(realm, 0)` returns a
       `Box<number>`, through one import. `Model` is the instance type, and
       `Model.Class` the base class.
     - Types and errors stay top-level: `ValueOptions` (was `Options`),
       `UpdateRecipe` (was `Recipe`), `StageConflictError`. A type hung on a
-      module is lost when pinna-effect extends the module.
+      module is lost when sorus-effect extends the module.
     - The hooks and the testing entry stay flat: React's tooling looks for
       a bare `use*` name.
     - A module is named for what it holds, as Effect names its modules:
@@ -636,13 +636,13 @@ there too.
     - `Computed.fn`, as MobX's `computedFn`: `function` is a reserved word,
       and rule 5 of `AGENTS.md` takes the standard workaround.
     - `Source.peek($x)` reads one box or computed value outside every
-      place, and throws `pinna/peek-while-tracking` where reads are tracked
-      and `pinna/peek-in-recipe` in a stage recipe, where it would read the
+      place, and throws `sorus/peek-while-tracking` where reads are tracked
+      and `sorus/peek-in-recipe` in a stage recipe, where it would read the
       value from before the stage. Amends 43.
-    - Error messages name the module member (`pinna: Realm.update cannot
+    - Error messages name the module member (`sorus: Realm.update cannot
       run in a computed value`); error codes are unchanged.
     The flat surface needed a workaround per collision: the `schema`
-    prefix because pinna-effect re-exports every pinna name, verb-first
+    prefix because sorus-effect re-exports every sorus name, verb-first
     and noun-first names mixed (`openStage`, `stageUpdate`), and root words
     (`watch`, `inspect`) that meet other libraries in auto-import. A module
     scopes each name to its type, so `Stage.update` and `Realm.update`
@@ -664,7 +664,7 @@ there too.
 63. **Views a collection keeps a row at a time** (2026-11-24). `View`
     (`ordered`, `grouped`, `totals`, `dispose`, `status`) keeps a sorted,
     filtered order of a collection's keys with windows by rank, the keys of
-    each group, and a count and exact total per group. pinna-effect adds
+    each group, and a count and exact total per group. sorus-effect adds
     `View.orderedScoped`, `View.groupedScoped`, and `View.totalsScoped`,
     disposed with their scope.
     - A view is built on `Collection.onRowChange` and keeps its state in a
@@ -683,22 +683,22 @@ there too.
       from its own trees on the next read or row write, so a `replaceAll`
       that reports rows after writing them all is never applied twice.
     - Ties under `compare` are broken by key, for string, number, and bigint
-      keys; others throw `pinna/view-tie`. Insertion order would differ
+      keys; others throw `sorus/view-tie`. Insertion order would differ
       between a replay, a stage, and the realm.
     - Callbacks are a function of the row. A view finds a row's old place
-      by asking again with `before`, and throws `pinna/view-out-of-step`
+      by asking again with `before`, and throws `sorus/view-out-of-step`
       where the place is empty; an answer that moves the row elsewhere is
       not found, since finding it would cost a per-key map in a box.
     - `View.totals` takes the caller's arithmetic: floating-point adds and
-      subtracts drift, and Pinna does not choose a number type. Minimum and
+      subtracts drift, and Sorus does not choose a number type. Minimum and
       maximum are not totals.
     - Explicit `View.dispose`, as `Collection.onRowChange`: a view is kept
       whether read or not, so a read after hours of quiet is current
       without an `O(n log n)` rebuild. `Realm.dispose` disposes it,
       `testRealm` reports one left open, and a read through a disposed view
-      throws `pinna/view-disposed`.
+      throws `sorus/view-disposed`.
     - A view is refused while an open stage holds writes to its collection
-      (`pinna/view-staged-rows`): its listener hears the realm's rows, and
+      (`sorus/view-staged-rows`): its listener hears the realm's rows, and
       would miss the staged ones.
     - Out: joins, a query language, and live queries over several
       collections. A view over a view is a `Computed.make` over its keys.
@@ -709,7 +709,7 @@ there too.
     data)` is `write` applied across the same shape: a box reads and writes
     its value as held, a collection its rows in key order, a `Model.Schema`
     instance its fields under their wire keys, and plain objects and arrays
-    keep their structure. Each leaf is a verb Pinna already has, so the pair
+    keep their structure. Each leaf is a verb Sorus already has, so the pair
     adds no second set of semantics: a snapshot tracks in a tracked place
     and reads the stage in a recipe, and a restore lands with its update or
     not at all, puts back its own writes on a throw even when caught, and
@@ -718,17 +718,17 @@ there too.
       properties threw on `apps/desk` (a `Workspace` and `Layouts` cycle, a
       `TradeBook` held by several models, one collection under two names)
       and made property names a storage format. A `Model.Class` declares no
-      fields, so it throws `pinna/snapshot-not-state`, as do a computed value
+      fields, so it throws `sorus/snapshot-not-state`, as do a computed value
       and an atom; Frond holds boxes alone (the owner, 2026-11-24), so a
       shape of boxes and collections is the main case.
     - A restore never makes a model. A row a collection lacks is added from
       an instance in the data; plain data for a `Model.Schema` row throws
-      `pinna/restore-cannot-make-row`. A hidden reference to the original
+      `sorus/restore-cannot-make-row`. A hidden reference to the original
       instance would not survive `JSON.stringify` or `structuredClone`, and
       `make` cannot fill a `Model.context` field or run in a stage recipe.
     - A `Model.Schema` snapshot uses wire keys, the form `make` takes,
       without `realm` and without `Model.context` fields. A plain field that
-      differs from the held instance's throws `pinna/restore-plain-field`.
+      differs from the held instance's throws `sorus/restore-plain-field`.
     - Encoding a `Model.Schema` is a read (`ObservableRealm.readerNow`):
       tracked in a tracked place, the stage's values in a recipe. It peeked
       before, so a computed value that encoded a model went stale, which
@@ -746,10 +746,10 @@ there too.
     pass, a document the owner holds.
 
 65. **A value from a promise, and from an Effect** (2026-11-25, the owner).
-    `Computed.fromPromise(realm, load, initial, options)` in `pinna` is a
+    `Computed.fromPromise(realm, load, initial, options)` in `sorus` is a
     read-only value fed by the promise `(signal) => PromiseLike` returns
     while something observes it, and `Program.fromEffect(realm, effect,
-    initial, options)` in `pinna-effect` is `Program.fromStream` over one
+    initial, options)` in `sorus-effect` is `Program.fromStream` over one
     Effect. Both have `Program.fromStream`'s lifetime (ruling 42): the work
     starts with the first observer, from the start each time, and ends
     when the last leaves, which resets the value to `initial`;
@@ -764,7 +764,7 @@ there too.
     type of `never`, as a stream does. No status type, refetch, cache,
     keep-alive, or Suspense hook: an asynchronous value with loading and
     failure belongs to the request library the application chose, and the
-    application maps a failure into its own union inside `load`. Pinna's
+    application maps a failure into its own union inside `load`. Sorus's
     one bridge into such a library is a box a `Source.onObserved` hook
     writes (`docs/public/guides/async-state.md`). Ruling 42 kept one-line
     wrappers over `Program.fromStream` out; `Program.fromEffect` is in
@@ -776,7 +776,7 @@ there too.
     from a promise or an Effect".
 
 66. **A form kit, on declarations** (2026-11-25). Kept in the private
-    repository with `pinna-form`, which is not published.
+    repository with `sorus-form`, which is not published.
 
 67. **Normal use is a shape** (2026-11-24). Code is normal-shaped when it
     reads and writes only through the `read` and `write` a place or an
@@ -851,9 +851,9 @@ there too.
       shown set and when it leaves by a drop or a stop; `Stage.apply` of a
       shown mark marks nothing more.
     - `visible` on a child stage, or a value that is not a boolean, throws
-      `PinnaUsageError` `pinna/stage-visible-option`: a child has no place
+      `SorusUsageError` `sorus/stage-visible-option`: a child has no place
       in the stack, and a second root stage does the same work.
-      `pinna/view-staged-rows` counts hidden stages only, since a view made
+      `sorus/view-staged-rows` counts hidden stages only, since a view made
       under a guess registers inside an update and the stack replays
       through it.
     - `Realm.dispose` takes the stack off in one step and puts the base back
@@ -864,14 +864,14 @@ there too.
       a box, bottom first. `baseOf(box)` in `src/internal` reads a covered
       box's base for the change stream. No React hook: the shown values are
       in the graph, and a pending marker is a box the guess itself writes.
-    - `pinna-effect`'s `Stage.scoped(realm, section, { visible: true })`
+    - `sorus-effect`'s `Stage.scoped(realm, section, { visible: true })`
       shows the scoped stage while the section runs (the guess is the
       answer); `{ guess: recipe }` shows `recipe` in a visible stage, runs
       the section in a hidden one, and on success applies the answer and
       drops the guess in one `Realm.update`, so a watcher sees the settled
       value once (the answer wins). Failure and interruption drop both.
       `guess` with `visible`, or either over a stage, throws
-      `pinna/stage-visible-option`. A `StageConflictError` from any call on
+      `sorus/stage-visible-option`. A `StageConflictError` from any call on
       the scoped stage fails the effect.
     - `StageConflictError`'s message no longer names `Stage.apply`, since a
       stopped stage throws it from three calls.
@@ -938,12 +938,12 @@ there too.
       that order with each unchanged key's row as held; one whose order did
       not move gets `write.upsert` or `write.remove` per row, keeping
       positions; an atom gets `write.changed`. A key the order needs that
-      neither side holds throws `PinnaUsageError`
-      `pinna/record-not-applicable`. Both work in a stage recipe.
+      neither side holds throws `SorusUsageError`
+      `sorus/record-not-applicable`. Both work in a stage recipe.
     - Lifecycle as every listener (ruling 57): the stop is idempotent, the
       realm registers it, `testRealm` reports it, `Realm.dispose` stops it
       and drops queued records, `Realm.dispose` from a listener throws
-      `pinna/dispose-not-at-rest`. A listener's error goes to `onError`.
+      `sorus/dispose-not-at-rest`. A listener's error goes to `onError`.
       Refused where `Collection.onRowChange` is refused. No React hook: a
       record is for tools, not a render.
     - `Program.updates` buffers without bound, since persistence that skips
@@ -960,7 +960,7 @@ there too.
       its atom alone; a record lives for one session.
 
 70. **Devtools** (2026-11-25). Kept in the private repository with
-    `pinna-devtools` and `pinna-devtools-react`, which are not published.
+    `sorus-devtools` and `sorus-devtools-react`, which are not published.
 
 71. **An open question is decided by the first test that answers it**
     (2026-11-25; the owner asked for the rules that settle a design
@@ -976,7 +976,7 @@ there too.
     questions asked again per feature.
     - **What still goes to the owner.** An action under absolute rules A
       to E; a decision that reverses a ruling or the owner's dated word; a
-      bend of a hard rule (4 and 8 of `AGENTS.md`); a change to what Pinna
+      bend of a hard rule (4 and 8 of `AGENTS.md`); a change to what Sorus
       is for (`README.md`, "When to pick it"). Nothing else waits.
     - **Test 1, answered already.** A ruling, a settled point, a sentence
       under `docs/public`, or the owner's dated word that covers the case
@@ -985,11 +985,11 @@ there too.
     - **Test 2, out of scope.** A server data cache, persistence,
       asynchronous work with its status (loading, submitting, retrying),
       and time (a clock, a named timing) belong to the application or to
-      what is built on Pinna (the owner, 2026-11-23). Pinna gives each one
+      what is built on Sorus (the owner, 2026-11-23). Sorus gives each one
       bridge: a box a `Source.onObserved` hook writes, a value from a
       promise or a stream (ruling 65), a record from `Realm.onUpdate`
       (ruling 69), a `scheduler` function (ruling 58). An option that
-      holds such state inside Pinna is out.
+      holds such state inside Sorus is out.
     - **Test 3, no silent wrong value.** The finding is classified by
       ruling 67 first. In normal use, an option under which a call returns,
       keeps, or shows a wrong value with no error loses to an option that
@@ -1022,14 +1022,14 @@ there too.
         `Realm.dispose` ends it, and `testRealm` reports one left running
         (ruling 57).
       - An error that code handles has its own class and goes to the
-        caller alone. Misuse is a `PinnaUsageError` with a `code`, thrown
+        caller alone. Misuse is a `SorusUsageError` with a `code`, thrown
         at the call (ruling 56). A throw from the application's own
         function goes to the caller whose call ran it, and to `onError`,
         once, when no such caller is on the stack (rulings 13, 24, 58).
         A hook, a hook's cleanup, and an autorun's cleanup always go to
         `onError`, whoever is on the stack, so the caller always gets its
         release (rulings 27 and 34). A later call that cannot do its work because of that throw
-        throws it again: that is a refusal, not a second report. Pinna
+        throws it again: that is a refusal, not a second report. Sorus
         writes no warning (ruling 12) and nothing to the console.
       - A name is whole words (rule 5), one term per concept (rule 10),
         and anything an error, `inspect`, or a record can mention takes
@@ -1078,7 +1078,7 @@ there too.
       candidate once `bun run verify:pack` passes. It is published to npm
       when it has a ruling, that ruling states each departure from
       "Done", code outside its own tests has used it (an app of this
-      repository, or an application built on Pinna), and the owner asks
+      repository, or an application built on Sorus), and the owner asks
       for that publish (rule A). Until then it keeps `"private": true`,
       which npm itself refuses to publish.
     Amends 67, whose "most conservative default" is test 7, and rule 12
@@ -1100,7 +1100,7 @@ there too.
       `onError`, as a row listener's is to its writer. The asynchronous
       consumer of records is `Program.updates`. To build.
     - `write.replay`, `write.revert`, and `Realm.update`'s `{ name }` stay
-      (test 5: `pinna-devtools` calls each). `read.changes(shape)`,
+      (test 5: `sorus-devtools` calls each). `read.changes(shape)`,
       `Symbol.dispose` on a stop function (ruling 52 measured it),
       `Form.group` with dependencies, typed issue codes, an `included`
       rule on a list item, a recompute feed, writes from the devtools
@@ -1116,12 +1116,12 @@ there too.
       `Queue` and fiber code, which `Program` holds for the same reason
       it holds `Stream`. Test 6: the cost falls on the callers of
       `watchScoped`, not on every application that makes a realm.
-    - `@frondruntime/pinna/testing` gains `atRest(realm)` (test 5: the
+    - `@frondruntime/sorus/testing` gains `atRest(realm)` (test 5: the
       contract tests reach `src/internal` for it). A plain `Model.Schema`
       field named `__proto__` is a usage error where the class is defined
-      (test 3). `pinna/foreign-realm` names a second copy of Pinna. To
+      (test 3). `sorus/foreign-realm` names a second copy of Sorus. To
       build.
-    - `pinna/view-staged-rows` stays (test 3: a throw over a stale read
+    - `sorus/view-staged-rows` stays (test 3: a throw over a stale read
       through the view). Open: the core rewrite's layers may let a
       listener made under a hidden stage hear the staged rows.
     - A disabled form part is submitted (test 1: the forms page says
@@ -1129,7 +1129,7 @@ there too.
       recipe throws on replay goes to `onError` once and is thrown by
       `Stage.apply` (test 4: a refusal). A `Devtools.jump` that forks the
       log gives no warning (test 1, ruling 12).
-    - `pinna-form`, `pinna-devtools`, and `pinna-devtools-react` keep
+    - `sorus-form`, `sorus-devtools`, and `sorus-devtools-react` keep
       `"private": true` and are packed for a release candidate, not
       published ("What ships"). `next` merges to `main` as one pull
       request after the core rewrite lands in it, and the public mirror
@@ -1190,7 +1190,7 @@ there too.
     - **Check before writing.** A revert requires every recorded box and
       row to hold its `after` now and a moved key order to equal its
       `after` key by key, all by `Object.is`; a replay requires each
-      `before`. A mismatch throws `pinna/record-not-applicable` before the
+      `before`. A mismatch throws `sorus/record-not-applicable` before the
       first write. Cost: one pass over the record, on the restore's path.
     - **A serial per listener.** A collection counts its
       `Collection.onRowChange` registrations; each listener keeps the
@@ -1209,7 +1209,7 @@ there too.
     - **A later listener cannot move a restored collection.** Once every
       collection is written, each recorded row and moved key order is
       compared with what that collection's own restore left; a change
-      throws `pinna/record-not-applicable` and the update rolls back. A listener
+      throws `sorus/record-not-applicable` and the update rolls back. A listener
       added after the record that hears one collection's restore can
       write another collection already restored (found in review:
       a replaced `b.x`, then an inserted `a.x`, and a later `a`
@@ -1227,7 +1227,7 @@ there too.
       objects. The row's boxes come back through the record's box changes.
       A merge is for data arriving from outside; merging a restore kept
       the newer object, so a revert of an older record then threw
-      `pinna/record-not-applicable` on identity (test 3). Cost: two field
+      `sorus/record-not-applicable` on identity (test 3). Cost: two field
       swaps per recorded collection, on the restore's path; `write.upsert`
       and `write.replaceAll` read the same fields as before.
     - **A view is in no record and hears every restore.** A view's state
@@ -1245,7 +1245,7 @@ there too.
       its rebuild on restore unneeded.
     - **A listener registered inside an update is refused.** A record
       whose `Realm.update` added a `Collection.onRowChange` listener to a
-      collection throws `pinna/record-not-applicable`, rows changed or
+      collection throws `sorus/record-not-applicable`, rows changed or
       not: its writes mix with the recipe's, and its `before` holds the
       listener's state from before it existed. The design review's rule named only an
       update that also changed the collection's rows; the change stream
@@ -1257,14 +1257,14 @@ there too.
       revert writes nothing, since the listener still runs and older
       restores reach it; its replay writes each `after` again, the objects
       the listener first built, which the later records hold. Both check
-      the rows first. Refusing it (test 3) lost to test 5: `pinna-devtools`
+      the rows first. Refusing it (test 3) lost to test 5: `sorus-devtools`
       and an undo stack walk the log, and every listener added lazily would
       be a wall. Writing nothing on replay lost to test 3 as well: a
       listener that heard an older restore holds a new object, and every
       later record's check would throw.
     - **Only a record the realm made.** `write.revert` and
       `write.replay` take only a record `takeRecord` built (a `WeakSet`);
-      any other object throws `pinna/record-not-applicable`. What the
+      any other object throws `sorus/record-not-applicable`. What the
       realm keeps beside a record, the listener counts and the marks
       above, is keyed by the record and its changes, and a copy such as
       `{ ...record, name }` drops part of it and restored a wrong count
@@ -1275,7 +1275,7 @@ there too.
       `PositionBook`), rebuilding views on restore, and running every
       listener and throwing when the result differs from the record (P3's
       undo becomes impossible instead of wrong).
-    - Not covered: state a listener keeps outside Pinna is not restored.
+    - Not covered: state a listener keeps outside Sorus is not restored.
       Open (test 7): a listener added after some records that keeps an
       object in a box builds a new one when it hears their restore, so a
       later record's replay throws when no registration record puts the
@@ -1295,14 +1295,14 @@ there too.
       (`docs/design.md`, "React hooks"). The ruling's "know what they read
       before the render" holds, and a render React throws away no longer
       moves a subscription.
-    - **`Capture` and `Reaction.follow` are `pinna-core` additions** (test
+    - **`Capture` and `Reaction.follow` are `sorus-core` additions** (test
       5 of ruling 71: complete, not speculative). A value-returning
       `getSnapshot` needs a run whose reads are recorded with their
       versions and observed by nothing, and a commit that moves a
       reaction's edges to that record. The pending node `trackPending`
       reused could do neither without observing, which is what restarted a
       `Computed.fromPromise` request in a render React discarded. Both are
-      raw core API, as `Reaction.adopt` is; `pinna` and `pinna-effect`
+      raw core API, as `Reaction.adopt` is; `sorus` and `sorus-effect`
       export neither. A stated limit of the core API (an edge, ruling 67):
       `Capture.changed` sees writes, not an unobserved atom's outside
       value; `Reaction.follow` or `Reaction.activate` decide that, and the
@@ -1323,7 +1323,7 @@ there too.
     - **The depth budget replaces the rebuilt-chain rule.** A read that
       stops past `maximumComputeDepth` (256) runs its value again at most
       `maximumRestarts` (64, in `graph.ts`) times within one outer read,
-      then throws `pinna/depth-rebuilt`. The earlier rule refused the first
+      then throws `sorus/depth-rebuilt`. The earlier rule refused the first
       retry that stopped at a value it made, so a root that made a second
       kept deep branch on its retry threw. A compute that makes and keeps
       one deep chain per run finishes in chains + 1 runs, so it reads up to
@@ -1334,7 +1334,7 @@ there too.
       numbers in `errors.md` to `graph.ts`.
     - **A record is an identity, not a shape** (the reviewer, 2026-11-26).
       A copy, a serialized record, or a hand-made one is refused with
-      `pinna/record-not-applicable` (ruling 74; test 7). Devtools export or
+      `sorus/record-not-applicable` (ruling 74; test 7). Devtools export or
       import of a history, if it ever comes, needs its own design and is
       not implied by this one.
     - **Edges recorded, not fixed** (ruling 67), each with one sentence
@@ -1359,11 +1359,11 @@ there too.
     - **Public contract changes in 0.2.0 from this review.** Every one is
       in `docs/public`.
       - New errors, all in `docs/public/reference/errors.md`:
-        `pinna/depth-rebuilt`; `pinna/draft-of-another-recipe` (an outer
+        `sorus/depth-rebuilt`; `sorus/draft-of-another-recipe` (an outer
         `write.modify`'s written draft assigned inside an inner one);
-        `pinna/draft-in-write` (a `Box.schema` or `Model.boxField` written
+        `sorus/draft-in-write` (a `Box.schema` or `Model.boxField` written
         with a draft of an open `write.modify`); new messages of
-        `pinna/record-not-applicable`: a record the realm did not hand out,
+        `sorus/record-not-applicable`: a record the realm did not hand out,
         a box, row, or key order that no longer holds the record's side, a
         record whose update added a `Collection.onRowChange` listener, and a
         collection that no longer holds the rows a listener heard.
@@ -1379,7 +1379,7 @@ there too.
         array slot.
       - A `Collection.make` collection remembers that it holds model rows
         once a snapshot or a restore finds one, so plain data then throws
-        `pinna/restore-cannot-make-row`.
+        `sorus/restore-cannot-make-row`.
       - A stage's `equals` runs before any raw write of a swap, and its
         throw reaches `onError` after the outermost update; an atom mark of
         a failed `Stage.apply` is withdrawn; a fail stage counts an atom's
@@ -1400,12 +1400,12 @@ there too.
     owner asked for a series of focused skills, not one, then chose seven
     over the thirteen first built; `docs/design.md`, "Agent skills"). Seven
     skills under `skills/`, one per kind of work an agent does while writing
-    an application on Pinna, in the Agent Skills layout (`SKILL.md` with
+    an application on Sorus, in the Agent Skills layout (`SKILL.md` with
     `name` and `description`, and `references/`). `scripts/skills/build.ts`
     writes every file from `scripts/skills/manifest.ts`,
-    `packages/pinna/AGENTS.md` (the hub), and `docs/public`;
+    `packages/sorus/AGENTS.md` (the hub), and `docs/public`;
     `scripts/skills/build.test.ts` fails when `skills/` differs from what it
-    writes. `npx skills add frondruntime/pinna` installs them, and
+    writes. `npx skills add frondruntime/sorus` installs them, and
     `skills.sh.json` groups them on skills.sh. Decisions, each by ruling 71:
     - **Seven skills, by the owner's word** (2026-11-27): state with
       collections and watches; React components; Effect, schema and
@@ -1415,15 +1415,15 @@ there too.
       on "Effect", "save" and "sync", and a failing test.
     - **The hub stays the hub; there is no core-rules skill** (test 4: two
       always-relevant texts do one job). Every skill prints the hub's first
-      paragraph, and every skill but `pinna-state`, which prints them under
+      paragraph, and every skill but `sorus-state`, which prints them under
       its own rules, prints rules 1 to 3, so a skill read without the hub
       does not read a call as a method on a box (test 5). Every skill ends
       on the line that the installed `AGENTS.md` wins where it differs
       (test 3); no skill prints a version.
     - **No codemod skill, and no skill for the unpublished packages**
-      (test 5 and ruling 72). Lost: `pinna-upgrading`, `skills-private/`.
+      (test 5 and ruling 72). Lost: `sorus-upgrading`, `skills-private/`.
     - **No skill is named after a package** (rule 10, one term per
-      concept): `pinna-with-effect`, not `pinna-effect`.
+      concept): `sorus-with-effect`, not `sorus-effect`.
     - **Skills are generated and compared, never written by hand** (test
       4: `sync-docs` and the export already fail on text not found).
       References are copies with the samples expanded by
@@ -1436,14 +1436,14 @@ there too.
       Rules print before sections, so a rule never reads as part of the
       section above it.
     - **Every name is resolved.** A code span `Module.member`, `read.x`,
-      `write.x`, `use...`, an error class, and `pinna/...` must resolve,
+      `write.x`, `use...`, an error class, and `sorus/...` must resolve,
       through the TypeScript checker, in the published packages, React, or
-      `PinnaUsageCode`; the hub and `docs/public` pass the same check.
+      `SorusUsageCode`; the hub and `docs/public` pass the same check.
       Names the docs print for another library are listed in
-      `scripts/skills/names.ts`. A skill that names `pinna-form`,
-      `pinna-devtools`, or their modules fails. The check found
-      `pinna/stage-visible-option` thrown and documented but missing from
-      `PinnaUsageCode` (a bug by ruling 67, fixed).
+      `scripts/skills/names.ts`. A skill that names `sorus-form`,
+      `sorus-devtools`, or their modules fails. The check found
+      `sorus/stage-visible-option` thrown and documented but missing from
+      `SorusUsageCode` (a bug by ruling 67, fixed).
     - **Every hub block and every docs section has a skill.** A hub rule,
       bullet, or section block in no skill, and a `## ` section of a
       `docs/public` page carried by no skill or by two, fail the build, so
@@ -1473,9 +1473,9 @@ there too.
     after agents building Frond logged three calls as missing that exist:
     a read outside an update, `Source.peek`; a write of a number, `write($box,
     value)`; and a watch that runs at once, `Realm.autorun`). Amends 76: eight
-    skills. `pinna-overview` loads first for any work with Pinna and prints
+    skills. `sorus-overview` loads first for any work with Sorus and prints
     the hub's section "Where each call lives": every module with its members and what
-    `@frondruntime/pinna-effect` adds, what `read` and `write` hand out, the
+    `@frondruntime/sorus-effect` adds, what `read` and `write` hand out, the
     hooks, the testing entry, the errors, and a table from a task to its call
     and its skill. Its neighbors are the seven others. Decisions, each by
     ruling 71:
@@ -1490,10 +1490,10 @@ there too.
       says why `Realm` has no read member; rule 3 names `write($box, value)`
       as the write for every value but an array or a plain object. Every
       skill prints rules 1 to 3, so every skill carries both.
-    - **It is named `pinna-overview`** (the owner, 2026-11-28; the Agent
+    - **It is named `sorus-overview`** (the owner, 2026-11-28; the Agent
       Skills specification names no root or index skill, so the name follows
-      the others, `pinna-` and what it holds). Lost: `pinna`, which says
-      nothing of what the skill does, and `pinna-index`, which reads as a
+      the others, `sorus-` and what it holds). Lost: `sorus`, which says
+      nothing of what the skill does, and `sorus-index`, which reads as a
       row index.
     - **The root skill carries no reference** (test 4: each docs section has
       one skill, and every section already has one). Its pages are links.
@@ -1503,7 +1503,7 @@ there too.
       reopen and is not changed here.
 
 78. **`Realm.watch` takes `{ immediate: true }`** (2026-11-28, the owner
-    reopened 3 after agents building on Pinna logged the missing option;
+    reopened 3 after agents building on Sorus logged the missing option;
     MobX has `fireImmediately` on `reaction` alone, `autorun` runs at once,
     and `when` has no such option). The effect also runs once at the call,
     untracked and synchronous, after the select's first run, with `previous`
@@ -1517,13 +1517,13 @@ there too.
       `immediate: false`, `previous` is a `Value`; with options that may hold
       `true`, it is `Value | undefined`. `Program.watchScoped` takes the same
       overloads. Lost: `Value | undefined` on every watch.
-    - **The name is `immediate`** (rule 5, whole words in Pinna's terms).
+    - **The name is `immediate`** (rule 5, whole words in Sorus's terms).
       Lost: MobX's `fireImmediately`.
     - **The run at the call ignores `equals`**, and an error from it is thrown
       from `Realm.watch` with nothing watched, as an autorun's first run
       (test 3).
     - **Refused inside `Realm.update`** with
-      `pinna/watch-immediate-in-update` (test 3: the run would come before the
+      `sorus/watch-immediate-in-update` (test 3: the run would come before the
       update lands, with a value a rollback can take back, and an effect that
       cannot be taken back). Lost: deferring the run until the update lands,
       which adds a queue to the update's end for a rare call (test 6).
@@ -1547,6 +1547,35 @@ there too.
     - **Cost** (test 6): one field test on `Realm.watch`'s path with options,
       and a wrapper around the select of an immediate watch only. Nothing on
       `read`, `write`, a recompute, or `Realm.update`.
+
+79. **Pinna is renamed Sorus** (2026-11-30, the owner asked for it). The
+    packages are `@frondruntime/sorus`, `sorus-core`, `sorus-react`, and
+    `sorus-effect`; the site is `sorus.frondruntime.dev`. The reason:
+    "Pinna" is one letter and one sound from Pinia, Vue's store, in the same
+    category, so search, autocomplete, and an agent recalling the name from
+    memory resolve one to the other, and the scope `@frondruntime` helps
+    only once the exact name is already known. A sorus is the spore
+    cluster on a frond's underside, so the name stays in Frond's family.
+    Decisions, each by ruling 71:
+    - **Every name moves** (test 5: a rename that leaves the old name in
+      exported identifiers is half done). `PinnaError`, `PinnaUsageError`,
+      `isPinnaError`, `PinnaModel`, the `pinna/` prefix of every error
+      code, and the brand key `pinnaErrorKey` (`"~pinna/Error"`) become
+      `SorusError`, `SorusUsageError`, `isSorusError`, `SorusModel`,
+      `sorus/`, and `sorusErrorKey` (`"~sorus/Error"`). Lost: an error from a 0.2 copy and one from a 0.3 copy are not
+      told apart as one library's.
+    - **No aliases** (rule 7, and before 1.0 the API may change): the old
+      names are not re-exported. Lost: an upgrade without edits.
+    - **The version line continues**: the first release is 0.3.0, so one
+      changelog covers both names.
+    - **History is kept**: files moved by `git mv` in a commit of their own,
+      so `git log --follow` traces each one. The old packages are
+      deprecated on npm, not unpublished, and `pinna.frondruntime.dev`
+      redirects to the new site with a 308 for as long as published
+      versions link to it.
+    Rejected names: rachis (the frond's stem, read more than one way
+    aloud), crozier (spelled two ways), auxin (a plant signal, but not the
+    frond's own), hypha and phloem (each the name of a JavaScript project).
 
 ## Build slices
 

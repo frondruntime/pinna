@@ -1,5 +1,5 @@
 // Writing the chat's state (docs/public/state/updates.md).
-import { Box, Realm } from "@frondruntime/pinna";
+import { Box, Realm } from "@frondruntime/sorus";
 import { $messages } from "./messages.ts";
 import { app } from "./realm.ts";
 import { $composer, $roomId } from "./state.ts";

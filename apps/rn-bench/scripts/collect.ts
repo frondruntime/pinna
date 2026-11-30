@@ -3,7 +3,7 @@
  * simulator, relaunching the app for every job, and prints the medians.
  *
  *   bun run bench [--mode rough|full] [--rounds N] [--sizes 1000,10000]
- *                 [--variants pinna,mobx,alien,legend]
+ *                 [--variants sorus,mobx,alien,legend]
  *
  * The app must be built and installed in Release first (`bun run ios`).
  * Rough mode, the default, runs one round of the load, merge, replace, and
@@ -17,7 +17,7 @@ import { mkdir } from "node:fs/promises";
 import { parseArgs } from "node:util";
 import type { Job, Measure, Memory } from "../src/harness/scenarios.ts";
 
-const bundle = "dev.pinna.rnbench";
+const bundle = "dev.sorus.rnbench";
 const port = 8799;
 const jobTimeout = 10 * 60_000;
 
@@ -27,7 +27,7 @@ const { values } = parseArgs({
     mode: { type: "string", default: "rough" },
     rounds: { type: "string" },
     sizes: { type: "string", default: "1000,10000" },
-    variants: { type: "string", default: "pinna,mobx,alien,legend" },
+    variants: { type: "string", default: "sorus,mobx,alien,legend" },
     device: { type: "string", default: "booted" },
   },
 });

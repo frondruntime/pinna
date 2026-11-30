@@ -1,6 +1,6 @@
 import type { LogEntry } from "../src/transport.ts";
 
-// Independent wire fold: no client schemas, state, arithmetic, or Pinna imports.
+// Independent wire fold: no client schemas, state, arithmetic, or Sorus imports.
 interface Value {
   symbol: string;
   side: string;

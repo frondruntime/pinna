@@ -1,8 +1,8 @@
 {
-  "name": "pinna-workspace",
+  "name": "sorus-workspace",
   "version": "0.0.0",
   "private": true,
-  "description": "Pinna: glitch-free reactive state, with Effect Schema classes for checked data.",
+  "description": "Sorus: glitch-free reactive state, with Effect Schema classes for checked data.",
   "type": "module",
   "workspaces": [
     "packages/*",
@@ -10,13 +10,13 @@
   ],
   "scripts": {
     "build": "bun scripts/release.ts build",
-    "test": "bun run --cwd packages/pinna-core test && bun run --cwd packages/pinna test && bun run --cwd packages/pinna-effect test && bun run --cwd packages/pinna-react test && bun run --cwd packages/pinna-bench test && bun run --cwd apps/rn-bench test && bun run --cwd apps/desk test && bun run --cwd apps/playground test && bun test ./scripts",
-    "typecheck": "bunx tsc -p tsconfig.json && bun run --cwd packages/pinna-core typecheck && bun run --cwd packages/pinna typecheck && bun run --cwd packages/pinna-effect typecheck && bun run --cwd packages/pinna-react typecheck && bun run --cwd packages/pinna-bench typecheck && bun run --cwd apps/playground typecheck && bun run --cwd apps/rn-bench typecheck && bun run --cwd apps/site typecheck && bun run --cwd apps/desk typecheck",
+    "test": "bun run --cwd packages/sorus-core test && bun run --cwd packages/sorus test && bun run --cwd packages/sorus-effect test && bun run --cwd packages/sorus-react test && bun run --cwd packages/sorus-bench test && bun run --cwd apps/rn-bench test && bun run --cwd apps/desk test && bun run --cwd apps/playground test && bun test ./scripts",
+    "typecheck": "bunx tsc -p tsconfig.json && bun run --cwd packages/sorus-core typecheck && bun run --cwd packages/sorus typecheck && bun run --cwd packages/sorus-effect typecheck && bun run --cwd packages/sorus-react typecheck && bun run --cwd packages/sorus-bench typecheck && bun run --cwd apps/playground typecheck && bun run --cwd apps/rn-bench typecheck && bun run --cwd apps/site typecheck && bun run --cwd apps/desk typecheck",
     "lint": "bunx biome check .",
     "skills": "bun scripts/skills/build.ts",
     "format": "bunx biome format . --write",
     "dev": "bun run --cwd apps/playground dev",
-    "bench": "bun run --cwd packages/pinna-bench bench",
+    "bench": "bun run --cwd packages/sorus-bench bench",
     "check": "bun run lint && bun run typecheck && bun run test",
     "contract-untouched": "bun scripts/contract-untouched.ts",
     "site": "bun run --cwd apps/site dev",

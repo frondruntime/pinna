@@ -1,8 +1,8 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/effect/boxes.md makes about the samples in `schemaBoxes.ts`.
 import { expect, test } from "bun:test";
-import { held, record } from "@frondruntime/pinna/testing";
-import { Box, Computed, Realm, Source } from "@frondruntime/pinna-effect";
+import { held, record } from "@frondruntime/sorus/testing";
+import { Box, Computed, Realm, Source } from "@frondruntime/sorus-effect";
 import { Schema } from "effect";
 import { app } from "./realm.ts";
 import { $composer, $mentions, $messages, receive } from "./schemaBoxes.ts";

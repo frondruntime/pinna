@@ -1,5 +1,5 @@
 // The chat's views in a scope (docs/public/state/views.md, "With Effect").
-import { View } from "@frondruntime/pinna-effect";
+import { View } from "@frondruntime/sorus-effect";
 import { Effect } from "effect";
 import { $messages } from "./messages.ts";
 

@@ -23,10 +23,10 @@
  *   ...), where `computed` or `autorun` can be that library's; in a table
  *   whose header names one, that column alone.
  * - A fence not marked `ts` or `tsx`; a TypeScript fence is `rename-api.ts`'s.
- * - An error's message or code (`pinna: …`, `pinna/…`): the messages are
+ * - An error's message or code (`sorus: …`, `sorus/…`): the messages are
  *   renamed by hand, with the code that throws them.
- * - `packages/pinna-core`, whose graph has its own `watch` and `reconcile`,
- *   and `packages/pinna-bench`, which measures other libraries beside Pinna.
+ * - `packages/sorus-core`, whose graph has its own `watch` and `reconcile`,
+ *   and `packages/sorus-bench`, which measures other libraries beside Sorus.
  * - The records of past decisions (`docs/api-redesign.md`, the research
  *   notes, a changelog), which keep the names they were written with.
  * In an `.astro` page's frontmatter, the site's copy lives in strings, so a
@@ -55,7 +55,7 @@ const historical = new Set([
   "docs/reaction-schedulers.md",
   "docs/realm-dispose.md",
 ]);
-const skippedDirectories = ["scripts/codemod/", "packages/pinna-core/", "packages/pinna-bench/"];
+const skippedDirectories = ["scripts/codemod/", "packages/sorus-core/", "packages/sorus-bench/"];
 
 /** Each flat name and what it becomes; `Model` stays, as the instance type's name. */
 const replacements = new Map<string, string>();
@@ -91,7 +91,7 @@ const codeName = new RegExp(
 const spans = /`[^`]+`/g;
 
 /** An error's message or code keeps its text: it is what the code throws, renamed by hand. */
-const isError = (span: string): boolean => /^`pinna(?:-effect)?[:/]/.test(span);
+const isError = (span: string): boolean => /^`sorus(?:-effect)?[:/]/.test(span);
 
 const renameSpan = (span: string): string =>
   isError(span)

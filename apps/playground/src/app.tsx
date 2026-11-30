@@ -1,5 +1,5 @@
-import { Box, Realm } from "@frondruntime/pinna-effect";
-import { RealmProvider, useRealm, useSelect, useValue } from "@frondruntime/pinna-react";
+import { Box, Realm } from "@frondruntime/sorus-effect";
+import { RealmProvider, useRealm, useSelect, useValue } from "@frondruntime/sorus-react";
 import { Schema } from "effect";
 import { memo, useState } from "react";
 import { ClockExample } from "./clock.tsx";
@@ -224,7 +224,7 @@ export const App = () => {
   return (
     <RealmProvider realm={realm}>
       <main>
-        <h1>Pinna playground</h1>
+        <h1>Sorus playground</h1>
         <p className="muted">Each badge counts that component's renders.</p>
         <Counter />
         <ClockExample realm={realm} />

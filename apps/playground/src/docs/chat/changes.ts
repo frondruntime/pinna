@@ -1,6 +1,6 @@
 // What each landed update changed, as data: an activity log, an undo for the composer
 // (docs/public/state/changes.md).
-import { isPinnaError, Realm, type UpdateRecord } from "@frondruntime/pinna";
+import { isSorusError, Realm, type UpdateRecord } from "@frondruntime/sorus";
 import { $messages, type Message } from "./messages.ts";
 import { app } from "./realm.ts";
 import { $composer } from "./state.ts";
@@ -65,7 +65,7 @@ const restore = (record: UpdateRecord, direction: "revert" | "replay") => {
     });
     return true;
   } catch (error) {
-    if (isPinnaError(error, "PinnaUsageError") && error.code === "pinna/record-not-applicable") {
+    if (isSorusError(error, "SorusUsageError") && error.code === "sorus/record-not-applicable") {
       typed.length = 0;
       undone.length = 0;
       return false;

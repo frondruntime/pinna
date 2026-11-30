@@ -1,6 +1,6 @@
 ---
 title: Coming from MobX
-description: Read when moving an app from MobX. The chat's composer as a MobX store and as a Pinna model, the Pinna call for each MobX one, and the habits that do not carry over.
+description: Read when moving an app from MobX. The chat's composer as a MobX store and as a Sorus model, the Sorus call for each MobX one, and the habits that do not carry over.
 ---
 
 ## Example
@@ -10,7 +10,7 @@ reaction, and an `observer` component.
 
 <!-- region chat/mobx.tsx#mobx -->
 
-In Pinna the same composer is the `Chat` model: the fields that change are
+In Sorus the same composer is the `Chat` model: the fields that change are
 boxes named with `$`, the getter is a computed value, and each action calls
 `Realm.update`.
 
@@ -32,7 +32,7 @@ boxes named with `$`, the getter is a computed value, and each action calls
 
 ## Answers
 
-| MobX | Pinna |
+| MobX | Sorus |
 | --- | --- |
 | `observable.box` | `Box.make(realm, initial)` |
 | `makeAutoObservable`, `makeObservable`, `@observable` | `class X extends Model.Class` with `$` fields; with Effect, `Model.boxField(schema)` in a `Model.Schema` |
@@ -50,7 +50,7 @@ boxes named with `$`, the getter is a computed value, and each action calls
 | `computed({ keepAlive: true })` | `Source.observe($x)`, released when done |
 | `createAtom` | `Atom.make(realm)` |
 | `fromPromise` (mobx-utils) | `Computed.fromPromise(realm, (signal) => fetch(url, { signal }), initial)` ([Async state](../guides/async-state.md)) |
-| `fromStream`, `fromResource` (mobx-utils) | `Program.fromStream` from `pinna-effect` |
+| `fromStream`, `fromResource` (mobx-utils) | `Program.fromStream` from `sorus-effect` |
 | `trace`, `getDependencyTree` | `Source.inspect($x)` |
 | `onReactionError` | `Realm.make({ onError })` |
 | `observer(Component)` | nothing: `useValue($x)` for each value the component shows |

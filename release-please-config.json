@@ -5,21 +5,21 @@
   "bump-minor-pre-major": true,
   "bump-patch-for-minor-pre-major": true,
   "packages": {
-    "packages/pinna-core": {
-      "package-name": "@frondruntime/pinna-core",
-      "component": "pinna-core"
+    "packages/sorus-core": {
+      "package-name": "@frondruntime/sorus-core",
+      "component": "sorus-core"
     },
-    "packages/pinna": {
-      "package-name": "@frondruntime/pinna",
-      "component": "pinna"
+    "packages/sorus": {
+      "package-name": "@frondruntime/sorus",
+      "component": "sorus"
     },
-    "packages/pinna-effect": {
-      "package-name": "@frondruntime/pinna-effect",
-      "component": "pinna-effect"
+    "packages/sorus-effect": {
+      "package-name": "@frondruntime/sorus-effect",
+      "component": "sorus-effect"
     },
-    "packages/pinna-react": {
-      "package-name": "@frondruntime/pinna-react",
-      "component": "pinna-react"
+    "packages/sorus-react": {
+      "package-name": "@frondruntime/sorus-react",
+      "component": "sorus-react"
     }
   },
   "plugins": [
@@ -29,8 +29,8 @@
     },
     {
       "type": "linked-versions",
-      "groupName": "pinna",
-      "components": ["pinna-core", "pinna", "pinna-effect", "pinna-react"]
+      "groupName": "sorus",
+      "components": ["sorus-core", "sorus", "sorus-effect", "sorus-react"]
     }
   ]
 }

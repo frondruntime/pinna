@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/state/views.md makes about the samples in `views.ts`.
 import { expect, test } from "bun:test";
-import { Realm, Source, View } from "@frondruntime/pinna";
+import { Realm, Source, View } from "@frondruntime/sorus";
 import { Effect } from "effect";
 import { $messages, type Message } from "./messages.ts";
 import { app } from "./realm.ts";
@@ -55,7 +55,7 @@ test("the views follow the messages, their boxes, and dispose", () => {
   closeChat();
   expect(View.status($unread)).toBe("disposed");
   expect(() => Source.peek($timeline.keys)).toThrow(
-    expect.objectContaining({ code: "pinna/view-disposed" }),
+    expect.objectContaining({ code: "sorus/view-disposed" }),
   );
   Realm.update(app, (_read, write) => {
     write($roomId, "general");

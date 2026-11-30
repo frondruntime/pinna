@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/guides/saving.md, "With Effect", makes about `savingEffect.ts`.
 import { expect, test } from "bun:test";
-import { Realm, Source } from "@frondruntime/pinna";
+import { Realm, Source } from "@frondruntime/sorus";
 import { app } from "./realm.ts";
 import { readSaved, restoreSaved } from "./savingEffect.ts";
 import { $settings } from "./snapshots.ts";

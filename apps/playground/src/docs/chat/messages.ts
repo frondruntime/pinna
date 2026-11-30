@@ -1,5 +1,5 @@
 // The chat's messages, rows by key (docs/public/state/collections.md, docs/public/state/boxes.md).
-import { Collection } from "@frondruntime/pinna";
+import { Collection } from "@frondruntime/sorus";
 import { app } from "./realm.ts";
 
 // #region collection

@@ -1,5 +1,5 @@
 // The chat's sorted, grouped, and totaled forms of its messages (docs/public/state/views.md).
-import { Box, Collection, Computed, Realm, View } from "@frondruntime/pinna";
+import { Box, Collection, Computed, Realm, View } from "@frondruntime/sorus";
 import { $messages } from "./messages.ts";
 import { app } from "./realm.ts";
 import { $roomId } from "./state.ts";

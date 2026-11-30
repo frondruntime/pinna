@@ -1,8 +1,8 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/state/changes.md makes about the samples in `changes.ts`.
 import { expect, test } from "bun:test";
-import { Realm, Source, type UpdateRecord, View } from "@frondruntime/pinna";
-import { held } from "@frondruntime/pinna/testing";
+import { Realm, Source, type UpdateRecord, View } from "@frondruntime/sorus";
+import { held } from "@frondruntime/sorus/testing";
 import { activity, receiveCorrected, redoTyping, type, undoTyping } from "./changes.ts";
 import { $messages, type Message } from "./messages.ts";
 import { app } from "./realm.ts";

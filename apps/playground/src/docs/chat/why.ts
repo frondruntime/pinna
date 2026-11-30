@@ -1,6 +1,6 @@
 // The chat's sample on docs/public/start/why.md. The comment on `$broken` names the error
 // `bun run typecheck` reports for it once its `@ts-expect-error` is removed.
-import { Computed } from "@frondruntime/pinna";
+import { Computed } from "@frondruntime/sorus";
 import { app } from "./realm.ts";
 import { $composer } from "./state.ts";
 

@@ -1,5 +1,5 @@
 // The chat's errors and debugging: what Source.inspect reports, and how an error is told apart (docs/public/guides/errors.md).
-import { isPinnaError, Realm, Source } from "@frondruntime/pinna";
+import { isSorusError, Realm, Source } from "@frondruntime/sorus";
 import { app } from "./realm.ts";
 import { $canSend, typeText } from "./state.ts";
 
@@ -23,9 +23,9 @@ const inspectCanSend = () => {
 // What the chat's error reporter files an error under.
 const kindOf = (error: unknown): string => {
   // A misuse, a bug in the caller: its code names which.
-  if (isPinnaError(error, "PinnaUsageError")) return error.code;
+  if (isSorusError(error, "SorusUsageError")) return error.code;
   // A condition code handles, such as "StageConflictError".
-  if (isPinnaError(error)) return error._tag;
+  if (isSorusError(error)) return error._tag;
   return "other";
 };
 

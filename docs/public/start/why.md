@@ -1,19 +1,19 @@
 ---
-title: Why Pinna
-description: Read when deciding whether Pinna fits, or when one of its rules looks arbitrary. The claims behind its design, what each costs, when to pick it, and which package holds what.
+title: Why Sorus
+description: Read when deciding whether Sorus fits, or when one of its rules looks arbitrary. The claims behind its design, what each costs, when to pick it, and which package holds what.
 ---
 
-Pinna is glitch-free reactive state for code an agent writes and a person
+Sorus is glitch-free reactive state for code an agent writes and a person
 reviews, not for the fewest keystrokes. A read or a write in the wrong place
 fails with a type error or a named error instead of half-working, so the agent
 sees the mistake and fixes it. That takes more code than implicit tracking,
-and it takes speed. Pinna pays both on purpose.
+and it takes speed. Sorus pays both on purpose.
 
 ## Reads are explicit
 
 With implicit tracking, `composer.text` looks the same whether or not the read
 is tracked, and forgetting it produces no error, only a value that stops
-updating. In Pinna an observable is not its value: it is a box, a computed
+updating. In Sorus an observable is not its value: it is a box, a computed
 value, an atom, or a collection, named with a leading `$`, with no read or
 write methods. Every place that reads hands its function a `read`, and
 `read($x)` returns the value and, where reads are tracked, subscribes that
@@ -60,7 +60,7 @@ from a stale source. A write marks its dependents, a read validates, and watcher
 write settles. The cost is speed: every read is tracked and every schema box
 write is checked. The budget for 1.0, measured on Hermes, is the public layer
 within 2× of alien-signals and the graph core within 1.6×
-([performance.md](https://github.com/frondruntime/pinna/blob/main/docs/performance.md)).
+([performance.md](https://github.com/frondruntime/sorus/blob/main/docs/performance.md)).
 
 ## Observation is a lifecycle
 
@@ -78,14 +78,14 @@ dropped per screen. A workload outside the measured scenarios is not covered.
 
 ## The synchronous counterpart to Effect
 
-Effect runs the programs; Pinna holds the state they read and write. Schema
-models are Effect Schema classes in `pinna-effect`: one class decodes wire data,
+Effect runs the programs; Sorus holds the state they read and write. Schema
+models are Effect Schema classes in `sorus-effect`: one class decodes wire data,
 checks every write to its fields, and `Program.*` ties watches and streams
 to a scope. State
 stays synchronous: a read returns a value, and an update finishes before it
 returns.
 
-The cost sits in `pinna-effect`. `Model.decode` provides the realm as a
+The cost sits in `sorus-effect`. `Model.decode` provides the realm as a
 service, about 1.2 µs more per instance, and `Model.Schema` reads two
 internals of Effect's `Schema.Class` (`effect` 4.1.0) and throws if either
 is gone.
@@ -97,9 +97,9 @@ for what it does on a write, as of `effect` 4.1.0.
 
 - **An unbatched write shows a mixed state.** With `b` and `c` derived from
   `a` and `d` reading both, one write to `a` computes `d` twice, once from the
-  new `b` and the old `c`. Pinna computes it once
-  ([bench/diamond.ts](https://github.com/frondruntime/pinna/blob/main/packages/pinna/bench/diamond.ts)).
-- **A failed batch keeps its writes.** A Pinna update is undone.
+  new `b` and the old `c`. Sorus computes it once
+  ([bench/diamond.ts](https://github.com/frondruntime/sorus/blob/main/packages/sorus/bench/diamond.ts)).
+- **A failed batch keeps its writes.** A Sorus update is undone.
 - **A write is not checked.** `Atom` uses Schema to store a value, not to
   check a write.
 
@@ -109,7 +109,7 @@ owned by this project and not by Effect's maintainers.
 
 ## When to pick it
 
-Pinna fits state an application models and derives: forms, lists loaded from
+Sorus fits state an application models and derives: forms, lists loaded from
 a server, messages streamed into rows, and sorted, totaled views over them. A write to one row reruns only that row's readers, and a view
 moves that row's key instead of sorting every row. Per-frame work (a chart, a
 simulation) reads through `Realm.untracked` from its own loop and keeps
@@ -126,17 +126,17 @@ What it costs, measured:
 
 ## Maturity
 
-Pinna is before 1.0, so a release may change the API; a migration ships as a
+Sorus is before 1.0, so a release may change the API; a migration ships as a
 codemod.
 
 ## Packages
 
 | Package | For |
 | --- | --- |
-| `@frondruntime/pinna` | Boxes, computed values, atoms, collections, models, updates, watchers. No Effect. |
-| `@frondruntime/pinna-effect` | Every name of `pinna`, plus schema-checked boxes and models, decoding, and Effect programs. `effect` is a peer dependency. |
-| `@frondruntime/pinna-react` | `useValue`, `useValues`, `useSelect`, `useRealm`, `RealmProvider`. |
-| `@frondruntime/pinna-core` | The graph, with no runtime dependencies. |
+| `@frondruntime/sorus` | Boxes, computed values, atoms, collections, models, updates, watchers. No Effect. |
+| `@frondruntime/sorus-effect` | Every name of `sorus`, plus schema-checked boxes and models, decoding, and Effect programs. `effect` is a peer dependency. |
+| `@frondruntime/sorus-react` | `useValue`, `useValues`, `useSelect`, `useRealm`, `RealmProvider`. |
+| `@frondruntime/sorus-core` | The graph, with no runtime dependencies. |
 
 Install commands are on [Start](./index.md#install).
 
@@ -144,11 +144,11 @@ Install commands are on [Start](./index.md#install).
 
 Where a guarantee and speed conflict, the guarantee wins and the budget says
 by how much. The rules ship with the package, in
-[AGENTS.md](https://github.com/frondruntime/pinna/blob/main/packages/pinna/AGENTS.md),
+[AGENTS.md](https://github.com/frondruntime/sorus/blob/main/packages/sorus/AGENTS.md),
 and the [agent skills](./skills.md) carry them one task at a time.
 
 ## See also
 
 - [Start](./index.md): a realm, boxes, a computed value, and an update.
-- [Coming from MobX](./mobx.md): the Pinna call for each MobX one.
+- [Coming from MobX](./mobx.md): the Sorus call for each MobX one.
 - [Errors and debugging](../guides/errors.md): what throws, and `Source.inspect`.

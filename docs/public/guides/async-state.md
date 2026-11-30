@@ -5,8 +5,8 @@ description: Read when a value comes from a request. Load a promise into a value
 
 ## Example
 
-Pinna ships no loading flag, refetch, cache, or Suspense hook; a request
-library, such as TanStack Query, owns those, and Pinna holds the answer. The
+Sorus ships no loading flag, refetch, cache, or Suspense hook; a request
+library, such as TanStack Query, owns those, and Sorus holds the answer. The
 chat's profile request is loaded into `$profile`, with a status union the
 application writes once.
 
@@ -24,7 +24,7 @@ application writes once.
   `Source.observe` ([Lifecycles](../state/lifecycles.md)). Unobserved, it
   resets to `initial`, and the next observer requests again.
 - Keep the status, retry, and refetch policy in the request library or in
-  plain code. Pinna holds the answer; the library decides when to ask.
+  plain code. Sorus holds the answer; the library decides when to ask.
 
 ## Answers
 

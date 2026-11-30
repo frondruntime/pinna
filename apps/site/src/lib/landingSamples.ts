@@ -57,7 +57,7 @@ interface MarkedError {
 
 // `//      ^^^^^ error TS2540: …` under a line: the carets sit under the span the compiler
 // reports, and the rest is its message, captured from `bun run typecheck` with the
-// `@ts-expect-error` above the line removed. `//  ^^^ Error: pinna: …` marks what the line throws
+// `@ts-expect-error` above the line removed. `//  ^^^ Error: sorus: …` marks what the line throws
 // when it runs instead.
 const errorMark = /^\s*\/\/\s*(\^+) (.+)$/;
 
@@ -98,7 +98,7 @@ type SampleNotes = "message" | "label";
  * with `label` a short label and the message as the note's title.
  */
 const errorNotes = (errors: ReadonlyArray<MarkedError>, notes: SampleNotes): ShikiTransformer => ({
-  name: "pinna:error-notes",
+  name: "sorus:error-notes",
   // `pre`, not `code`: Shiki applies decorations in its own `code` hook and refuses a code element
   // whose line count no longer matches the source.
   pre(pre) {

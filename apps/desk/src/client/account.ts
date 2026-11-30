@@ -1,5 +1,5 @@
-import { Box, Computed, Realm } from "@frondruntime/pinna";
-import { Collection, Model } from "@frondruntime/pinna-effect";
+import { Box, Computed, Realm } from "@frondruntime/sorus";
+import { Collection, Model } from "@frondruntime/sorus-effect";
 import { Effect, Schema } from "effect";
 import type { Transport } from "../transport.ts";
 import { FormField } from "./form-field.ts";

@@ -35,7 +35,7 @@ An array or a plain object is changed through a draft from `write.modify`.
 | --- | --- |
 | `Realm.update(realm, (read, write) => ..., { name? })` | Runs the recipe atomically: a throw restores every box it wrote, but not a `write.changed`. A nested call joins the outermost update, whose end runs watchers once; `name` names its record ([Changes](./changes.md)). |
 | `write($box, value)` | Replaces the value: a number, a string, a boolean, or a whole new array or object. |
-| `write.modify($box, (draft) => ...)` | Writes the drafted array or plain object back once. Any other value throws `pinna/modify-not-draftable`. |
+| `write.modify($box, (draft) => ...)` | Writes the drafted array or plain object back once. Any other value throws `sorus/modify-not-draftable`. |
 | `Write` | The type of `write`, for a function an update hands it to. |
 | `UpdateRecipe` | `(read, write) => undefined`: what `Realm.update` and `Stage.update` run. |
 
@@ -45,4 +45,4 @@ An array or a plain object is changed through a draft from `write.modify`.
 - [Stages](./stages.md): writes held until asynchronous work succeeds.
 - [Reacting](./reacting.md): watchers that run after an update.
 - [Boxes and computed](./boxes.md): the boxes an update writes.
-- [Error messages](../reference/errors.md): draft errors and `pinna/update-in-derivation`.
+- [Error messages](../reference/errors.md): draft errors and `sorus/update-in-derivation`.

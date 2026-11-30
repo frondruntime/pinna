@@ -1,5 +1,5 @@
 // The chat's saved settings decoded through a schema (docs/public/guides/saving.md, "With Effect").
-import { Realm } from "@frondruntime/pinna-effect";
+import { Realm } from "@frondruntime/sorus-effect";
 import { Effect, Option, Schema } from "effect";
 import { app } from "./realm.ts";
 import { $settings } from "./snapshots.ts";

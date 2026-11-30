@@ -8,14 +8,14 @@ import { Text, View } from "react-native";
 import { alienVariant } from "../alien/variant.tsx";
 import { legendVariant } from "../legend/variant.tsx";
 import { mobxVariant } from "../mobx/variant.tsx";
-import { pinnaVariant } from "../pinna/variant.tsx";
+import { sorusVariant } from "../sorus/variant.tsx";
 import { settled } from "./probe.ts";
 import { heap, type Job, type Mount, runScenarios } from "./scenarios.ts";
 import type { Variant } from "./store.ts";
 
 const collector = "http://localhost:8799";
 
-const variants: ReadonlyArray<Variant> = [pinnaVariant, mobxVariant, alienVariant, legendVariant];
+const variants: ReadonlyArray<Variant> = [sorusVariant, mobxVariant, alienVariant, legendVariant];
 
 interface Mounted {
   readonly key: number;

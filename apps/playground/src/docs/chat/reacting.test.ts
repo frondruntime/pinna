@@ -2,7 +2,7 @@
 // Backs the claims docs/public/state/reacting.md makes about the samples in `reacting.ts`. They
 // touch the document, so this file runs under a DOM.
 import { expect, test } from "bun:test";
-import { Computed, Realm, Source } from "@frondruntime/pinna";
+import { Computed, Realm, Source } from "@frondruntime/sorus";
 import "./reacting.ts";
 import { app } from "./realm.ts";
 import { $composer } from "./state.ts";

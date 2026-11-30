@@ -1,5 +1,5 @@
 // The plugins a MobX app with legacy decorators uses, so they build the same way.
-// One addition, for code outside this app: pinna-core declares fields with
+// One addition, for code outside this app: sorus-core declares fields with
 // `declare`; the class-properties plugin runs before the preset strips types,
 // so types are stripped first here, with JSX parsed only in .tsx files.
 // JavaScript is left to the preset: React Native's Flow sources declare

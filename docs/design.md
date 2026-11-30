@@ -1,4 +1,4 @@
-# Pinna design
+# Sorus design
 
 Status: v0 (`api.md`, ruling 18). Everything described here is built and
 tested. The state is boxes and computed values read and written through
@@ -11,35 +11,35 @@ MobX solves the right problem with too many surfaces: `observable`,
 `makeObservable`, `makeAutoObservable`, decorators, `extendObservable`,
 `Computed.make`, `computedFn`, `action`, `runInAction`, `reaction`, `Realm.autorun`,
 `when`, `onBecomeObserved`, and mutable proxies whose behavior changes with
-subclassing and field redeclaration. Pinna keeps the semantics people rely on
+subclassing and field redeclaration. Sorus keeps the semantics people rely on
 (granular reads and updates, getters that cache, watchers, observation-driven
 lifecycles, React hooks that rerender on what a component read) and draws hard edges around them: one way to
 declare a model, one way to write, and errors instead of silent misuse.
 
 Effect's `Atom` was considered as the base. Its recompute is eager and
 depth-first, so an unbatched write glitches a diamond (`bench/diamond.ts`).
-Pinna owns its graph and uses Effect for the model layer.
+Sorus owns its graph and uses Effect for the model layer.
 
 `Atom` was measured once more on 2026-11-14, `effect` 4.1.0, through a
-`pinna-bench` adapter that is not kept in the repository. The decision stands
-on memory alone, since applications on Pinna ship on Hermes:
+`sorus-bench` adapter that is not kept in the repository. The decision stands
+on memory alone, since applications on Sorus ship on Hermes:
 
 - **Retained memory, Hermes, 10,000 units, rough tier.** A box keeps 1,579
-  bytes on `Atom` and 528 on Pinna; a box with a computed value 2,109 and
+  bytes on `Atom` and 528 on Sorus; a box with a computed value 2,109 and
   1,305; a watched one 4,813 and 1,809. The adapter adds one atom per watcher,
   and without it the watched figure is 2,949.
 - **Speed, publish tier, median of 5 launches.** On Hermes (hermes-ios 0.5)
-  `Atom` takes 2.0 to 4.6 times Pinna's time on eight of the nine graph
+  `Atom` takes 2.0 to 4.6 times Sorus's time on eight of the nine graph
   scenarios, about level with MobX, and 34 times on bursty fan-out: 5,430 ms
   against 161. On Node 26.13.1 it takes 3.0 to 6.8 times on the eight, and 22
   times on bursty fan-out. Inside `Atom.batch` every write queues each
   dependent again, stale or not (`AtomRegistry`, `propagate`), so one batch of
   100 writes to a source with 1,000 dependents queues 100,000 entries.
 - **Allocation per write, rough tier.** One write to the deep chain allocates
-  898,147 bytes on `Atom` and 422 on Pinna on Hermes; one write to the fan-out
+  898,147 bytes on `Atom` and 422 on Sorus on Hermes; one write to the fan-out
   1,866,691 and 588.
 
-What it does differently from Pinna, beside the diamond above:
+What it does differently from Sorus, beside the diamond above:
 
 - **A failed batch keeps its writes.** What `Atom.batch` wrote before its
   callback threw stays written.
@@ -75,13 +75,13 @@ The question is closed unless `Atom` changes on a write.
    settle stops at the round limit and reports it.
 5. **Observation is a lifecycle.** A source is live while observed.
    `Source.onObserved` is the one hook for starting and stopping work.
-6. **The graph imports nothing.** `packages/pinna-core` has no runtime
+6. **The graph imports nothing.** `packages/sorus-core` has no runtime
    dependencies.
    `effect` is a peer dependency of the package entry, for Schema classes.
 
 ## The graph
 
-`packages/pinna-core/src/graph.ts`: cells, derived values, reactions, `Realm.watch`, `batch`,
+`packages/sorus-core/src/graph.ts`: cells, derived values, reactions, `Realm.watch`, `batch`,
 `Realm.untracked`, `Source.onObserved`.
 
 - A write marks dependents dirty; nothing recomputes until read.
@@ -153,7 +153,7 @@ How the core runs:
   never does. A synchronous compute cannot resume where it stopped, so a
   rebuilt chain is told from a kept one only by counting: the bounded read
   runs one value again at most 64 times within one outer read, then throws
-  `pinna/depth-rebuilt` and leaves the realm usable. A compute that makes and
+  `sorus/depth-rebuilt` and leaves the realm usable. A compute that makes and
   keeps one deep branch per run finishes in branches + 1 runs, so up to 63
   kept branches read; a chain of 260 rebuilt on every run throws after 65
   runs, about 17,000 values made. An earlier rule refused the first retry
@@ -168,7 +168,7 @@ How the core runs:
   another, so the budget is per value per outer read: the driver runs every
   compute at a compute depth of 1 or more, and only a stale read at depth 0
   enters it, so a stale read inside the driver nests in place
-  (`packages/pinna-core/test/depth-nesting.test.ts`).
+  (`packages/sorus-core/test/depth-nesting.test.ts`).
 - A watch or reaction whose run throws keeps its old sources plus the reads it
   made before the throw. A pending render that throws leaves the last pending
   render as it was. A value between a cycle's origin and the read that closed
@@ -183,24 +183,24 @@ How the core runs:
   throws from the read even if that compute would catch it: the walk is not
   inside the compute's `try`.
 
-The core primitives live in `@frondruntime/pinna-core`, for Pinna's own
-packages. `@frondruntime/pinna` exports the functions on boxes without a
+The core primitives live in `@frondruntime/sorus-core`, for Sorus's own
+packages. `@frondruntime/sorus` exports the functions on boxes without a
 schema (`Realm.make`, `Box.make`, `Computed.make`, `Collection.make`, `Realm.update`, `Realm.watch`,
 and the rest)
 and their types, as one flat surface with no namespace; it imports nothing
 from `effect`, and `/internal` is what sibling packages use.
-`@frondruntime/pinna-effect` re-exports all of it as it is and adds
+`@frondruntime/sorus-effect` re-exports all of it as it is and adds
 `Box.schema`, the box that checks a schema, `Collection.schema`, `Model.decode`,
 `Model.Schema`, `Model.boxField`, `Model.collectionField`, `Model.context`,
 `Collection.reconcile`, and `RealmService`, and the Effect programs
 `Program.watchScoped`, `Program.changes`, `Source.observeScoped`, `Program.fromStream`, and
 `Program.whileObserved`. The
-hooks are `@frondruntime/pinna-react`. The site, built from `docs/public`,
+hooks are `@frondruntime/sorus-react`. The site, built from `docs/public`,
 lists the whole surface.
 
 ## Boxes and classes
 
-`packages/pinna/src/observable.ts`, and `packages/pinna-effect/src/box.ts`
+`packages/sorus/src/observable.ts`, and `packages/sorus-effect/src/box.ts`
 and `src/class.ts`.
 
 - **A box replaces its value.** `write` writes a new value; `write.modify`
@@ -251,7 +251,7 @@ and `src/class.ts`.
   which `Model.decode` fills and `make` takes by hand; it is never on the
   wire. `make` takes each `$` field's value under its wire key and builds
   the box in the instance's realm, so no box is shared between instances.
-  `Model`, from `pinna`, is the base of a class that checks nothing. Granularity comes from boxes: a field that changes on its own is its
+  `Model`, from `sorus`, is the base of a class that checks nothing. Granularity comes from boxes: a field that changes on its own is its
   own box.
 - **Keyed lists.** `Collection.reconcile(previous, next, { keyOf, equals })`, or
   `Collection.reconcile(previous, next, { keyOf })` with `equals` from the
@@ -264,7 +264,7 @@ and `src/class.ts`.
   of a changed box rerun. `Collection.reconcile` and `write.replaceAll` and
   `write.upsert` on a `Model.collectionField` merge; the merge hook is internal, not API.
 - **Keyed collections.** `Collection.make(realm, { keyOf, equals? })`, in
-  `packages/pinna/src/collection.ts`, holds its rows in a map, a box for
+  `packages/sorus/src/collection.ts`, holds its rows in a map, a box for
   each key a reader reads, and one box for the order of the keys, so a write
   to one row costs that row's readers and the order box notifies only on an
   add, a removal, or a move. A key's box is made on its first read: a load
@@ -276,7 +276,7 @@ and `src/class.ts`.
   row's write marked its readers and the readers of `rows` in the order
   they subscribed. Watchers run in the order they were marked either way;
   the differential fuzz compares the two builds with
-  `PINNA_FUZZ_IGNORE_ORDER=1`.
+  `SORUS_FUZZ_IGNORE_ORDER=1`.
   `Model.collectionField(schema, { keyOf })` is the same collection as a `$` field
   of a `Model.Schema`, with every row checked against `schema`.
   `row(key)` is a computed value kept per held key, and a
@@ -310,7 +310,7 @@ and `src/class.ts`.
 
 ## One behavior in every build
 
-Pinna has no development mode. The same checks run, and the same costs apply,
+Sorus has no development mode. The same checks run, and the same costs apply,
 whatever `NODE_ENV` says, so a benchmark or a bug report means the same thing
 everywhere.
 
@@ -487,7 +487,7 @@ leaves nothing to undo (ruling 53).
   change counter, recorded also beneath a computed value's evaluation. An
   atom records its node's version, which `write.changed` moves, under the
   computed value it was read beneath, since an atom has no name; a value
-  that keeps state outside Pinna, such as `Program.fromStream`'s or
+  that keeps state outside Sorus, such as `Program.fromStream`'s or
   `Computed.fromPromise`'s, conflicts as a box does. A
   child's record merges into its parent's when it applies. `write.modify`
   records a read when it drafts a realm value, but not an overlay value.
@@ -501,7 +501,7 @@ What it cost:
 - A recipe must be a function of its `read`. An id, a time, or an
   observable made inside one would differ between the staged run and the
   replay; the guard catches observables, `Realm.update`, and kept reads, and an id
-  or a time is a documented rule, since Pinna has no development mode.
+  or a time is a documented rule, since Sorus has no development mode.
 - Computed values through a stage run uncached by the graph: a derivation
   of n reads costs n per evaluation, bounded by the stage's cache. Frond
   estimates 1 to 20 boxes and 1 to 50 recipes per stage.
@@ -515,7 +515,7 @@ What it cost:
   copying the held rows; replay runs it and its merges a second time. A
   refetch of 10,000 rows still does the recipe work twice. Written-key
   tracking costs O(written rows); preparing final order equality can scan
-  the keys. `bench:stage` in `packages/pinna-effect` measures staging and applying
+  the keys. `bench:stage` in `packages/sorus-effect` measures staging and applying
   against the update they replace. On the same machine with Bun 1.4.4,
   applying one upsert of a held row in a 100,000-row collection took a
   median 0.014709 ms before guarded overlay replay and 0.265375 ms after
@@ -532,7 +532,7 @@ What it cost:
   graph per stage. A visible stage shows its values in the realm's own
   cells instead ("Visible stages").
 
-The decision: stages are explicit and synchronous in `pinna`, read and
+The decision: stages are explicit and synchronous in `sorus`, read and
 write everything the realm does, and hold the guarantee that a dropped
 stage leaves no trace.
 
@@ -547,7 +547,7 @@ it (ruling 68).
   stages sits on it, bottom first; at rest every reader sees the base with
   each showing stage applied in order. A stage applied lands in the base
   through ruling 53's path; a stage dropped leaves it. The fuzz in
-  `packages/pinna/test/stage-visible-fuzz.test.ts` checks this against an
+  `packages/sorus/test/stage-visible-fuzz.test.ts` checks this against an
   oracle: at every rest point the shown values equal a scratch realm with
   each showing stage applied as a hidden one, and every script ends with
   the same base whether its stages were visible or hidden. Its scripts
@@ -557,7 +557,7 @@ it (ruling 68).
   or drops a stage, and updates that apply a stage and roll back, alone
   or nested; autoruns on every value check that each saw the shown value,
   ran at most once per update, and that a no-op update ran none. The
-  suite runs 200 seeds; `PINNA_STAGE_FUZZ_SEEDS=20000` ran clean on
+  suite runs 200 seeds; `SORUS_STAGE_FUZZ_SEEDS=20000` ran clean on
   2026-11-26 in 18 s on Bun 1.4.4 with the install count, and is the
   gate of a change to `src/stack.ts`.
 - **The window.** `Realm.update` at depth 1 asks one field, `realm.stack`.
@@ -661,7 +661,7 @@ decoding only when a check fails.
 - `make` and decode check a `Model.Schema` instance whole. Its plain fields
   are never written after that; its boxes check their own writes.
 
-A rejected write throws a `ValueRejectedError`, `pinna: the box rejects
+A rejected write throws a `ValueRejectedError`, `sorus: the box rejects
 this value: ...`, inside the recipe, so the update rolls back. A box of `Schema.Unknown` checks nothing.
 
 ## Modules
@@ -669,7 +669,7 @@ this value: ...`, inside the recipe, so the update rolls back. A box of `Schema.
 Each type's calls live on one module object, and the type shares its name
 (ruling 62): `Box.make(realm, 0)` returns a `Box<number>`, from one import.
 
-- **A `const` and a type alias.** `packages/pinna/src/modules/box.ts`
+- **A `const` and a type alias.** `packages/sorus/src/modules/box.ts`
   exports `const Box: BoxModule = { make: box }` and `type Box<Value>`.
   They sit in separate declaration spaces and compile together under
   `strict` and `verbatimModuleSyntax`; `export * as Box` with a `Box` type
@@ -677,17 +677,17 @@ Each type's calls live on one module object, and the type shares its name
 - **One leaf file per module.** A module file imports the implementations,
   never the reverse. The objects are evaluated at load, so a cycle between
   two would meet the temporal dead zone.
-- **pinna-effect spreads pinna's modules.** `{ ...PlainBox, schema:
-  schemaBox }`, typed by an interface that extends pinna's, so a member
-  pinna adds reaches pinna-effect with no edit. A local `const Box` hides
-  the `type Box` that `export *` brings, so each module pinna-effect
+- **sorus-effect spreads sorus's modules.** `{ ...PlainBox, schema:
+  schemaBox }`, typed by an interface that extends sorus's, so a member
+  sorus adds reaches sorus-effect with no edit. A local `const Box` hides
+  the `type Box` that `export *` brings, so each module sorus-effect
   overrides redeclares its type; without it `Box<number>` fails with
-  TS2749. `packages/pinna-effect/test/entries.test.ts` checks that each
-  extended module holds pinna's own function for every member but
+  TS2749. `packages/sorus-effect/test/entries.test.ts` checks that each
+  extended module holds sorus's own function for every member but
   `Collection.reconcile`, the schema form.
 - **The implementations stay functions.** `observable.ts`, `stage.ts`, and
   `collection.ts` call each other directly; only the exports go through
-  modules, and pinna-effect calls pinna's through them. `read` and `write`
+  modules, and sorus-effect calls sorus's through them. `read` and `write`
   are closures a place hands out, not module members, so a recipe's reads
   and writes are unchanged.
 
@@ -698,7 +698,7 @@ used (`bun build`). The second is why the Effect stream programs sit on
 `Stream` into every bundle. `Program.watchScoped` runs on a `Queue` and a
 child fiber, not a `Stream`: with `Stream.switchMap` it put 100.5 KB
 minified (32.3 KB gzip) in a `bun build --minify` bundle of `Realm.make`
-from pinna-effect, and 88.1 KB (28.2 KB) without (2026-11-24, Effect
+from sorus-effect, and 88.1 KB (28.2 KB) without (2026-11-24, Effect
 4.1.0). It sat on `Realm` until 2026-11-25, when an entry that makes a
 realm and runs one Effect measured 21,047 bytes minified (6,787 gzip)
 larger with it on `Realm` than without, against about 430 bytes of its
@@ -716,10 +716,10 @@ either changes nothing.
 
 **A snapshot is `read` applied across a declared shape, and a restore is
 `write` applied across the same shape** (ruling 64).
-`packages/pinna/src/snapshot.ts` walks the shape: a box is `read(box)` and
+`packages/sorus/src/snapshot.ts` walks the shape: a box is `read(box)` and
 `write(box, value)`; a collection is `read(collection.rows)` and
 `write.replaceAll`; a `Model.Schema` instance describes its fields through
-`modelShapeKey`, which pinna-effect's class defines, so `pinna` imports
+`modelShapeKey`, which sorus-effect's class defines, so `sorus` imports
 nothing from Effect; a plain object or array recurses. Each `read` a place
 hands out (the realm's, the merge reader, a stage's, and
 `Stage.realmRead`'s) gets `snapshot` through `withSnapshot`, and each `write`
@@ -738,14 +738,14 @@ verbs do where they run.
   instance goes to `write.replaceAll` as it is, replacing or adding the
   row. Plain data for a key no row holds is
   added as a row, unless the collection holds `Model.Schema` rows:
-  `KeyedCollection.holdsModels`, set by pinna-effect for a collection of a
+  `KeyedCollection.holdsModels`, set by sorus-effect for a collection of a
   model class, or any held row that is one. Then it throws.
 - **Encoding is a read.** `Model.boxField` and `Model.collectionField`
   encode through `ObservableRealm.readerNow()`: a running stage recipe's
   `read`, the realm's tracked `read` in a tracked run, else the held value.
 - **No registry.** Nothing is kept per box, per collection, or per realm;
   a snapshot allocates its result and a `Set` of the objects on its path,
-  which catches a shape that holds itself (`pinna/snapshot-cycle`).
+  which catches a shape that holds itself (`sorus/snapshot-cycle`).
 
 The cost is O(state under the shape) per call, and a snapshot in a computed
 value recomputes in full on any write under the shape. `Realm.update`,
@@ -755,32 +755,32 @@ reflection, the verbs over a module call, and no realm-wide snapshot.
 
 ## Errors
 
-Every error Pinna throws can be matched without parsing text and without
-`instanceof`. Each is a `PinnaError` (`packages/pinna-core/src/errors.ts`):
-a plain `Error` subclass, branded with the string key `"~pinna/Error"`, with
+Every error Sorus throws can be matched without parsing text and without
+`instanceof`. Each is a `SorusError` (`packages/sorus-core/src/errors.ts`):
+a plain `Error` subclass, branded with the string key `"~sorus/Error"`, with
 a literal `_tag`. A condition code handles has its own class
 (`StageConflictError`, `StageClosedError`, `ValueRejectedError`,
-`DecodeError`); misuse is one `PinnaUsageError` with a `code`.
+`DecodeError`); misuse is one `SorusUsageError` with a `code`.
 
-- **The brand, not the class.** `isPinnaError` reads the brand, so an
-  error from another copy of Pinna, another version or an add-on that
+- **The brand, not the class.** `isSorusError` reads the brand, so an
+  error from another copy of Sorus, another version or an add-on that
   bundles its own, matches. `instanceof` fails across copies. The brand is
   a string key, as Effect's own keys are (`"~effect/Equal"`), so two copies
   agree on it without a shared symbol registry.
-- **Typed narrowing by tag.** `isPinnaError(value, "StageConflictError")`
-  narrows through `PinnaErrorByTag`, an interface each package augments
-  with `declare module`: pinna adds the stage errors and
-  `ValueRejectedError` to pinna-core's, and pinna-effect adds `DecodeError`
-  through `@frondruntime/pinna`, which re-exports it, so pinna-effect needs
-  no dependency on pinna-core.
+- **Typed narrowing by tag.** `isSorusError(value, "StageConflictError")`
+  narrows through `SorusErrorByTag`, an interface each package augments
+  with `declare module`: sorus adds the stage errors and
+  `ValueRejectedError` to sorus-core's, and sorus-effect adds `DecodeError`
+  through `@frondruntime/sorus`, which re-exports it, so sorus-effect needs
+  no dependency on sorus-core.
 - **Effect without a dependency.** A literal `_tag` is all
-  `Effect.catchTag` reads, so pinna's plain classes work in an Effect error
+  `Effect.catchTag` reads, so sorus's plain classes work in an Effect error
   channel. `Stage.scoped` moves a thrown `StageConflictError` to a failure,
   matched by brand and tag, and lets every other throw die.
 - **Codes, not messages.** A code names the misuse and stays when the
   message changes, as it will when the API is renamed. Codes are prefixed by
-  the package whose call was misused; pinna-core's are `pinna/…`, since an
-  application reaches the graph only through pinna.
+  the package whose call was misused; sorus-core's are `sorus/…`, since an
+  application reaches the graph only through sorus.
 
 The cost is on the throw path only: a brand field and a code per error. The
 hot paths construct nothing. `toJSON` gives each class's fields, so a
@@ -859,7 +859,7 @@ unnamed observable, and so a decoded row, costs nothing for them.
   update. Every library built on it shares this. `useDeferredValue` over a
   hook's result moves the slow render to low priority, and a component that
   suspends on a deferred value keeps its content on screen
-  (`packages/pinna-react/test/concurrent.test.tsx`).
+  (`packages/sorus-react/test/concurrent.test.tsx`).
 - A check on a `Model.Schema` as a whole (`Model.Schema(...)(fields).check(...)`)
   runs at `make` and decode only; a write to one of its boxes checks the
   box's own schema, not the class's.
@@ -894,7 +894,7 @@ unnamed observable, and so a decoded row, costs nothing for them.
 
 ## Conformance
 
-`packages/pinna-bench/test/conformance` runs one set of cases against Pinna,
+`packages/sorus-bench/test/conformance` runs one set of cases against Sorus,
 alien-signals, and MobX, through one adapter per library (`adapter.ts`). The
 cases are written in this repository's words: basics, diamonds and glitches,
 dynamic dependencies, batching and nested updates, errors in derived values,
@@ -903,7 +903,7 @@ as `test.failing`, so a gap that closes fails until it is removed.
 
 | Library | Case | Gap |
 | --- | --- | --- |
-| Pinna | none | |
+| Sorus | none | |
 | alien-signals 3.2.1 | a derived value that threw still tracks what it read before throwing | The fixing write does not recompute it |
 | alien-signals 3.2.1 | an observed hook starts with the first observer and cleans up after the last | It has no observed hook |
 | MobX 7.1.7 | none | |
@@ -918,20 +918,20 @@ unsubscribes. It compares every watch's notifications, every node's final
 value, and how often each derived value computed on each write. A failure
 names its seed, which replays exactly.
 
-- Pinna and alien-signals agree on all three, on every seed.
+- Sorus and alien-signals agree on all three, on every seed.
 - MobX agrees on notifications and values, and on counts after every write
   but one: an update that writes a box and then writes its old value back.
-  MobX recomputes the readers there; Pinna and alien-signals recompute
+  MobX recomputes the readers there; Sorus and alien-signals recompute
   nothing.
 - Subscribes and unsubscribes are not compared for counts: MobX drops a
-  derived value's cache with its last observer, Pinna and alien-signals keep
+  derived value's cache with its last observer, Sorus and alien-signals keep
   it.
 
 ### reactive-framework-test-suite
 
 `test/conformance/shared-suite` runs
 [reactive-framework-test-suite](https://github.com/johnsoncodehk/reactive-framework-test-suite)
-0.2.0 (MIT, Johnson Chu), pinned exactly, on Pinna, MobX, and alien-signals
+0.2.0 (MIT, Johnson Chu), pinned exactly, on Sorus, MobX, and alien-signals
 through one adapter each (`frameworks.ts`). MobX runs through the same
 adapter, so its local result is the oracle for what a case asks. Each library runs in its own
 process, the cycle cases with a time limit. `expected.ts` lists every case a
@@ -939,33 +939,33 @@ library misses and every probe answer; a change in either fails the suite.
 
 | Library | Cases (161) | Probes (29) |
 | --- | --- | --- |
-| Pinna | 160 pass, 1 fail | 29 answered |
+| Sorus | 160 pass, 1 fail | 29 answered |
 | MobX 7.1.7 | 128 pass, 14 fail, 19 skip | 27 answered, 2 skip |
 | alien-signals 3.2.1 | 161 pass | 29 answered |
 
 - The 19 cleanup cases need an effect cleanup, a function an effect returns
-  to run before its next run and on dispose. Pinna's autorun takes one
+  to run before its next run and on dispose. Sorus's autorun takes one
   (ruling 34) and passes all 19; MobX's autorun ignores its return value,
   so they skip there, with probes #241 and #244.
-- 15 cases write inside an autorun body. Pinna failed them by design while
+- 15 cases write inside an autorun body. Sorus failed them by design while
   `Realm.update` threw in tracked code; ruling 46 in `api.md` lets the body
   update, and they pass.
 - #123: a write and a later write that puts the value back, in one update,
   reran an autorun that read it. Fixed: the box takes back its old version.
   MobX fails it.
-- #154 expects a throwing batch to keep its writes. Pinna's update is atomic
+- #154 expects a throwing batch to keep its writes. Sorus's update is atomic
   and rolls them back.
-- The MobX failures are MobX's own design. Pinna passes all of them.
+- The MobX failures are MobX's own design. Sorus passes all of them.
 - alien-signals passes all 161 cases and answers all 29 probes; it misses
   nothing. The package ships no alien-signals adapter, so `frameworks.ts`
   writes one from the interface. alien-signals' `effect` runs a function
   its body returns as the cleanup, so the adapter passes the effect through.
   The suite's author, Johnson Chu, also wrote alien-signals.
 
-The probes where Pinna and MobX answer differently, each a valid design the
+The probes where Sorus and MobX answer differently, each a valid design the
 suite records and the owner confirmed (ruling 37 in `api.md`):
 
-| Probe | Pinna | MobX | alien-signals |
+| Probe | Sorus | MobX | alien-signals |
 | --- | --- | --- | --- |
 | #29, #167 NaN equality | `Object.is` | `===` | `===` |
 | #30 a write of the same reference | skips | propagates | skips |
@@ -976,13 +976,13 @@ suite records and the owner confirmed (ruling 37 in `api.md`):
 | #176 what `batch` returns | nothing | the callback's value | nothing |
 | #241, #244 nested autorun cleanups when the outer one stops | no cascade | skips: no cleanup | deepest first, last in first out |
 
-Since ruling 46, Pinna answers the autorun-write probes as MobX does: #49
+Since ruling 46, Sorus answers the autorun-write probes as MobX does: #49
 runs twice per write, #173 and #174 read the value after the write, and
 #175 batches. #62, an effect that writes what it reads forever, answers no
 throw: the autorun stops at the round limit, and the error goes to
 `onError`, which the suite's realm drops.
 
-Five more probes where alien-signals answers differently from Pinna, with
+Five more probes where alien-signals answers differently from Sorus, with
 MobX's answer: #49 inner write re-run through a computed chain (runs once per
 write; MobX runs twice per write), #106 effect throw isolation in a flush
 (halts the flush; MobX continues), #175 effect multi-signal write batching
@@ -990,7 +990,7 @@ write; MobX runs twice per write), #106 effect throw isolation in a flush
 MobX no cascade), #210 inner effects on an outer re-run (replaced; MobX
 accumulates).
 
-The run found two Pinna bugs, both fixed with a test in
+The run found two Sorus bugs, both fixed with a test in
 `observation.test.ts`: an update that threw reran an autorun that had read
 its writes (#69), and a chain of `Source.onObserved` cleanups longer than the round
 limit, each stopping the next autorun, stopped at the limit (MobX #3954).
@@ -999,9 +999,9 @@ limit, each stopping the next autorun, stopped at the limit (MobX #3954).
 
 `test/conformance/mobx-uses/become-observed.test.ts` ports the cases of
 MobX's `__tests__/base/become-observed.ts` (MIT, Michel Weststrate, at
-7.1.0) that `Source.onObserved` covers, and runs each on MobX beside Pinna.
+7.1.0) that `Source.onObserved` covers, and runs each on MobX beside Sorus.
 The values every reader sees agree. The order of the hooks differs, as
-`create-atom.test.ts` states: MobX starts a hook inside the read, Pinna once
+`create-atom.test.ts` states: MobX starts a hook inside the read, Sorus once
 the reader's run is linked. So a chain starts from the source up, not from
 the reader down. A hook that loads what it guards (MobX #2667) runs the
 reader once more for each list, first with nothing loaded. A cleanup that
@@ -1012,18 +1012,18 @@ not.
 
 ## Benchmarks
 
-`bun run --cwd packages/pinna-effect bench:data`: a 10,000-todo model in three
+`bun run --cwd packages/sorus-effect bench:data`: a 10,000-todo model in three
 subjects, each in its own process, medians of seven runs. One run, Apple
 silicon, Bun; differences under about 15% are noise.
 
 - **MobX** 7.1: plain objects, mutated in place.
-- **Pinna, bare**: the same plain objects, every box checked by
-  `Schema.Unknown`. It compares Pinna's reactive core with MobX's.
-- **Pinna, Effect Schema**: `Model.Schema` instances, every write checked. A
+- **Sorus, bare**: the same plain objects, every box checked by
+  `Schema.Unknown`. It compares Sorus's reactive core with MobX's.
+- **Sorus, Effect Schema**: `Model.Schema` instances, every write checked. A
   schema check costs time in any library, MobX with a validator on top
-  included, so this column is compared with bare Pinna, not with MobX.
+  included, so this column is compared with bare Sorus, not with MobX.
 
-| | MobX | Pinna, bare | Pinna, Effect Schema |
+| | MobX | Sorus, bare | Sorus, Effect Schema |
 | --- | --- | --- | --- |
 | build 10k | 13.94 ms | 7.76 ms | 16.92 ms |
 | decode 10k | 14.75 ms | 3.79 ms | 27.27 ms |
@@ -1036,15 +1036,15 @@ silicon, Bun; differences under about 15% are noise.
 | add ×1000, unobserved | 1.50 ms | 15.59 ms | 53.53 ms |
 | add 1000 in one update, observed | 1.33 ms | 1.00 ms | 1.52 ms |
 
-The run fails when bare Pinna over MobX, or schema Pinna over bare Pinna,
-passes a row's ceiling in `packages/pinna-effect/bench/data.ts`. Ratios hold across machines where
+The run fails when bare Sorus over MobX, or schema Sorus over bare Sorus,
+passes a row's ceiling in `packages/sorus-effect/bench/data.ts`. Ratios hold across machines where
 milliseconds do not. Each ceiling sits about twice above the ratio measured
 when it was set; memory rows have none. The benchmark is not part of
 `bun run check`: it takes about a minute.
 
 Reading the table:
 
-- Bare, Pinna matches or beats MobX on every row but one: one `Realm.update` per
+- Bare, Sorus matches or beats MobX on every row but one: one `Realm.update` per
   added item, which copies the 10,000-item array once per update, about 9×
   MobX's in-place push; finalizing the draft visits only the keys it
   touched. A write replaces the value, so a memoized child or the React
@@ -1077,25 +1077,25 @@ Reading the table:
   array copy would stay. It was measured and left out.
 - Decode with Effect Schema is about 5× bare: Effect's effectful decode
   path, which carries the realm to every nested instance.
-- Bare Pinna holds more objects per decoded row than schema Pinna: the bare
+- Bare Sorus holds more objects per decoded row than schema Sorus: the bare
   model makes each row's label eagerly, `Model.Schema` lazily.
 - Observed memory moves between runs for MobX, 35 to 52 MB on the same
-  code, and toggle from 618 to 933 ms; Pinna's held at 22 MB.
+  code, and toggle from 618 to 933 ms; Sorus's held at 22 MB.
 
 ### On Hermes
 
-`bun run --cwd packages/pinna-effect bench:hermes <hermes-ios destroot>` runs the
+`bun run --cwd packages/sorus-effect bench:hermes <hermes-ios destroot>` runs the
 same subjects the way a React Native release build would, with no app:
 Bun bundles them, React Native 0.88.1's `@react-native/babel-preset` (a
 devDependency, run with the Babel 7 it depends on) lowers them for Hermes,
 `hermesc -O` compiles bytecode, and Hermes runs each subject in its own
-process (`packages/pinna/bench/hermes-toolchain.ts`). Times come from the host's `now`, a
+process (`packages/sorus/bench/hermes-toolchain.ts`). Times come from the host's `now`, a
 steady clock to the microsecond, since Hermes has no `performance`; memory
 is allocated bytes after two collections. No ceilings: the table is read
 next to Bun's. It takes about six minutes.
 
-`bench:hermes-graph <hermes-ios destroot>`, in `packages/pinna`, does the same for the graph
-benchmark (`bench/graph-model.ts`; `bench:graph` runs it on Bun): Pinna
+`bench:hermes-graph <hermes-ios destroot>`, in `packages/sorus`, does the same for the graph
+benchmark (`bench/graph-model.ts`; `bench:graph` runs it on Bun): Sorus
 against alien-signals and MobX, with a second table of bytes allocated per
 run, garbage included, from `HermesInternal.getInstrumentedStats()`'s
 `js_totalAllocatedBytes`. It takes about a minute and a half.
@@ -1111,7 +1111,7 @@ has the command). React Native caches the release it uses, for example
 `~/Library/Caches/ReactNative/hermes-ios-260318099.0.5-release.tar.gz`.
 
 Effect builds a `TextDecoder` when it loads, and Hermes has none. A React
-Native app that uses Pinna's schema side must supply one (Expo does); the
+Native app that uses Sorus's schema side must supply one (Expo does); the
 bench supplies a UTF-8 one.
 
 The reference is Hermes V1, 260318099.0.5, React Native 0.88.1's: the
@@ -1145,7 +1145,7 @@ and now, with boxes making no closures either:
   as on Bun; one `Realm.update` for all adds beats MobX.
 - Decode with Effect Schema is about 6× bare: Effect's price.
 
-`bun run --cwd packages/pinna bench` checks the diamond: Pinna computes the join once with no
+`bun run --cwd packages/sorus bench` checks the diamond: Sorus computes the join once with no
 mixed value; Effect's `Atom` computes it twice and shows one glitch.
 
 ### Leads
@@ -1174,7 +1174,7 @@ without a `Proxy` on Hermes (it needs an API such as `box.push`).
 
 ## Porting the core
 
-The graph in `packages/pinna-core/src/graph.ts` is the part a C++ core for
+The graph in `packages/sorus-core/src/graph.ts` is the part a C++ core for
 the mobile spike would replace. This section is what a port has to keep
 that the code says only through call order and comments. It was recovered
 by a design review of the core on 2026-11-12, which also found two bugs,
@@ -1280,7 +1280,7 @@ that reaches one counts it as changed.
 
 ### Errors
 
-A graph error is a `PinnaUsageError` (a cycle is one, code `pinna/cycle`,
+A graph error is a `SorusUsageError` (a cycle is one, code `sorus/cycle`,
 kept as a class of its own inside the graph to find its origin), a user
 error kept as a value, the "did not settle" error, a reporter's error, or a
 host error that is swallowed. Where a settle's error goes depends on the
@@ -1297,7 +1297,7 @@ kind of settle:
 
 Beyond `index.ts`, the package reads `core.active` and the place word
 (`core.place`), a cell's `version`, `nextCellVersion`, and `observerCount`.
-Sibling packages reach a realm only through `@frondruntime/pinna/internal`'s
+Sibling packages reach a realm only through `@frondruntime/sorus/internal`'s
 functions (`graphOf`, `reportAside`, `currentPlace`, `readerNow`,
 `writeNow`, `onDispose`), never through its fields.
 
@@ -1326,7 +1326,7 @@ and throw the render away, render it again while a write lands, or call a
 store's `getSnapshot` twice in a row; each case reached a wrong screen or a
 restarted source before (L2-1 to L2-4 in the 0.2.0 review).
 
-The mechanism, in `packages/pinna-react/src/index.ts`, is one protocol for
+The mechanism, in `packages/sorus-react/src/index.ts`, is one protocol for
 `useValue`, `useValues`, and `useSelect`:
 
 - **The snapshot is the rendered value.** `getSnapshot` returns the
@@ -1334,7 +1334,7 @@ The mechanism, in `packages/pinna-react/src/index.ts`, is one protocol for
   a concurrent commit sees a write that landed during the render and renders
   again (L2-1).
 - **Each render has its own capture.** `useSelect` runs its function into a
-  `Capture` of pinna-core: a pending node, never linked, that records each
+  `Capture` of sorus-core: a pending node, never linked, that records each
   source with the version it read, under the selector place, so it observes
   nothing and starts no `Source.onObserved` hook. `useValue` and `useValues`
   read their observables with `peek` and keep the realm's clock. While the
@@ -1364,7 +1364,7 @@ a source and React unsubscribes before it subscribes, which would stop it.
 
 The cost: `useSelect` allocates a capture (a node, and an edge per source)
 on every render with a new function, where `trackPending` reused one
-pending node. On the `pinna-react` bench (Bun, happy-dom, 5 passes
+pending node. On the `sorus-react` bench (Bun, happy-dom, 5 passes
 interleaved with the previous hooks, on a container other builds shared),
 `useValue` is 0.88 to 1.06x the previous minimum in every case; a first
 version with a layout effect per `useValue` render took 1.55x on 10,000
@@ -1373,13 +1373,13 @@ and 1,000 rows all ticking (1.22x), within the run-to-run noise.
 
 Decision: one protocol for every hook. Ruling 39's `useValue` still reads
 no context and subscribes when React subscribes. `Reaction.trackPending`
-and `adopt` stay in pinna-core, which no hook uses any more.
+and `adopt` stay in sorus-core, which no hook uses any more.
 
 ## Views
 
 A view keeps a derived structure over a collection current a row at a time,
 with no hook in `Realm.update` or a write (ruling 63). `View.ordered`,
-`View.grouped`, and `View.totals` (`packages/pinna/src/view.ts`) each listen
+`View.grouped`, and `View.totals` (`packages/sorus/src/view.ts`) each listen
 with `Collection.onRowChange`, through the same registration with the label
 of the view, and write their state where the realm already journals writes.
 
@@ -1410,7 +1410,7 @@ of the view, and write their state where the realm already journals writes.
   disposed. A disposed ordered view answers its last value, so a box its
   factories read no longer rebuilds an order nothing keeps current. A view
   is refused while an open stage holds writes to its collection
-  (`pinna/view-staged-rows`): a listener hears the realm's rows, so the
+  (`sorus/view-staged-rows`): a listener hears the realm's rows, so the
   stage's rows would be missing from it.
 - **Rollback and stages.** The trees and groups are box and collection
   values, so a failed update puts them back with the rows, and a stage runs
@@ -1436,14 +1436,14 @@ the runs: a sort change 369 ms against 357 ms, a filter keystroke 154 to
 medians on Bun.
 
 The callbacks cannot be checked for purity without a guard on every read
-and write. A view throws `pinna/view-out-of-step` where it finds a row
+and write. A view throws `sorus/view-out-of-step` where it finds a row
 missing from its place, and the docs require callbacks to be functions of
 the row. Decision: views stay on the public hook, so the core rewrite and
 the snapshot work see no view in `Realm.update`.
 
 ## Disposal
 
-A realm is collected when nothing outside it references it, because Pinna
+A realm is collected when nothing outside it references it, because Sorus
 holds no module state: the only module-level collections are `WeakMap`s. A
 realm stays alive, and keeps running, only through a root outside it: a
 socket or timer a `Source.onObserved` hook started, a fiber `Program.fromStream` or
@@ -1458,7 +1458,7 @@ chain at the hooks (ruling 57).
   ends; `Source.onObserved` hands the graph the caller's start itself, so
   adding a start twice still adds it once. Each autorun,
   `Collection.onRowChange` listener, view, and stage registers its stop in
-  `registered`. `pinna-effect`'s `Program.changes` and `Program.watchScoped`
+  `registered`. `sorus-effect`'s `Program.changes` and `Program.watchScoped`
   add a listener through the internal entry's `onDispose` for their scope.
   Watches, `Source.observe`, and React reactions register nothing.
 - **What it runs.** The listeners, then the registered stops, newest
@@ -1494,7 +1494,7 @@ chain at the hooks (ruling 57).
   A begun hook costs a closure and a `Set.add`, once per source and
   observation; a computed function's entries and a collection's rows use
   the graph's hooks directly and pay nothing.
-- **A disposal from inside a run is refused.** `pinna/dispose-not-at-rest`
+- **A disposal from inside a run is refused.** `sorus/dispose-not-at-rest`
   is thrown when the graph's depth, the realm's update or open depth, the
   derivation slot, or the active run is set: fields disposal would read
   anyway. Supporting it would mean disposing in the middle of a settle,
@@ -1507,8 +1507,8 @@ it, and a disposed realm reads but never runs.
 
 Every watcher without a scheduler runs synchronously when the outermost
 `Realm.update` ends, and the realm takes no scheduler. One `Realm.watch` or `Realm.autorun`
-may take a `scheduler` (ruling 58): a second layer in `pinna` over
-pinna-core's `Reaction`, which leaves every other watcher's timing as it was.
+may take a `scheduler` (ruling 58): a second layer in `sorus` over
+sorus-core's `Reaction`, which leaves every other watcher's timing as it was.
 The libraries with a scheduler have it for a reason tied to where they sit:
 
 - **MobX's `configure({ reactionScheduler })` wraps the run of pending
@@ -1517,11 +1517,11 @@ The libraries with a scheduler have it for a reason tied to where they sit:
   practice is mobx-react-lite, which sets it to React's
   `unstable_batchedUpdates` on import, so an action that changes ten
   observers renders once under React 17 and earlier. React 18 batches
-  renders itself, and `pinna-react` requires React 19.
+  renders itself, and `sorus-react` requires React 19.
 - **MobX's `autorun` and `reaction` take `delay` and `scheduler` for one
   reaction.** `delay` becomes a `setTimeout`: throttling in application
-  code, and in Pinna the scheduler `(run) => setTimeout(run, ms)`.
-  `pinna-effect` also covers it with `Stream.debounce` or `Stream.throttle`
+  code, and in Sorus the scheduler `(run) => setTimeout(run, ms)`.
+  `sorus-effect` also covers it with `Stream.debounce` or `Stream.throttle`
   on `Program.changes($x)`.
 - **alien-signals hands scheduling to its host.** `effect(fn)` takes no
   options, and effects run when the outermost batch ends.
@@ -1531,15 +1531,15 @@ The libraries with a scheduler have it for a reason tied to where they sit:
 
 **The mechanism.** A scheduled watch or autorun is a `Reaction` notified
 when marked (`new Reaction(graph, onChange, label, "marked")`), a `pending`
-flag, and a `run` closure (`packages/pinna/src/scheduled.ts`). The settle
+flag, and a `run` closure (`packages/sorus/src/scheduled.ts`). The settle
 calls `onChange` for such a reaction without refreshing it; `onChange` calls
 the scheduler once per schedule. `run` refuses where values are partial
-(`pinna/scheduled-run-not-at-rest`), does nothing once stopped or once the
+(`sorus/scheduled-run-not-at-rest`), does nothing once stopped or once the
 realm is not open, asks `Reaction.changed()`, which brings what the last run
 read current, and runs the select or the body through `track` only when
 something changed. So every write before `run` joins one run with the
 values current then, and a computed value it reads recomputes once per run.
-`pinna-react` uses the same class notified when changed: the settle refreshes, and
+`sorus-react` uses the same class notified when changed: the settle refreshes, and
 the store tells React only of a real change.
 
 `Reaction.track` schedules its reaction again when its run wrote, as
@@ -1562,13 +1562,13 @@ build's bench"). Hermes is not measured.
 
 - A deferred run that writes what it read is past the reach of the round
   limit, which counts the rounds of one settle. The reaction counts notices
-  that arrive during its own run; at 100 in a row, `pinna/watchers-unsettled`
+  that arrive during its own run; at 100 in a row, `sorus/watchers-unsettled`
   goes to `onError` and that schedule is skipped.
 - A cycle met while the settle brings a plain watch's sources current is
   reported there; a scheduled run's select meets it at its read instead.
   The differential check that runs every fuzz program with
   `(run) => run()` against plain watches leaves cycles out for this reason.
-- Between deferred reactions Pinna promises no order: each runs when its
+- Between deferred reactions Sorus promises no order: each runs when its
   scheduler calls it.
 
 A scheduler on the realm stays out. Deferring the settle would break the
@@ -1588,13 +1588,13 @@ that buffer itself, about ten lines.
 
 Two hooks wait for a use:
 
-- **A `notify` hook in pinna-core**, for a host that embeds the graph and
+- **A `notify` hook in sorus-core**, for a host that embeds the graph and
   decides when every observer runs. A reached watcher is appended to the due
   queue, a list linked through `nextDue` and `graph.dueTail` in `graph.ts`,
   in three places, `mark`, `runWatch`, and `Reaction.track`, and `settle`
   drains that queue in one place; the hook goes at the appends. Keep them
   few, or adding the hook stops being local.
-- **A schedule option on the `pinna-react` hooks**, for many components
+- **A schedule option on the `sorus-react` hooks**, for many components
   that each want at most one render per frame from a source with many
   writers, where neither a buffer at the source nor one read loop fits. A
   controlled input never takes it, since its render has to follow each
@@ -1607,7 +1607,7 @@ Two hooks wait for a use:
 A watch with `{ immediate: true }` runs its effect once for the value it
 starts from, so code that needs the current value and each change after it
 writes one watch, not a watch and a hand call (ruling 78). The mechanism
-lives in `pinna`, not the graph: `Realm.watch` wraps the select to keep its
+lives in `sorus`, not the graph: `Realm.watch` wraps the select to keep its
 first result, makes the watch as before, and then calls the effect through
 `Realm.untracked` with that result and `previous` `undefined`, in one batch,
 so a write the effect makes settles once it returns, as one in an
@@ -1629,7 +1629,7 @@ takes the first value as any other, so the effect is forked at once with
 The cost: one field test on the path with options, and a closure and a
 branch per select run for an immediate watch only; `read`, `write`, a
 recompute, and `Realm.update` are unchanged. The limit: inside
-`Realm.update` the option throws `pinna/watch-immediate-in-update`, since
+`Realm.update` the option throws `sorus/watch-immediate-in-update`, since
 the run would see a value the update has not landed and a rollback can take
 back. The effect's first run has no stop function yet.
 
@@ -1638,13 +1638,13 @@ with `previous` typed `Value | undefined` only where the option may be set.
 
 ## Values from a promise or an Effect
 
-**A promise or an Effect enters Pinna as a read-only value that runs while
-observed, and nothing more** (ruling 65). `Computed.fromPromise` in `pinna`
-and `Program.fromEffect` in `pinna-effect` close the plain and the Effect
+**A promise or an Effect enters Sorus as a read-only value that runs while
+observed, and nothing more** (ruling 65). `Computed.fromPromise` in `sorus`
+and `Program.fromEffect` in `sorus-effect` close the plain and the Effect
 side of one gap: a MobX application replaces each mobx-utils `fromPromise`,
 and a one-shot Effect, such as a settings read, needs no stream of one.
 
-- **Mechanism.** `packages/pinna/src/promise.ts` is `Program.fromStream`
+- **Mechanism.** `packages/sorus/src/promise.ts` is `Program.fromStream`
   without Effect: a private atom, a closure variable `latest`, and a
   computed value that reads the atom and returns `latest`. A
   `Source.onObserved` hook makes an `AbortController`, calls
@@ -1658,7 +1658,7 @@ and a one-shot Effect, such as a settings read, needs no stream of one.
   cleanup, so the abort and the reset are the same path as the last
   observer leaving. A result that arrives later finds its run inactive and
   writes nothing; the hand pattern in the live-data guide, an `await` then
-  `Realm.update`, throws `pinna/realm-disposed` from the promise chain
+  `Realm.update`, throws `sorus/realm-disposed` from the promise chain
   instead.
 - **Failure.** A rejection while the run is active goes to
   `core.reportAside`, which is the realm's `onError` or the host's
@@ -1687,13 +1687,13 @@ answer arrives: an already-resolved promise still settles in a microtask.
 `Source.observe` holds a value whose answer must outlast its screens.
 
 The decision: one lifetime for every value fed from outside, observation,
-and no asynchronous value type in Pinna. Loading, refetch, caching, and
-Suspense stay with the request library an application chose, which Pinna
+and no asynchronous value type in Sorus. Loading, refetch, caching, and
+Suspense stay with the request library an application chose, which Sorus
 holds through a box a `Source.onObserved` hook writes.
 
 ## Forms
 
-Kept in the private repository: `pinna-form` is not published.
+Kept in the private repository: `sorus-form` is not published.
 
 ## Change stream
 
@@ -1721,7 +1721,7 @@ them wraps `Realm.update` or walks the state.
   hold the shown values again, so `takeRecord` reads a covered box through
   `VisibleStack.baseOf` and a covered collection's rows through
   `baseRows`. Showing and withdrawing an atom is `AtomCell.mark`, which
-  notes nothing. `packages/pinna/test/change-stream.test.ts` checks that
+  notes nothing. `packages/sorus/test/change-stream.test.ts` checks that
   showing, updating, and dropping a guess make no record, and that an
   update under one reports base values.
 - **Delivery.** `Realm.update` drains the queue after `endBatch`, once the
@@ -1735,7 +1735,7 @@ them wraps `Realm.update` or walks the state.
   and a `write`, so the realm's writer and a stage's writer share it. A
   collection whose order moved is written whole with `write.replaceAll`,
   since `write.upsert`'s `at` cannot put a key back in the middle.
-  `packages/pinna/test/change-stream-fuzz.test.ts` runs 200 seeds of
+  `packages/sorus/test/change-stream-fuzz.test.ts` runs 200 seeds of
   random updates, caught nested failures, failed updates, a watch that
   writes, and visible stages, and checks that records chain, that
   reverting all of them newest first restores the start, key order
@@ -1746,7 +1746,7 @@ them wraps `Realm.update` or walks the state.
   runs no listener whose writes the record already holds. Before the
   first write, `assertApplicable` compares every recorded box, row, and
   moved key order with the side the restore starts from, by `Object.is`,
-  and throws `pinna/record-not-applicable` on a mismatch: one pass over
+  and throws `sorus/record-not-applicable` on a mismatch: one pass over
   the record. Each `Collection.onRowChange` entry carries a serial from
   its collection's registration count; `takeChange` puts the count at the
   update's end in `listenerCounts`, a `WeakMap` by `CollectionChange`, and
@@ -1803,7 +1803,7 @@ them wraps `Realm.update` or walks the state.
   on a row's first write per update, an O(n) note on `replaceAll`, and a
   walk of the boxes written at the end.
 
-  | Node 22.23.5, `bun run bench --tier publish --library pinna`, ms | base | change stream |
+  | Node 22.23.5, `bun run bench --tier publish --library sorus`, ms | base | change stream |
   | --- | --- | --- |
   | `increment`, 8 alternating rounds | 15.58 | 16.10 |
   | `increment`, the last 3, after an unnamed update stopped storing a name | 15.62 | 15.76 |
@@ -1812,30 +1812,30 @@ them wraps `Realm.update` or walks the state.
   | `deep-chain`, `fan-out`, `diamond`, `make-and-dispose` (2 rounds) | within 6% either way | |
 
   Without a listener every scenario is within the container's launch
-  noise (about 10%). With one, `bun run --cwd packages/pinna
+  noise (about 10%). With one, `bun run --cwd packages/sorus
   bench:changes` on Bun 1.4.4 gives per update: a box write 84 ns without
   a listener, 1,607 ns with one; a row upsert into 10,000 rows 232 and
   2,188 ns; a `replaceAll` of 1,000 rows 116 and 658 µs. Freezing the
   record is most of it on JavaScriptCore: without `Object.freeze` the same
   three are 435 ns, 1,039 ns, and 368 µs. Hermes is not measured.
-- **Decision.** Built as designed, with Pinna reporting writes as data and
+- **Decision.** Built as designed, with Sorus reporting writes as data and
   applying them back, and nothing more: paths, persistence, coalescing,
   and filtering stay with the consumer, which holds the shape and the
   policy.
 
 ## Devtools
 
-Kept in the private repository: `pinna-devtools` and
-`pinna-devtools-react` are not published.
+Kept in the private repository: `sorus-devtools` and
+`sorus-devtools-react` are not published.
 
 ## Agent skills
 
 Eight agent skills under `skills/` give an agent writing an application on
-Pinna a map of the library and the rules for one kind of work at a time,
-and none of them can drift from the code: each is generated from `packages/pinna/AGENTS.md` (the hub)
+Sorus a map of the library and the rules for one kind of work at a time,
+and none of them can drift from the code: each is generated from `packages/sorus/AGENTS.md` (the hub)
 and `docs/public`, and `scripts/skills/build.test.ts` fails when the
 committed files differ from what `scripts/skills/build.ts` writes (ruling
-76). `npx skills add frondruntime/pinna` installs them.
+76). `npx skills add frondruntime/sorus` installs them.
 
 The hub is read whole. A skill loads its work's 76 to 141 lines and carries
 that work's docs pages as references, opened on the condition the page's
@@ -1843,14 +1843,14 @@ own `description` states.
 
 | Skill | Hub | References |
 | --- | --- | --- |
-| `pinna-overview` | "Where each call lives": every module and member, what `read` and `write` hand out, the hooks, the testing entry, and a task-to-call-and-skill table (ruling 77) | `start/why` |
-| `pinna-state` | rules 1 to 6 (models without Effect, collections, views, row listeners, reconcile), rule 10, `read.row` | `start/index`, `state/realms`, `state/boxes`, `state/updates` (to "Stages", and "Effects after the update"), `state/collections`, `state/views`, `state/reacting` |
-| `pinna-react-components` | rule 9, "In a component", "No lint rule" | `react/hooks` |
-| `pinna-with-effect` | rule 4, the Effect bullets of rules 6, 7, 8, 12, and rule 9 | `effect/boxes`, `effect/classes`, `effect/collections`, `effect/equality`, `effect/programs` (two parts), `guides/live-data` ("With Effect") |
-| `pinna-stages-and-live-data` | rules 7, 8, 9 | `state/stages`, `state/lifecycles`, `guides/live-data`, `guides/async-state` |
-| `pinna-saving-and-history` | rules 11, 12 | `state/snapshots`, `guides/saving`, `state/changes` |
-| `pinna-testing-and-errors` | "In a test", "When it throws" | `guides/testing`, `effect/programs` ("Testing"), `reference/errors`, `guides/errors` |
-| `pinna-from-mobx` | "MobX habits that do not carry over" | `start/mobx` |
+| `sorus-overview` | "Where each call lives": every module and member, what `read` and `write` hand out, the hooks, the testing entry, and a task-to-call-and-skill table (ruling 77) | `start/why` |
+| `sorus-state` | rules 1 to 6 (models without Effect, collections, views, row listeners, reconcile), rule 10, `read.row` | `start/index`, `state/realms`, `state/boxes`, `state/updates` (to "Stages", and "Effects after the update"), `state/collections`, `state/views`, `state/reacting` |
+| `sorus-react-components` | rule 9, "In a component", "No lint rule" | `react/hooks` |
+| `sorus-with-effect` | rule 4, the Effect bullets of rules 6, 7, 8, 12, and rule 9 | `effect/boxes`, `effect/classes`, `effect/collections`, `effect/equality`, `effect/programs` (two parts), `guides/live-data` ("With Effect") |
+| `sorus-stages-and-live-data` | rules 7, 8, 9 | `state/stages`, `state/lifecycles`, `guides/live-data`, `guides/async-state` |
+| `sorus-saving-and-history` | rules 11, 12 | `state/snapshots`, `guides/saving`, `state/changes` |
+| `sorus-testing-and-errors` | "In a test", "When it throws" | `guides/testing`, `effect/programs` ("Testing"), `reference/errors`, `guides/errors` |
+| `sorus-from-mobx` | "MobX habits that do not carry over" | `start/mobx` |
 
 The mechanism: `scripts/skills/manifest.ts` names, per skill, the hub's
 rules and the blocks of a rule or section by their opening words, the
@@ -1863,7 +1863,7 @@ link to a page or section a reference of the same skill carries points at
 that file; any other points at the page on the site. `names.ts` builds a
 TypeScript program over the published packages through the `source`
 condition and resolves every `Module.member`, `read.x`, `write.x`,
-`use...`, error class, and `pinna/...` a skill, the hub, or a page prints.
+`use...`, error class, and `sorus/...` a skill, the hub, or a page prints.
 `skills.sh.json` groups the eight on skills.sh; the test fails when it
 names a skill that does not exist or leaves one out.
 
@@ -1871,7 +1871,7 @@ The cost: a skill says nothing the hub and the docs do not say, so a
 sentence a skill needs is written into the hub or a page, where the
 tarball and the site get it too; and the name check adds about two
 seconds to `bun test ./scripts`. Each skill repeats the hub's first
-paragraph, and all but `pinna-state` rules 1 to 3, about 30 lines, so a
+paragraph, and all but `sorus-state` rules 1 to 3, about 30 lines, so a
 skill read alone still reads `read` and `write` as verbs and not as
 methods. Seven skills load about twice the lines per task that thirteen
 did, and overlap less: a prompt about Effect, saving, or a failing test
@@ -1885,15 +1885,15 @@ public repository.
 
 - `useSyncExternalStore` takes no part in transitions: a store change during
   a transition renders as a blocking update, so `startTransition` cannot
-  lower the priority of a heavy render after a Pinna write. A limit of
-  `pinna-react`, separate from scheduling ("Scheduling", above).
+  lower the priority of a heavy render after a Sorus write. A limit of
+  `sorus-react`, separate from scheduling ("Scheduling", above).
   `useDeferredValue` covers the slow render today. A hook that copied the
   value into React state would take part, at the cost of two components
   of one render seeing different values. Open until React ships a store
   hook that takes part in transitions; React 19.3.1 has none.
 - Reconciling a refetch into the boxes of instances it keeps outside
-  `pinna-effect`. Its `Collection.reconcile` and a `Model.collectionField` merge a
-  `Model.Schema` row into the held one (`docs/api.md`, ruling 51); `pinna`'s
+  `sorus-effect`. Its `Collection.reconcile` and a `Model.collectionField` merge a
+  `Model.Schema` row into the held one (`docs/api.md`, ruling 51); `sorus`'s
   `Collection.reconcile` and `Collection.make` keep unchanged rows and replace
   changed ones whole, and a `Model` row has no schema to merge by.
 - Memory of `Source.onObserved` hooks across many short-lived observables.

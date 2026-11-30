@@ -1,8 +1,8 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/state/boxes.md makes about the samples in `boxes.ts`.
 import { expect, test } from "bun:test";
-import { Realm, Source } from "@frondruntime/pinna";
-import { held } from "@frondruntime/pinna/testing";
+import { Realm, Source } from "@frondruntime/sorus";
+import { held } from "@frondruntime/sorus/testing";
 import { $replyTo, lastMessageIn } from "./boxes.ts";
 import { $messages } from "./messages.ts";
 import { app } from "./realm.ts";

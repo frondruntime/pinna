@@ -1,4 +1,4 @@
-import { Computed, Model, type Realm } from "@frondruntime/pinna";
+import { Computed, Model, type Realm } from "@frondruntime/sorus";
 import {
   add,
   type Decimal,

@@ -1,5 +1,5 @@
 {
-  "name": "@frondruntime/pinna-playground",
+  "name": "@frondruntime/sorus-playground",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,12 +7,12 @@
     "dev": "bunx vite",
     "build": "bunx vite build",
     "typecheck": "bunx tsc -p tsconfig.json --noEmit",
-    "test": "BUN_JSC_useConcurrentJIT=0 bun --conditions=source test --preload ../../packages/pinna-react/test/setup.ts ./src"
+    "test": "BUN_JSC_useConcurrentJIT=0 bun --conditions=source test --preload ../../packages/sorus-react/test/setup.ts ./src"
   },
   "dependencies": {
-    "@frondruntime/pinna": "workspace:*",
-    "@frondruntime/pinna-effect": "workspace:*",
-    "@frondruntime/pinna-react": "workspace:*",
+    "@frondruntime/sorus": "workspace:*",
+    "@frondruntime/sorus-effect": "workspace:*",
+    "@frondruntime/sorus-react": "workspace:*",
     "effect": "4.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

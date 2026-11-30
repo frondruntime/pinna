@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { Collection, Computed, type Read, Realm } from "@frondruntime/pinna";
-import { held, record, testRealm } from "@frondruntime/pinna/testing";
+import { Collection, Computed, type Read, Realm } from "@frondruntime/sorus";
+import { held, record, testRealm } from "@frondruntime/sorus/testing";
 import { Effect } from "effect";
 import { decimal } from "../src/client/decimal.ts";
 import { TradeBook } from "../src/client/trades.ts";

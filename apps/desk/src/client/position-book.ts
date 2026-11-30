@@ -1,4 +1,4 @@
-import { Box, Collection, Model, type Read, type Realm, type Write } from "@frondruntime/pinna";
+import { Box, Collection, Model, type Read, type Realm, type Write } from "@frondruntime/sorus";
 import { add, type Decimal, decimal, multiply, negate, zero } from "./decimal.ts";
 import { type PairSymbol, symbols, type Trade } from "./wire.ts";
 

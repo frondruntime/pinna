@@ -1,12 +1,12 @@
-import { Atom, Computed, Realm, Source } from "@frondruntime/pinna-effect";
-import { useValue } from "@frondruntime/pinna-react";
+import { Atom, Computed, Realm, Source } from "@frondruntime/sorus-effect";
+import { useValue } from "@frondruntime/sorus-react";
 import { useState } from "react";
 import { Renders, useRenders } from "./renders.tsx";
 
 /**
- * A clock built on Pinna's public API: the current time, in milliseconds
+ * A clock built on Sorus's public API: the current time, in milliseconds
  * since the epoch, ticking every `interval` milliseconds while something
- * observes it. Pinna has no clock of its own; this is one way to make one.
+ * observes it. Sorus has no clock of its own; this is one way to make one.
  *
  * - The atom stands for time. `Source.onObserved` starts the timer with the first
  *   observer and stops it with the last.

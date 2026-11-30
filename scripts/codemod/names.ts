@@ -6,7 +6,7 @@
  * is, which a reference must resolve to before it is rewritten.
  */
 
-export type Package = "@frondruntime/pinna" | "@frondruntime/pinna-effect";
+export type Package = "@frondruntime/sorus" | "@frondruntime/sorus-effect";
 
 /** A value export that becomes a member of a module object. */
 export interface MemberRename {
@@ -14,7 +14,7 @@ export interface MemberRename {
   readonly from: string;
   readonly module: string;
   readonly member: string;
-  /** The packages that export `from`; pinna-effect re-exports pinna's names. */
+  /** The packages that export `from`; sorus-effect re-exports sorus's names. */
   readonly packages: ReadonlyArray<Package>;
 }
 
@@ -39,8 +39,8 @@ export interface ModuleRename {
 
 export type Rename = MemberRename | TypeRename | ModuleRename;
 
-const both: ReadonlyArray<Package> = ["@frondruntime/pinna", "@frondruntime/pinna-effect"];
-const effect: ReadonlyArray<Package> = ["@frondruntime/pinna-effect"];
+const both: ReadonlyArray<Package> = ["@frondruntime/sorus", "@frondruntime/sorus-effect"];
+const effect: ReadonlyArray<Package> = ["@frondruntime/sorus-effect"];
 
 const member = (
   from: string,
@@ -71,8 +71,8 @@ export const renames: ReadonlyArray<Rename> = [
   member("collection", "Collection", "make"),
   member("schemaCollection", "Collection", "schema", effect),
   member("onRowChange", "Collection", "onRowChange"),
-  // pinna-effect's `Collection.reconcile` is `reconcileSchema`, which hands a call
-  // with `equals` to pinna's `reconcile` unchanged; pinna's requires `equals`, so a
+  // sorus-effect's `Collection.reconcile` is `reconcileSchema`, which hands a call
+  // with `equals` to sorus's `reconcile` unchanged; sorus's requires `equals`, so a
   // call to either lands on the same behavior.
   member("reconcile", "Collection", "reconcile"),
   member("reconcileSchema", "Collection", "reconcile", effect),

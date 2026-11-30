@@ -7,7 +7,7 @@ interface Props {
 const { class: className = "", href = "/" } = Astro.props;
 ---
 
-<a class={`brand ${className}`.trim()} href={href} aria-label="Pinna">
+<a class={`brand ${className}`.trim()} href={href} aria-label="Sorus">
   <span class="mark" aria-hidden="true">
     <!-- A leaflet drawn as beams on a 36px grid, one unit to a pixel: the stem, two pairs of
          leaves, a cyan tip, and the frame with its corners lit. -->
@@ -18,5 +18,5 @@ const { class: className = "", href = "/" } = Astro.props;
       <path class="mark-tip" d="M16.5 6.5H19.5V9.5H16.5Z" />
     </svg>
   </span>
-  <span class="brand-name">Pinna</span>
+  <span class="brand-name">Sorus</span>
 </a>

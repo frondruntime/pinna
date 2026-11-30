@@ -1,6 +1,6 @@
 // The chat's composer and messages as boxes that check a schema
 // (docs/public/effect/boxes.md).
-import { Box, Collection, Model, Realm } from "@frondruntime/pinna-effect";
+import { Box, Collection, Model, Realm } from "@frondruntime/sorus-effect";
 import { Schema } from "effect";
 import { app } from "./realm.ts";
 

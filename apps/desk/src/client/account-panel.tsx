@@ -1,4 +1,4 @@
-import { useValues } from "@frondruntime/pinna-react";
+import { useValues } from "@frondruntime/sorus-react";
 import { memo } from "react";
 import type { AccountForm } from "./account.ts";
 import type { Orders } from "./orders.ts";

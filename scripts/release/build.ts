@@ -4,8 +4,8 @@
  *
  * The declarations stay one file per module rather than one rolled-up file
  * per entry. A rollup gives each entry its own copy of a type the entries
- * share, and Pinna's brands are `unique symbol`s, so the `Realm` that
- * `@frondruntime/pinna/testing` returns would not be the `Realm` the main
+ * share, and Sorus's brands are `unique symbol`s, so the `Realm` that
+ * `@frondruntime/sorus/testing` returns would not be the `Realm` the main
  * entry takes. Their maps point into `src`, which ships beside them.
  */
 import { Console, Effect, FileSystem, Path } from "effect";

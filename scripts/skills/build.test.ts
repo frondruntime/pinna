@@ -23,7 +23,7 @@ describe("skills/", () => {
     () => {
       const names = loadNames();
       expect(
-        unresolved(names, "probe", "`Box.make` `read.row` `useValue` `pinna/realm-disposed`"),
+        unresolved(names, "probe", "`Box.make` `read.row` `useValue` `sorus/realm-disposed`"),
       ).toEqual([]);
       expect(unresolved(names, "probe", "`Box.observe`")).toEqual([
         "probe: Box.observe is no member of Box",
@@ -32,12 +32,12 @@ describe("skills/", () => {
         "probe: read.keys is no property of Read",
       ]);
       expect(unresolved(names, "probe", "`useStore`")).toEqual([
-        "probe: useStore is no hook of pinna-react or React",
+        "probe: useStore is no hook of sorus-react or React",
       ]);
-      expect(unresolved(names, "probe", "`pinna/no-such-code`")).toEqual([
-        "probe: pinna/no-such-code is no PinnaUsageCode",
+      expect(unresolved(names, "probe", "`sorus/no-such-code`")).toEqual([
+        "probe: sorus/no-such-code is no SorusUsageCode",
       ]);
-      expect(unresolved(names, "probe", "see @frondruntime/pinna-form")).toEqual([
+      expect(unresolved(names, "probe", "see @frondruntime/sorus-form")).toEqual([
         "probe: names an unpublished package",
       ]);
     },
@@ -91,7 +91,7 @@ describe("docs/public/start/skills.md", () => {
     const page = await Bun.file(
       new URL("../../docs/public/start/skills.md", import.meta.url),
     ).text();
-    const listed = [...page.matchAll(/^\| `(pinna-[a-z-]+)` \|/gm)].map((match) => match[1]);
+    const listed = [...page.matchAll(/^\| `(sorus-[a-z-]+)` \|/gm)].map((match) => match[1]);
     expect(new Set(listed).size).toBe(listed.length);
     expect([...listed].sort()).toEqual(skills.map((skill) => skill.name).sort());
   });

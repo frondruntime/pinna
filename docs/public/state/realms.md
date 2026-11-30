@@ -20,13 +20,13 @@ A screen disposes its realm when it closes.
   update takes the realm first, so a request or a test with its own realm
   shares no update, watcher, or error.
 - A realm's `read` and `write` take only what that realm made: another
-  realm's observable throws `pinna/foreign-realm`.
+  realm's observable throws `sorus/foreign-realm`.
 - `onError` receives the errors no caller can catch, from a watch's effect,
   an autorun, or a hook, because the write that caused them has landed. It
   defaults to the host's `reportError`.
 - Dispose a realm when its screen, request, or program ends, from an event
   handler or a teardown: inside an update or a watcher, `Realm.dispose`
-  throws `pinna/dispose-not-at-rest`.
+  throws `sorus/dispose-not-at-rest`.
 
 ## Answers
 
@@ -34,7 +34,7 @@ A screen disposes its realm when it closes.
 | --- | --- |
 | `Realm.make({ onError?, name? })` | A realm. `name` labels it in `Source.inspect` and in errors, and is never compared. |
 | `Realm.status(realm)` | `"open"`, `"disposing"` while `Realm.dispose` runs, or `"disposed"`. |
-| `Realm.dispose(realm)` | `void`; also `realm[Symbol.dispose]()`, and a second call does nothing. Ends every autorun, row listener, open stage, and hook; after it, reads give the last values and an update or a new observer throws `pinna/realm-disposed`. |
+| `Realm.dispose(realm)` | `void`; also `realm[Symbol.dispose]()`, and a second call does nothing. Ends every autorun, row listener, open stage, and hook; after it, reads give the last values and an update or a new observer throws `sorus/realm-disposed`. |
 
 ## With Effect
 

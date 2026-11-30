@@ -1,8 +1,8 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/effect/collections.md makes about the samples in `collectionFields.ts`.
 import { expect, test } from "bun:test";
-import { held, record } from "@frondruntime/pinna/testing";
-import { Collection, Model, Realm, Source } from "@frondruntime/pinna-effect";
+import { held, record } from "@frondruntime/sorus/testing";
+import { Collection, Model, Realm, Source } from "@frondruntime/sorus-effect";
 import { Schema } from "effect";
 import { Message } from "./classes.ts";
 import { $typing, mentions, receiveTyping, Thread, thread, typistOf } from "./collectionFields.ts";
@@ -42,9 +42,9 @@ test("a row the schema rejects rolls back the update; a repeated key fails the d
   ).toThrow();
   expect(Source.peek(thread.$messages.keys)).toEqual(["t1", "t2"]);
   expect(() => Model.decode(app, Thread)({ roomId: "random", messages: [t1, t1] })).toThrow(
-    "pinna: the collection key t1 appears twice",
+    "sorus: the collection key t1 appears twice",
   );
-  expect(() => refetchThread([t1, t1])).toThrow("pinna: the collection key t1 appears twice");
+  expect(() => refetchThread([t1, t1])).toThrow("sorus: the collection key t1 appears twice");
   expect(Source.peek(thread.$messages.keys)).toEqual(["t1", "t2"]);
 });
 
@@ -70,5 +70,5 @@ test("reconcile with the item equivalence keeps the unchanged items' objects", (
       ],
       { keyOf: (typist) => typist.userId },
     ),
-  ).toThrow("pinna: reconcile: the key ada appears twice");
+  ).toThrow("sorus: reconcile: the key ada appears twice");
 });

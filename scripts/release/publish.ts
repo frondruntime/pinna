@@ -231,7 +231,7 @@ export const publish = (dryRun: boolean): Effect.Effect<void, ReleaseError, Serv
       Effect.gen(function* () {
         yield* section("pack");
         const work = yield* fileSystem
-          .makeTempDirectoryScoped({ prefix: "pinna-publish-" })
+          .makeTempDirectoryScoped({ prefix: "sorus-publish-" })
           .pipe(
             Effect.mapError(
               (error) => new ReleaseError({ step: "work directory", message: error.message }),

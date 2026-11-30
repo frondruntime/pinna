@@ -17,17 +17,17 @@ no boxes.
 
 - A shape holds boxes, collections, `Model.Schema` instances, and plain
   objects and arrays of them. A computed value, atom, `Model.Class` instance,
-  or plain value throws `pinna/snapshot-not-state`; a restore
+  or plain value throws `sorus/snapshot-not-state`; a restore
   writes the boxes a computed value reads, so the shape holds those.
 - A snapshot reads as `read` does where it runs. In a computed value it
   tracks every box and collection in the shape, so the value recomputes on a
   write under the shape and on no other.
 - The data matches the shape exactly: a missing or added key, or an array of
-  another length, throws `pinna/restore-shape`. A partial restore is a restore
+  another length, throws `sorus/restore-shape`. A partial restore is a restore
   of a smaller shape.
 - A collection takes the data's rows by key: a key the data lacks is removed,
   and `equals` decides whether a held row is kept. Plain data for a model row the collection lacks throws
-  `pinna/restore-cannot-make-row`.
+  `sorus/restore-cannot-make-row`.
 - A restore writes boxes and rows, and runs no model method. What must happen
   on a change, such as closing a room's socket, belongs in a `Realm.watch`.
 

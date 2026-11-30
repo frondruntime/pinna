@@ -1,5 +1,5 @@
-import { Computed, Model, Realm } from "@frondruntime/pinna";
-import { Box, Program, RealmService } from "@frondruntime/pinna-effect";
+import { Computed, Model, Realm } from "@frondruntime/sorus";
+import { Box, Program, RealmService } from "@frondruntime/sorus-effect";
 import { Clock, Effect, type Fiber, Option, type Scope, Stream } from "effect";
 import type { Transport } from "../transport.ts";
 import { Account } from "./account.ts";

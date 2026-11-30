@@ -4,9 +4,9 @@
  *
  *   bun scripts/contract-untouched.ts [base]
  *
- * The contract bucket is `packages/pinna/test/CONTRACT.md`'s: every file
- * under `test` in `pinna`, `pinna-effect`, and `pinna-react`, outside a
- * `test/internal` folder and `pinna`'s fuzz tooling in `test/fuzz`. Adding a
+ * The contract bucket is `packages/sorus/test/CONTRACT.md`'s: every file
+ * under `test` in `sorus`, `sorus-effect`, and `sorus-react`, outside a
+ * `test/internal` folder and `sorus`'s fuzz tooling in `test/fuzz`. Adding a
  * contract test is allowed; editing one means behavior changed, which is a
  * question for the owner, not part of a rewrite. Compares the working tree,
  * uncommitted changes included, with the merge base of the base and `HEAD`.
@@ -23,7 +23,7 @@ const git = (...args: ReadonlyArray<string>): string => {
   return result.stdout.toString().trim();
 };
 
-const contractPackages = ["pinna", "pinna-effect", "pinna-react"];
+const contractPackages = ["sorus", "sorus-effect", "sorus-react"];
 
 /** Whether `path`, relative to the repository root, is a contract test or helper. */
 const isContract = (path: string): boolean => {
@@ -35,7 +35,7 @@ const isContract = (path: string): boolean => {
   if (inside.startsWith("internal/") || inside.includes("/internal/")) {
     return false;
   }
-  return !(match[1] === "pinna" && inside.startsWith("fuzz/"));
+  return !(match[1] === "sorus" && inside.startsWith("fuzz/"));
 };
 
 const mergeBase = git("merge-base", base, "HEAD");

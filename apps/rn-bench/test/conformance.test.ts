@@ -21,7 +21,7 @@ import {
 import type { Store } from "../src/harness/store.ts";
 import { makeLegendStore } from "../src/legend/store.ts";
 import { makeMobxStore } from "../src/mobx/store.ts";
-import { makePinnaStore } from "../src/pinna/store.ts";
+import { makeSorusStore } from "../src/sorus/store.ts";
 
 const plainRows = (rows: ReadonlyArray<WireRow>): ReadonlyArray<PlainRow> =>
   toPlainRows(JSON.parse(JSON.stringify(rows)));
@@ -95,7 +95,7 @@ const writes: ReadonlyArray<
 ];
 
 const stores: ReadonlyArray<readonly [string, () => Store]> = [
-  ["pinna", () => makePinnaStore().store],
+  ["sorus", () => makeSorusStore().store],
   ["mobx", () => makeMobxStore().store],
   ["alien", () => makeAlienStore().store],
   ["legend", () => makeLegendStore().store],

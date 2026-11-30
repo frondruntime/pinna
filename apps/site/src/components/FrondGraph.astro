@@ -2,7 +2,7 @@
 // The hero's graph, behind its headline: the todos of `apps/playground/src/landing/todo.tsx` drawn
 // as a frond, live, in 3D where the browser has WebGL2 (`src/lib/frondScene.ts`) and flat
 // otherwise (`src/lib/frondGraph.ts`). The server draws them as the sample leaves them, after
-// `site.toggle()`; in the browser a Pinna realm holds them, a done todo's branch is lit, the stem
+// `site.toggle()`; in the browser a Sorus realm holds them, a done todo's branch is lit, the stem
 // is lit while there is a todo and its tip once all are done, the leaves past the last todo hold
 // the realm's totals, and the caption counts what each toggle, add, or remove recomputed and rendered.
 // A press on a part that holds no todo, a total, `$todos`, the stem (the realm), or the tip, changes
@@ -70,7 +70,7 @@ const picture = {
 </div>
 
 <script>
-  import { Box, Computed, Realm } from "@frondruntime/pinna";
+  import { Box, Computed, Realm } from "@frondruntime/sorus";
   import {
     type FrondPart,
     type FrondPicture,

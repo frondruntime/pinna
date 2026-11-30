@@ -1,6 +1,6 @@
 // A room's messages as a collection field of the chat's Message
 // (docs/public/effect/collections.md).
-import { Box, Collection, Computed, Model, Realm } from "@frondruntime/pinna-effect";
+import { Box, Collection, Computed, Model, Realm } from "@frondruntime/sorus-effect";
 import { Schema } from "effect";
 import { Message } from "./classes.ts";
 import { app } from "./realm.ts";

@@ -1,5 +1,5 @@
 // The chat's asynchronous writes, held in stages (docs/public/state/stages.md).
-import { Collection, Stage } from "@frondruntime/pinna";
+import { Collection, Stage } from "@frondruntime/sorus";
 import { $messages, type Message } from "./messages.ts";
 import { app } from "./realm.ts";
 import { $composer } from "./state.ts";

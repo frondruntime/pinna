@@ -1,7 +1,7 @@
 // The site's landing page prints the region of this file (apps/site/src/pages/index.astro), so
 // `bun run typecheck` compiles what the page shows. The React part of the building blocks prints it.
-import { Box } from "@frondruntime/pinna";
-import { RealmProvider, useValue } from "@frondruntime/pinna-react";
+import { Box } from "@frondruntime/sorus";
+import { RealmProvider, useValue } from "@frondruntime/sorus-react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { realm, type Todo, todos, toggle } from "./todo.tsx";

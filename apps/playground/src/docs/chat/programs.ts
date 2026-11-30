@@ -1,6 +1,6 @@
 // The chat's async work as Effect programs: search and the online count
 // (docs/public/effect/programs.md).
-import { Box, Computed, Program, Realm } from "@frondruntime/pinna-effect";
+import { Box, Computed, Program, Realm } from "@frondruntime/sorus-effect";
 import { Effect, Schedule, Schema, Stream } from "effect";
 import { app } from "./realm.ts";
 

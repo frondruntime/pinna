@@ -41,7 +41,7 @@ const pack = Command.make(
         new ReleaseError({ step: "work directory", message: error.message });
       if (keep) {
         const work = yield* fileSystem
-          .makeTempDirectory({ prefix: "pinna-pack-" })
+          .makeTempDirectory({ prefix: "sorus-pack-" })
           .pipe(Effect.mapError(failure));
         yield* packAndSmoke(work);
         yield* Console.log(`kept ${work}`);
@@ -50,7 +50,7 @@ const pack = Command.make(
       yield* Effect.scoped(
         Effect.flatMap(
           fileSystem
-            .makeTempDirectoryScoped({ prefix: "pinna-pack-" })
+            .makeTempDirectoryScoped({ prefix: "sorus-pack-" })
             .pipe(Effect.mapError(failure)),
           packAndSmoke,
         ),
@@ -100,7 +100,7 @@ const lockfile = Command.make(
 );
 
 const release = Command.make("release").pipe(
-  Command.withDescription("Build, check, and publish the Pinna packages."),
+  Command.withDescription("Build, check, and publish the Sorus packages."),
   Command.withSubcommands([build, pack, publishCommand, releasePullRequest, lockfile]),
 );
 

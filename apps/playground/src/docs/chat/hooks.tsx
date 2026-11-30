@@ -1,5 +1,5 @@
 // The chat rendered in React (docs/public/react/hooks.md).
-import { useSelect } from "@frondruntime/pinna-react";
+import { useSelect } from "@frondruntime/sorus-react";
 import { $composer } from "./state.ts";
 
 // #region useSelect

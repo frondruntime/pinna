@@ -3,7 +3,7 @@
 // raw figures live here; the page derives every color from them.
 
 export const benchLibraries = [
-  { key: "pinna", name: "Pinna" },
+  { key: "sorus", name: "Sorus" },
   { key: "alien", name: "alien-signals" },
   { key: "legend", name: "Legend State (beta)" },
   { key: "mobx", name: "MobX" },
@@ -50,7 +50,7 @@ export interface BenchTable {
   readonly groups: ReadonlyArray<BenchGroup>;
 }
 
-/** Pinna, alien-signals, Legend State, MobX: the order of `benchLibraries`. */
+/** Sorus, alien-signals, Legend State, MobX: the order of `benchLibraries`. */
 type LibraryFigures = readonly [BenchResult, BenchResult, BenchResult, BenchResult];
 
 const graphRow = (
@@ -62,14 +62,14 @@ const graphRow = (
     node: figures.node?.[index],
     hermes: figures.hermes?.[index],
   });
-  return { name, results: { pinna: pick(0), alien: pick(1), legend: pick(2), mobx: pick(3) } };
+  return { name, results: { sorus: pick(0), alien: pick(1), legend: pick(2), mobx: pick(3) } };
 };
 
 /** Store figures in the app on iOS, in the order of `benchLibraries`; the web and Android are not measured yet. */
-const appRow = (name: string, [pinna, alien, legend, mobx]: LibraryFigures): BenchRow => ({
+const appRow = (name: string, [sorus, alien, legend, mobx]: LibraryFigures): BenchRow => ({
   name,
   results: {
-    pinna: { ios: pinna },
+    sorus: { ios: sorus },
     alien: { ios: alien },
     legend: { ios: legend },
     mobx: { ios: mobx },
@@ -107,7 +107,7 @@ export const benchTables: ReadonlyArray<BenchTable> = [
       },
     ],
   },
-  // Pinna and alien-signals on Node and Hermes: Pinna 0.2.0, the median of three interleaved
+  // Sorus and alien-signals on Node and Hermes: Sorus 0.2.0, the median of three interleaved
   // `bun run bench --tier rough` passes on an Apple M1 Pro, Node 26.13.1 and hermes-ios
   // 260318099.0.5 (`docs/performance.md`, "The 0.2.0 core on the graph benches"). MobX and Legend
   // State on Node and Hermes, and every library on Bun, are the 2026-11-11 runs on the same machine.

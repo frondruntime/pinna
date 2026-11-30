@@ -1,5 +1,5 @@
 {
-  "name": "@frondruntime/pinna-desk",
+  "name": "@frondruntime/sorus-desk",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -11,9 +11,9 @@
     "measure": "BUN_JSC_useConcurrentJIT=0 bun --conditions=source scripts/measure.ts"
   },
   "dependencies": {
-    "@frondruntime/pinna": "workspace:*",
-    "@frondruntime/pinna-effect": "workspace:*",
-    "@frondruntime/pinna-react": "workspace:*",
+    "@frondruntime/sorus": "workspace:*",
+    "@frondruntime/sorus-effect": "workspace:*",
+    "@frondruntime/sorus-react": "workspace:*",
     "effect": "4.1.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"

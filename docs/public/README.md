@@ -17,11 +17,11 @@ A reference page has the sections Example, Rules, Answers, and See also, in
 that order. Between Answers and See also it may add sections of its own,
 each on one topic, such as `Transitions` on `react/hooks.md` or `Building
 blocks` on `start/index.md`, and then a `With Effect` section, last,
-for what `@frondruntime/pinna-effect` changes on that page. A catalogue
+for what `@frondruntime/sorus-effect` changes on that page. A catalogue
 page, such as `reference/errors.md`, has no Example: it lists what other
 pages name, under Rules, Answers, With Effect, and See also. A page that
 explains why, such as `start/why.md`, argues one claim per section
 instead and names what each decision costs. The sidebar order is
 `apps/site/src/config/nav.json`.
 
-The rest of `docs/` is how Pinna is built, not how to use it.
+The rest of `docs/` is how Sorus is built, not how to use it.

@@ -1,4 +1,4 @@
-# Pinna performance: direction and findings
+# Sorus performance: direction and findings
 
 `design.md` "Benchmarks" holds the reference table; this file holds where
 performance work goes next and why. "Where 1.0 stands" is the state on
@@ -10,14 +10,14 @@ process" (2026-11-19), are newer than the summary.
 
 1. **Effect moves out of the core.** Not deleted: the schema checks, `Equal`
    and `Hash`, and decode move behind their own import path. Done
-   2026-11-14: they are `@frondruntime/pinna-effect` (ruling 44 in
+   2026-11-14: they are `@frondruntime/sorus-effect` (ruling 44 in
    `api.md`). The reason is the shape of the code, not
    speed: the spike below shows Effect costs almost nothing on the bare path.
    In a real application Effect is still present, at another boundary
    (network, storage, services); the core is what runs on every read and
    write.
 2. **Aim at alien-signals**, the fastest library of this family, for the graph
-   alone. MobX stays the line to beat, since Pinna replaces it.
+   alone. MobX stays the line to beat, since Sorus replaces it.
 3. **Hermes first.** Hermes matters more than Bun: it is what ships, it scales
    to real applications, and code that allocates little and keeps stable
    shapes is fast on JavaScriptCore too. A win measured only in Bun counts as
@@ -25,7 +25,7 @@ process" (2026-11-19), are newer than the summary.
 
 ## Budget for 1.0 (owner, 2026-11-05)
 
-Beating alien-signals is not a goal on its own. Pinna 1.0 pays for its design
+Beating alien-signals is not a goal on its own. Sorus 1.0 pays for its design
 and guarantees with speed, within a budget measured on Hermes:
 
 - the public layer, a realm and its boxes, within **2×** alien-signals;
@@ -47,7 +47,7 @@ runs of the bench (KB allocated by one run). The baseline for what comes
 next; the black-box scenarios, the store against MobX, and the hooks are in
 "Baseline after the second round (2026-11-13)".
 
-| | Pinna | alien-signals | MobX | Pinna ÷ alien | Pinna ÷ MobX |
+| | Sorus | alien-signals | MobX | Sorus ÷ alien | Sorus ÷ MobX |
 | --- | --- | --- | --- | --- | --- |
 | deep chain | 69.2 (44) | 42.4 (7,845) | 222 (31,353) | 1.63× | 0.31× |
 | fan-out | 149 (61) | 99.0 (7,845) | 561 (88,380) | 1.51× | 0.27× |
@@ -75,12 +75,12 @@ next; the black-box scenarios, the store against MobX, and the hooks are in
   row but adding rows one update at a time (6 to 8× slower, plan item 5).
 - **In a React Native app** (`apps/rn-bench`, full mode, 2026-11-16),
   with every store kept to the same three reactive fields a row and built
-  with babel-preset-expo's defaults: Pinna's store loads 10,000 rows in
+  with babel-preset-expo's defaults: Sorus's store loads 10,000 rows in
   51 ms against alien-signals' 27, MobX 7.1.7's 238, and Legend State's 166,
   and ticks in 28 ms against 25, 42, and 232. The load allocates 8.5 MB
   against 15.4, 115.9, and 29.1; the rows keep 43.5 MB against 42.3, 51.9,
-  and 45.9, so Pinna makes less garbage than alien-signals but does not keep
-  less. MobX inserts 100 rows about 5 times faster than Pinna, 2.7 against
+  and 45.9, so Sorus makes less garbage than alien-signals but does not keep
+  less. MobX inserts 100 rows about 5 times faster than Sorus, 2.7 against
   14 ms. MobX 7.1.7 loads about 80 ms and 60 MB slower than 6.15.3 did,
   which is Babel's class helper, not MobX ("MobX 7.1.7 in every bench").
   The figures of 2026-11-14, MobX at 2,545 ms and Legend State at 5,769 on
@@ -97,7 +97,7 @@ next; the black-box scenarios, the store against MobX, and the hooks are in
   box's garbage, and `useValues` 0.57 to 0.65×. A snapshot read that finds
   nothing changed allocates nothing.
 - **Against Legend State** (2026-11-11), the observable store React Native
-  teams pick today: Pinna is 5.6 to 18× faster on Hermes in every graph
+  teams pick today: Sorus is 5.6 to 18× faster on Hermes in every graph
   scenario and every js-reactivity-benchmark shape, and Legend allocates 13
   to 23,000 times more ("Legend State as a third library").
 
@@ -109,7 +109,7 @@ The spike that introduced `$` boxes measured 10,000 todos, each with a
 `$done` box and a `$label` computed value (`bench:data`, one run, without
 freezing):
 
-| | MobX | Pinna |
+| | MobX | Sorus |
 | --- | --- | --- |
 | build 10k | 13.53 ms | 12.13 ms |
 | decode 10k | 11.25 ms | 9.34 ms |
@@ -130,7 +130,7 @@ about 0.3 ms then, the whole new array checked against its schema.
 
 ### Against MobX (`bench:data`, loaded machine, run that passed every ceiling)
 
-| | MobX | Pinna, bare | Pinna, schema |
+| | MobX | Sorus, bare | Sorus, schema |
 | --- | --- | --- | --- |
 | toggle 1 row ×1000, observed | 1070 ms | 2.9× faster | 3.5× faster |
 | toggleAll 10k, observed | 26.3 ms | 4.4× faster | 4.1× faster |
@@ -145,7 +145,7 @@ about 0.3 ms then, the whole new array checked against its schema.
 
 ### Graph alone (the spike's graph bench, minimum of 15 runs, ms)
 
-| | Pinna | Pinna, no check or journal | alien-signals | MobX |
+| | Sorus | Sorus, no check or journal | alien-signals | MobX |
 | --- | --- | --- | --- | --- |
 | deep chain 1000, write ×100 | 6.3 | 6.2 | 2.9 | 16.0 |
 | fan-out 1000 watched, write ×100 | 8.1 | 8.1 | 6.3 | 29.3 |
@@ -154,7 +154,7 @@ about 0.3 ms then, the whole new array checked against its schema.
 | make and dispose 1000 watched computeds ×10 | 3.9 | 3.9 | 1.1 | 12.2 |
 | write 1000 sources in one update ×100 | 16.4 | 8.1 | 4.4 | 18.8 |
 
-Pinna beats MobX in every scenario. Against alien-signals it is within 1.2×
+Sorus beats MobX in every scenario. Against alien-signals it is within 1.2×
 on fan-out and diamond, and 2.2× to 3.7× behind on the rest.
 
 ### Graph alone on Hermes (`bench:hermes-graph`, 2026-11-05)
@@ -162,7 +162,7 @@ on fan-out and diamond, and 2.2× to 3.7× behind on the rest.
 Hermes V1 260318099.0.5, code lowered by React Native 0.88.1's preset.
 Minimum of 9 runs in ms, and KB allocated by one run, garbage included.
 
-| | Pinna | alien-signals | MobX | Pinna ÷ alien | Pinna ÷ MobX |
+| | Sorus | alien-signals | MobX | Sorus ÷ alien | Sorus ÷ MobX |
 | --- | --- | --- | --- | --- | --- |
 | deep chain 1000, write ×100 | 92 | 42 | 214 | 2.18× | 0.43× |
 | fan-out 1000 watched, write ×100 | 187 | 98 | 546 | 1.91× | 0.34× |
@@ -174,7 +174,7 @@ Minimum of 9 runs in ms, and KB allocated by one run, garbage included.
 | increment ×100k, each value checked | 352 | 144 | 642 | 2.44× | 0.55× |
 | one write among 10k watched rows ×1000 | 4.3 | 1.7 | 7.0 | 2.57× | 0.62× |
 
-| KB allocated by one run | Pinna | alien-signals | MobX |
+| KB allocated by one run | Sorus | alien-signals | MobX |
 | --- | --- | --- | --- |
 | deep chain | 3,253 | 7,845 | 31,353 |
 | fan-out | 28,297 | 7,845 | 88,380 |
@@ -188,18 +188,18 @@ Minimum of 9 runs in ms, and KB allocated by one run, garbage included.
 
 What Hermes shows that Bun hid:
 
-1. **Pinna is about 2 to 2.5× alien-signals everywhere on Hermes**, not only
+1. **Sorus is about 2 to 2.5× alien-signals everywhere on Hermes**, not only
    on the scenarios that lagged on Bun. Fan-out and diamond, within 1.3× on
    Bun, are 1.9× and 2.4× on Hermes: Bun's JIT was absorbing per-dependent
    overhead.
-2. **Bursty fan-out is the one scenario Pinna loses to MobX**, 4.4× on
+2. **Bursty fan-out is the one scenario Sorus loses to MobX**, 4.4× on
    Hermes (2.5× on Bun), and it allocates 805 MB per run: about 80 bytes for
    every write times every dependent. Each write inside an update seems to
    do per-dependent work that allocates, where alien-signals allocates
    almost nothing. It is the first thing to find; not yet diagnosed.
-3. **Allocation tracks time.** Where Pinna allocates 3 to 4× alien-signals
+3. **Allocation tracks time.** Where Sorus allocates 3 to 4× alien-signals
    (fan-out, conditional reads, increment, one write among 10k), it runs
-   2 to 2.5× slower. On a deep chain Pinna allocates less than alien-signals
+   2 to 2.5× slower. On a deep chain Sorus allocates less than alien-signals
    and is still 2.2× slower, so that gap is calls, not garbage.
 
 ### Observers in linked nodes (2026-11-05)
@@ -318,7 +318,7 @@ Step 2 and this step back to back on Hermes, ms minimum (KB per run):
 | one write among 10k watched rows | 4.47 (1,442) | 4.21 (1,137) | 1.67 (449) |
 
 - **Allocation fell by a quarter to 99%, and time moved 6% or less.** On the
-  Hermes interpreter the gap to alien-signals is calls, not garbage. Pinna
+  Hermes interpreter the gap to alien-signals is calls, not garbage. Sorus
   now allocates less than alien-signals in five of the nine scenarios.
   Collection pauses in an app are not in these numbers.
 - **The changed rerun keeps its 224 bytes**: the copy of what it read
@@ -393,12 +393,12 @@ Step 3 and this step back to back on Hermes, ms minimum (KB per run):
 | one write among 10k watched rows | 4.60 (1,137) | 3.74 (644) | 1.90 (449) |
 
 - **Writes are 13 to 22% faster on Hermes and allocate 1.8 to 14× less.**
-  Pinna now allocates less than alien-signals in seven of the nine
+  Sorus now allocates less than alien-signals in seven of the nine
   scenarios; the two left are make and dispose, and increment.
 - **Bun**, back to back: write 1000 sources 18.2 to 6.6 ms (alien-signals
   4.4), increment 34.8 to 14.2 ms (8.4), one write among 10k rows 1.78 to
-  1.02 ms (1.46, so Pinna is ahead); the rest within noise.
-- **Hermes data** (`bench:hermes`, two runs each, bare Pinna): build and
+  1.02 ms (1.46, so Sorus is ahead); the rest within noise.
+- **Hermes data** (`bench:hermes`, two runs each, bare Sorus): build and
   decode of 10k rows 38 to 19 ms, memory decoded 18.3 to 8.1 MB, memory
   observed 29.2 to 19.0 MB, toggle 1 row ×1000 4.5 to 3.6 s, toggleAll 46 to
   39 ms. All of it is the shared check: before, every `Unknown` box built its
@@ -462,7 +462,7 @@ Before and after, back to back on Hermes, ms minimum (KB per run):
 - **The public layer is 11 to 19% faster on chains, fan-out and diamonds,
   7% on conditional reads and increment.** It is within the 2× budget
   everywhere but make and dispose (3.1×); increment is on the line.
-- **Allocation:** Pinna allocates less than alien-signals in eight of the
+- **Allocation:** Sorus allocates less than alien-signals in eight of the
   nine scenarios; increment went from 48 to 25 MB per run, since a flush no
   longer allocates. Make and dispose is the one left.
 - **The core alone**, after (a scratch probe, not a package script): deep
@@ -470,13 +470,13 @@ Before and after, back to back on Hermes, ms minimum (KB per run):
   dispose 35.2, increment 201; 1.4 to 1.7× alien-signals, so within the 1.6×
   budget but for diamond (1.7×) and make and dispose (2.6×).
 - **`bench:hermes`**, back to back: within noise but toggleAll (37.2 to
-  32.0 ms) and adding 1000 in one update (5.07 to 4.49 ms). Pinna, bare,
+  32.0 ms) and adding 1000 in one update (5.07 to 4.49 ms). Sorus, bare,
   beats MobX in every row but adding rows one update at a time (6 to 8×
   slower, the list copy).
 
 ### The React hooks, and what the discarded-render fix costs (2026-11-05)
 
-`pinna-react`'s `bench`: a list of rows, each showing one price through
+`sorus-react`'s `bench`: a list of rows, each showing one price through
 `useValue`, a hand-written MobX `observer` core (as the conformance test
 writes it), or a plain `useSyncExternalStore` store per row. Bun 1.4.2,
 React 19.3.1's production build, happy-dom; each operation in `flushSync`, and
@@ -486,7 +486,7 @@ core, whose `track` is unchanged; "after" is the fixed hook (`trackPending`, the
 `adopt` in a layout effect). The before column is a separate run; the MobX
 and plain columns of that run were within 0.6 ms of these.
 
-| | Pinna before | Pinna after | MobX observer | plain store | after ÷ before | after ÷ MobX |
+| | Sorus before | Sorus after | MobX observer | plain store | after ÷ before | after ÷ MobX |
 | --- | --- | --- | --- | --- | --- | --- |
 | mount 1000 rows | 2.87 | 3.43 | 2.64 | 2.35 | 1.20× | 1.30× |
 | 1000 rows: one row ticks ×100 | 9.17 | 9.51 | 6.22 | 7.81 | 1.04× | 1.53× |
@@ -528,9 +528,9 @@ minimum of 9 runs (KB allocated by one run).
   over 10,000; why is not known yet.
 - **`useValue($x)` reads the realm context it does not need.** A plain store
   whose rows also call `useContext` goes from 67.7 to 88.1 ms on one row
-  ticking ×100 among 10,000 (a scratch probe), close to Pinna's 94.5: on
+  ticking ×100 among 10,000 (a scratch probe), close to Sorus's 94.5: on
   every update React checks the context of each row it walks past. That is
-  most of Pinna's gap to the plain store on single ticks, before and after the
+  most of Sorus's gap to the plain store on single ticks, before and after the
   fix.
 - **Not measured:** React on Hermes (React DOM does not run on bare Hermes),
   and `ValueStore` itself there; the microbench drives `Reaction` directly.
@@ -547,11 +547,11 @@ This is how tldraw's `useValue` and Zustand subscribe; the track-in-render
 hooks (MobX `useObserver`, Legend-State, Preact signals) skip the discarded
 render's cost and carry the staleness the discarded-render fix removed.
 
-The same `pinna-react` bench, which reads through `useValue`. ms, the lower
+The same `sorus-react` bench, which reads through `useValue`. ms, the lower
 minimum of two runs of 7 each; "before" is the hook before this change, "after" the slice. The
 MobX and plain columns are the lowest of all four runs.
 
-| | Pinna before | Pinna after | MobX observer | plain store | after ÷ before | after ÷ MobX | after ÷ plain |
+| | Sorus before | Sorus after | MobX observer | plain store | after ÷ before | after ÷ MobX | after ÷ plain |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | mount 1000 rows | 3.08 | 2.94 | 2.74 | 2.51 | 0.95× | 1.07× | 1.17× |
 | 1000 rows: one row ticks ×100 | 9.00 | 8.21 | 6.21 | 7.62 | 0.91× | 1.32× | 1.08× |
@@ -578,10 +578,10 @@ MobX and plain columns are the lowest of all four runs.
 
 ### The hooks on Hermes, and what a render allocates (2026-11-05)
 
-`bench:hermes-hooks`: what each hook asks of Pinna, without React, on Bun
+`bench:hermes-hooks`: what each hook asks of Sorus, without React, on Bun
 and on Hermes (`bench/hooks-model.ts`). Each row has two boxes and their
 sum, and its hook shows `$a`. The model drives the stores of
-`pinna-react/src/index.ts` the way React 19's production
+`sorus-react/src/index.ts` the way React 19's production
 `useSyncExternalStore` does. A mount reads the snapshot in the render,
 subscribes, and reads it once more, as the passive effect does. A change
 reads it in the listener, as `handleStoreChange` does, and again in the
@@ -787,8 +787,8 @@ the rest 1.01 to 1.04×. Allocation was the same in every row.
 
 `apps/rn-bench` is a Release React Native app (Expo 55, React Native 0.83,
 Hermes) with a LegendList of instruments and a details screen, built three
-ways over the same wire JSON: MobX with serializr, Pinna read through
-`useSelect`, and Pinna read through cells. A row carries 17 `Big` values,
+ways over the same wire JSON: MobX with serializr, Sorus read through
+`useSelect`, and Sorus read through cells. A row carries 17 `Big` values,
 14 dates, 12 points, 8 boxes and 8 computed values. Every write starts from
 wire text; `JSON.parse` is timed apart, so "store" is decode plus the write,
 and "settle" runs until three frames pass with no render. `bun run ios`
@@ -798,7 +798,7 @@ launch per job.
 One round, 10,000 rows, iPhone 16 Pro simulator, before the changes below.
 ms, store / settle:
 
-| Scenario | MobX | Pinna, `useSelect` | Pinna, cells |
+| Scenario | MobX | Sorus, `useSelect` | Sorus, cells |
 | --- | --- | --- | --- |
 | load | 8,124 / 8,317 | 6,473 / 6,650 | 6,684 / 6,867 |
 | merge a refetch | 7,994 / 8,200 | 8,204 / 8,367 | 8,277 / 8,417 |
@@ -809,18 +809,18 @@ ms, store / settle:
 | 60 ticks of 50 updates | 161 / 1,083 | 251 / 1,017 | 253 / 1,017 |
 | details open | 0.1 / 83 | 0.1 / 33 | 0.1 / 33 |
 
-After load, MobX holds 581 MB resident and 397 MB of Hermes heap; Pinna 327
+After load, MobX holds 581 MB resident and 397 MB of Hermes heap; Sorus 327
 and 99.
 
-- **Decode is most of load and merge** on both sides. Pinna wins load and
+- **Decode is most of load and merge** on both sides. Sorus wins load and
   replace by 20 to 25% and ties merge; it loses ticks and removals in the
   store, though it settles ticks 6% sooner.
-- **Pinna holds a quarter of MobX's heap** and 56% of its resident memory.
+- **Sorus holds a quarter of MobX's heap** and 56% of its resident memory.
 
 A full device run, five rounds of two sizes, takes about 45 minutes, so the
 changes since were measured on the store code alone, on the Hermes command
 line
-(`packages/pinna/bench/hermes-toolchain.ts`, Hermes V1 260318099.0.5,
+(`packages/sorus/bench/hermes-toolchain.ts`, Hermes V1 260318099.0.5,
 10,000 rows, ms; one run each, "—" where none ran):
 
 | Hermes, store only | before | step 1 | step 2 | step 3 |
@@ -850,7 +850,7 @@ line
 The device again, one round, 10,000 rows, with the store code of
 step 3. ms, store / settle; "—" where the store has no such operation:
 
-| Scenario | MobX | Pinna, `useSelect` | Pinna, cells |
+| Scenario | MobX | Sorus, `useSelect` | Sorus, cells |
 | --- | --- | --- | --- |
 | load | 8,192 / 8,400 | 4,630 / 4,800 | 4,722 / 4,916 |
 | merge a refetch | 8,227 / 8,417 | 5,498 / 5,667 | 5,694 / 5,866 |
@@ -863,10 +863,10 @@ step 3. ms, store / settle; "—" where the store has no such operation:
 | 60 ticks of 50 updates | 153 / 1,066 | 216 / 1,016 | 221 / 1,017 |
 | details open | 0.1 / 83 | 0.1 / 33 | 0.1 / 34 |
 
-After load, MobX holds 568 MB resident and 397 MB of Hermes heap; Pinna,
-`useSelect`, 334 and 98; Pinna, cells, 271 and 100.
+After load, MobX holds 568 MB resident and 397 MB of Hermes heap; Sorus,
+`useSelect`, 334 and 98; Sorus, cells, 271 and 100.
 
-- **The command line's gains held on the device.** Against the round before the changes, Pinna's
+- **The command line's gains held on the device.** Against the round before the changes, Sorus's
   load is 28% faster and merge 33%. It now beats MobX by 43% on load, 33% on
   merge, 34% on deep merge, and 49% on replace, and ties insert.
 - **Removals did not move**: 60 ms against MobX's 20. The 67 to 15 above
@@ -902,7 +902,7 @@ Hermes command line, the app's store, 10,000 rows, ms, one run each:
 One device round with this change against the step 3 run above, iPhone 16 Pro
 simulator, 10,000 rows, store ms, settle ms in parentheses:
 
-| Scenario | MobX | Pinna select, before | after | Pinna cells, before | after |
+| Scenario | MobX | Sorus select, before | after | Sorus cells, before | after |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | remove | 19.5 (48.9) | 60.4 (75.1) | 22.9 (37.5) | 56.7 (74.7) | 32.3 (47.7) |
 | insert | 110.5 (183.7) | 108.9 (165.8) | 78.5 (149.6) | 133.3 (216.1) | 69.9 (133.1) |
@@ -933,7 +933,7 @@ showed which calls make and dispose and increment paid, and these went:
   without a call; `realm.watch` without options and an unnamed computed
   value skip the name check, and the second shares one options object.
 
-`bench:hermes-graph`, two runs of 9, ms minimum of each (pinna ÷
+`bench:hermes-graph`, two runs of 9, ms minimum of each (sorus ÷
 alien-signals):
 
 | | Before (2026-11-07) | Run 1 | Run 2 |
@@ -967,7 +967,7 @@ a trading app's state: markets with
 live prices, positions, balances, chart series in a box and as a
 collection, refetch, pagination, scrolling, market switching, forms, memo
 lookups, a realm per screen, and errors. The js-reactivity-benchmark graph
-shapes run on Pinna, on MobX, and on Legend State ("Legend State as a
+shapes run on Sorus, on MobX, and on Legend State ("Legend State as a
 third library"). A scenario reports each step's median, p99,
 and the median of each quarter; bytes allocated per step; bytes live after a
 full collection at five checkpoints, the growth per 1,000 steps after the
@@ -1068,11 +1068,11 @@ case starts 3,792, while running no watch selectors or effects again.
 A compute reading separate deep branches can restart for each branch;
 the bound of fewer than twice the length describes a single chain.
 
-**The graph shapes: Pinna is 2.0 to 3.3 times faster than MobX on Hermes,
+**The graph shapes: Sorus is 2.0 to 3.3 times faster than MobX on Hermes,
 and allocates 3 to 1,600 times less.** A step is 100 writes, each its own
 update, except cellx (one batch of four) and molBench (two batches):
 
-| Shape | Pinna ms | MobX ms | MobX ÷ Pinna | Pinna B/step | MobX B/step |
+| Shape | Sorus ms | MobX ms | MobX ÷ Sorus | Sorus B/step | MobX B/step |
 | --- | --: | --: | --: | --: | --: |
 | kairo deep, chain of 50 | 3.66 | 11.02 | 3.0× | 22,833 | 1,697,234 |
 | kairo broad, 50 watched branches | 11.51 | 38.27 | 3.3× | 22,837 | 6,190,841 |
@@ -1088,7 +1088,7 @@ update, except cellx (one batch of four) and molBench (two batches):
 The medians of each quarter of every run stay level, so no step grows
 slower as a session goes on; the two that rise are pagination, where the
 list grows by design, and a positions stream whose count drifts. MobX's
-allocation shows as collections: 829 in the deep chain against Pinna's 8.
+allocation shows as collections: 829 in the deep chain against Sorus's 8.
 
 ### A shifted array box checks only the new elements (2026-11-11)
 
@@ -1167,11 +1167,11 @@ wrapper as the others: a source is `observable(value)`, a computed value
 `observable(fn)`, a watch `Source.observe`, and an update `batch`. `Computed.make` and
 `observablePrimitive` measure the same as `observable(fn)` on Bun.
 
-`bench:hermes-graph`, minimum ms of 9 runs (KB allocated by one run). Pinna, alien-signals, and MobX are within 7% of
-"Where 1.0 stands", but for one write among 10k rows, where Pinna and
+`bench:hermes-graph`, minimum ms of 9 runs (KB allocated by one run). Sorus, alien-signals, and MobX are within 7% of
+"Where 1.0 stands", but for one write among 10k rows, where Sorus and
 alien-signals read about 20% slower:
 
-| | Pinna | alien-signals | MobX | Legend | Legend ÷ Pinna | Legend ÷ MobX |
+| | Sorus | alien-signals | MobX | Legend | Legend ÷ Sorus | Legend ÷ MobX |
 | --- | --: | --: | --: | --: | --: | --: |
 | deep chain | 72.8 (44) | 44.4 (7,845) | 229 (31,353) | stack overflow | — | — |
 | fan-out | 157 (61) | 101 (7,845) | 564 (88,380) | 1,670 (642,827) | 10.6× | 3.0× |
@@ -1185,7 +1185,7 @@ alien-signals read about 20% slower:
 
 `bench:graph` on Bun 1.4.2, minimum ms of 9 runs:
 
-| | Pinna | alien-signals | MobX | Legend |
+| | Sorus | alien-signals | MobX | Legend |
 | --- | --: | --: | --: | --: |
 | deep chain | 3.90 | 2.88 | 16.4 | 256 |
 | fan-out | 7.84 | 6.64 | 29.7 | 262 |
@@ -1199,7 +1199,7 @@ alien-signals read about 20% slower:
 
 The js-reactivity-benchmark shapes on Hermes, median ms per step:
 
-| Shape | Pinna | MobX | Legend | Legend ÷ Pinna | Legend B/step | Legend GCs (ms) |
+| Shape | Sorus | MobX | Legend | Legend ÷ Sorus | Legend B/step | Legend GCs (ms) |
 | --- | --: | --: | --: | --: | --: | --: |
 | kairo deep, chain of 50 | 3.81 | 11.47 | 68.51 | 18.0× | 34,251,107 | 19,757 (9,121) |
 | kairo broad, 50 watched branches | 11.82 | 39.51 | 135.64 | 11.5× | 61,284,442 | 7,947 (3,807) |
@@ -1212,12 +1212,12 @@ The js-reactivity-benchmark shapes on Hermes, median ms per step:
 | cellx, 1,000 layers | 3.64 | 11.67 | — | — | — | — |
 | molBench | 0.022 | 0.056 | 0.235 | 10.7× | 88,151 | 112 (42) |
 
-On Bun the shapes keep the order: Legend is 17 to 58 times Pinna's median,
+On Bun the shapes keep the order: Legend is 17 to 58 times Sorus's median,
 cellx at 1,000 layers included (12.2 ms against 0.26).
 
-- **Legend's chain-depth limit on Hermes is lower than Pinna's.** A chain of
+- **Legend's chain-depth limit on Hermes is lower than Sorus's.** A chain of
   computed values fits 750 links on the Hermes command line and overflows by
-  757; Pinna's was between 1,100 and 1,200 and is now unlimited. So the
+  757; Sorus's was between 1,100 and 1,200 and is now unlimited. So the
   graph's deep chain of 1,000 reports a stack overflow for Legend, and cellx
   at 1,000 layers runs on Hermes without it.
 - **An overflow breaks Legend's tracking for the rest of the process.**
@@ -1261,7 +1261,7 @@ the change: every scenario within noise, alien-signals' column moving as
 much between the two runs. Make and dispose allocates 12,122 KB, then
 11,966, then 11,810: 8 B per field on 20,000 nodes. A core derived node
 measured 288 B before and 280 B after the first change. Alien-signals
-allocates 10,714 KB there, so Pinna still allocates about 10% more.
+allocates 10,714 KB there, so Sorus still allocates about 10% more.
 
 Not built: packing the five booleans left into one number and making the
 computed value the node, without its 80 B handle, would bring a make and
@@ -1312,7 +1312,7 @@ floor move is within noise. A differential fuzz of 3000 programs of 300 steps
 matched the graph without the skip exactly, with 411,220 marks skipped; the
 new test fails when a link does not clear the field.
 
-Marking is 7 to 10% of an update elsewhere: Pinna marks in 0.70 to 0.90× of
+Marking is 7 to 10% of an update elsewhere: Sorus marks in 0.70 to 0.90× of
 alien-signals' time, and the whole gap to it is in the flush, 1.28 to 1.73×.
 
 ### The flush's bookkeeping is not the gap (2026-11-12)
@@ -1327,7 +1327,7 @@ over 2% slower.
 **The work, counted per update (flush only), is the same units as
 alien-signals 3.2.1:** a refresh per `checkDirty`, a recompute per update, a
 record per link, a `finishRun` per `purgeDeps`, a watch run per effect run.
-Three extras, all Pinna's:
+Three extras, all Sorus's:
 
 - equality is a call, `node.equals`; alien-signals compares with `!==`;
 - more edge checks: 3 per watch in fan-out against 1, 2 per level in a deep
@@ -1407,7 +1407,7 @@ alone is in "Where 1.0 stands".
 
 `bench:hermes`, the store against MobX, ms:
 
-| | MobX | Pinna, bare | Pinna, Effect Schema | bare ÷ MobX | schema ÷ bare |
+| | MobX | Sorus, bare | Sorus, Effect Schema | bare ÷ MobX | schema ÷ bare |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | build 10k | 159 | 13.8 | 63.2 | 0.09× | 4.6× |
 | decode 10k | 157 | 12.2 | 135 | 0.08× | 11× |
@@ -1422,7 +1422,7 @@ alone is in "Where 1.0 stands".
 | add 1000 in one update, observed | 16.1 | 5.48 | 8.60 | 0.34× | 1.6× |
 
 Adding rows one update at a time is still the one row slower than MobX
-(plan item 5); in one update Pinna is a third of MobX's time.
+(plan item 5); in one update Sorus is a third of MobX's time.
 
 `bench:hermes-hooks`, the hooks without React, ms (KB allocated by one run):
 
@@ -1445,7 +1445,7 @@ Adding rows one update at a time is still the one row slower than MobX
 `bench:hermes-blackbox`, the graph shapes, the lower of the two runs'
 median ms per step (bytes allocated per step):
 
-| | Pinna | MobX | Legend State | Pinna ÷ MobX |
+| | Sorus | MobX | Legend State | Sorus ÷ MobX |
 | --- | ---: | ---: | ---: | ---: |
 | kairo deep: chain of 50 | 3.69 (22,833) | 11.8 (1,697,234) | 69.7 | 0.31× |
 | kairo broad: 50 watched branches | 11.6 (22,837) | 40.8 (6,190,841) | 130 | 0.28× |
@@ -1467,7 +1467,7 @@ dispose beyond the harness's own 2 to 19 KB, as on 2026-11-11 ("Black-box
 scenarios on Hermes"); pagination grows by the rows it adds, and a
 collection of candles is still warming up at 3,000 steps.
 
-`bench:data` on Bun ran once, at load 24: Pinna bare is 0.12 to 0.45× of
+`bench:data` on Bun ran once, at load 24: Sorus bare is 0.12 to 0.45× of
 MobX everywhere but adding rows one update at a time (1.9× observed, 3.7×
 unobserved), with 6.8 MB and 8 objects a row decoded against MobX's
 16.6 MB and 28.
@@ -1482,7 +1482,7 @@ comparable with the iPhone 16 Pro tables above; three rounds of 10,000
 rows each, run one after the other. Median store ms, branch / main, and
 the change:
 
-| Scenario | MobX | Pinna, `useSelect` | Pinna, cells |
+| Scenario | MobX | Sorus, `useSelect` | Sorus, cells |
 | --- | --- | --- | --- |
 | load | 8,950 / 8,221, +9% | 4,296 / 4,561, −6% | 4,485 / 4,658, −4% |
 | merge a refetch | 8,604 / 8,209, +5% | 5,099 / 5,425, −6% | 5,239 / 5,368, −2% |
@@ -1497,11 +1497,11 @@ the change:
 | longest tick frame | 55.6 / 56.2 | 16.7 / 17.0 | 17.6 / 19.6 |
 
 Settle times follow the store times. After load, the Hermes heap is the
-same on both: MobX 397 MB, Pinna 99.6 (`useSelect`) and 99.9 (cells).
+same on both: MobX 397 MB, Sorus 99.6 (`useSelect`) and 99.9 (cells).
 
-- **The verbs cost nothing.** No Pinna row is slower on the branch. The
+- **The verbs cost nothing.** No Sorus row is slower on the branch. The
   MobX code is the same on both, and its bulk rows moved by up to 9%, so
-  that is the noise here; the 1 to 8% gains in Pinna's bulk rows are
+  that is the noise here; the 1 to 8% gains in Sorus's bulk rows are
   inside it, though they came in the run where MobX was the slower.
 - **The cells tick is 19% faster** on the branch while MobX's tick did not
   move, which is outside the noise; it is not profiled, so what the branch
@@ -1514,11 +1514,11 @@ same on both: MobX 397 MB, Pinna 99.6 (`useSelect`) and 99.9 (cells).
 Boxes lost `get`, `peek`, `set`, and `modify`; computed values `get` and
 `peek`; atoms `Source.observe` and `changed`; collections their writers. Reading
 and writing go only through `read` and `write`, and `peek` moved to
-`@frondruntime/pinna/testing`, since removed: tests read through
-`realm.untracked`, and `peek` stays in `/internal` for pinna-react and the
+`@frondruntime/sorus/testing`, since removed: tests read through
+`realm.untracked`, and `peek` stays in `/internal` for sorus-react and the
 Effect entry. `bench:hermes-graph`, Hermes for iOS
 0.5, minimum ms of 9 runs, and KB allocated by one run: the methods
-(`pinna`), the verbs beside them (`pinna-read`), both on the build before
+(`sorus`), the verbs beside them (`sorus-read`), both on the build before
 this, and the build without the methods.
 
 | Scenario | methods | verbs beside them | verbs only | KB: methods / verbs only |
@@ -1552,7 +1552,7 @@ this, and the build without the methods.
 up. Store ms, then the change from that table's branch and main
 medians:
 
-| Scenario | MobX | Pinna, `useSelect` | Pinna, cells |
+| Scenario | MobX | Sorus, `useSelect` | Sorus, cells |
 | --- | --- | --- | --- |
 | load | 7,801, −13% / −5% | 4,126, −4% / −10% | 4,346, −3% / −7% |
 | merge a refetch | 7,919, −8% / −4% | 4,827, −5% / −11% | 5,010, −4% / −7% |
@@ -1562,14 +1562,14 @@ medians:
 | replace all | 9,762, −11% / −13% | 4,887, −7% / −14% | 5,019, −8% / −12% |
 | 60 ticks of 50 updates | 159 | 187 | 198 |
 
-After load, the Hermes heap is MobX 397.4 MB, Pinna 95.5 (`useSelect`) and
+After load, the Hermes heap is MobX 397.4 MB, Sorus 95.5 (`useSelect`) and
 95.9 (cells).
 
 - **No regression, and no gain this run can show.** MobX's code did not
   change and its bulk rows came in 4 to 15% faster than before, the same
-  range as Pinna's: the simulator ran faster today. One round cannot
+  range as Sorus's: the simulator ran faster today. One round cannot
   separate a few percent from that.
-- **Pinna's heap after load is 4% smaller** (99.6 and 99.9 MB before) while
+- **Sorus's heap after load is 4% smaller** (99.6 and 99.9 MB before) while
   MobX's did not move, in line with the allocations the graph bench lost
   with the methods.
 
@@ -1583,7 +1583,7 @@ tried: one `readSource` that branches on `kind`, and a `read` method on
 each of the realm's box, computed value, and atom classes that calls its
 kind's function. The second is kept.
 
-pinna-bench's publish tier, Node 26.13.1 and Hermes from the command line,
+sorus-bench's publish tier, Node 26.13.1 and Hermes from the command line,
 five launches per cell, three builds alternating over two rounds. Each
 figure is the median of a build's ten launch medians, in ms; the machine's
 load average ran 3 to 7:
@@ -1613,11 +1613,11 @@ load average ran 3 to 7:
 
 ### Four stores in a React Native app (2026-11-14)
 
-`apps/rn-bench` now builds the same screen over five stores: Pinna, MobX,
-alien-signals, and Legend State over plain values, and Pinna on Effect
+`apps/rn-bench` now builds the same screen over five stores: Sorus, MobX,
+alien-signals, and Legend State over plain values, and Sorus on Effect
 Schema over the wire JSON. The harness converts wire JSON to plain values
 (`Big` decimals and dates) and times that apart, so "store" is the
-library's write alone; for Pinna on Effect Schema it includes the decode.
+library's write alone; for Sorus on Effect Schema it includes the decode.
 MobX lost serializr: its classes take plain values in their constructors.
 Every store merges by one rule, keeping a row whose other fields match and
 writing each of its three tick fields only when it changed, and every
@@ -1625,7 +1625,7 @@ component formats in its read. `apps/rn-bench/test/conformance.test.ts` checks t
 stores hold the same ids after each write and rerender the same rows, with
 one exception: Legend State rerenders 30 rows on a replace, not 500,
 because its `set` compares the new value with the old field by field. The
-Pinna cells variant is gone.
+Sorus cells variant is gone.
 
 `bun run bench` takes `--mode`: rough, the default, runs one round of the
 load, merge, replace, and ticks; full runs three rounds of every scenario.
@@ -1634,7 +1634,7 @@ iPhone 17 Pro simulator (iOS 26.3). ms, store / settle; settle runs from
 `JSON.parse`, so a plain store's settle includes the parse (79 to 121 ms)
 and the conversion (707 to 789 ms):
 
-| Scenario | Pinna | alien-signals | Legend State | MobX | Pinna on Effect Schema |
+| Scenario | Sorus | alien-signals | Legend State | MobX | Sorus on Effect Schema |
 | --- | --- | --- | --- | --- | --- |
 | load | 69 / 933 | 28 / 900 | 5,769 / 6,650 | 2,545 / 3,450 | 3,756 / 3,917 |
 | merge a refetch | 262 / 1,117 | 226 / 1,083 | 3,187 / 4,083 | 871 / 1,783 | 4,113 / 4,266 |
@@ -1647,14 +1647,14 @@ and the conversion (707 to 789 ms):
 The figures do not compare with the tables above: those stores decoded
 in their write, and MobX decoded through serializr.
 
-- **Over plain values, the conversion is most of a write.** Pinna and
+- **Over plain values, the conversion is most of a write.** Sorus and
   alien-signals spend 28 to 262 ms in the store and settle within 8% of
   each other on every bulk write.
 - **MobX's load and replace build 15 observable objects a row**: an
   `Instrument`, its `Network` and `Limits`, and 12 `Point`s, each through
   `makeObservable`. That is not profiled; the store does nothing else on
   load but set the list and its id index.
-- **MobX is the fastest on ticks in the store**, 43 ms against Pinna's 139
+- **MobX is the fastest on ticks in the store**, 43 ms against Sorus's 139
   and alien-signals' 123. All three settle in 1,016 ms, the 60 frames the
   ticks take.
 - **Legend State is the slowest at every write.** A first run took 160 s
@@ -1664,16 +1664,16 @@ in their write, and MobX decoded through serializr.
   1.6 s. Its store alone, on Bun with no React, ticks in 2 ms; what the
   rest of the 1.6 s is on the device is not profiled.
 - **Effect's decode costs 3.7 to 4.3 s** of a bulk write and 2 MB of heap
-  over plain Pinna. Its ticks take 198 ms, since the store also builds the
+  over plain Sorus. Its ticks take 198 ms, since the store also builds the
   `Big` decimals and dates the plain stores get converted.
-- **Pinna holds a quarter of MobX's heap** and about a seventh of
-  Legend State's; alien-signals holds 4% less than Pinna.
+- **Sorus holds a quarter of MobX's heap** and about a seventh of
+  Legend State's; alien-signals holds 4% less than Sorus.
 
 The four stores do not observe the same things, so these figures compare
 store designs as much as libraries. This was read from the code on
 2026-11-14 and is not measured:
 
-- **Pinna and alien-signals make three fields of a row reactive**, the
+- **Sorus and alien-signals make three fields of a row reactive**, the
   price, the 24-hour change, and the update time, and hold the rest as
   plain values.
 - **MobX makes all 13 fields observable**, with `observable.ref` on each
@@ -1694,14 +1694,14 @@ them, and measured again in full mode, before these figures are relied on.
 
 ### One instance of each library per bench process (2026-11-15)
 
-A bench worker made a new Pinna realm for every sample. alien-signals,
+A bench worker made a new Sorus realm for every sample. alien-signals,
 MobX, and Legend State keep their state in the module, so one instance of
 each already served a whole process. A worker now makes the library's
 instance once per cell and builds every sample's graph in it, warm-up
 included, as an application keeps one realm. A conformance case still gets
 an instance of its own.
 
-pinna-bench's rough tier on Node 26.13.1, Pinna alone, four launches of
+sorus-bench's rough tier on Node 26.13.1, Sorus alone, four launches of
 each build in turn. Each figure is the median of a build's four launch
 medians:
 
@@ -1727,13 +1727,13 @@ medians:
 A spike rewrote the core from scratch. Three pieces of it are merged, and
 the rest stays on its branch:
 
-- **A differential fuzz.** `bun run fuzz` in `packages/pinna` runs
+- **A differential fuzz.** `bun run fuzz` in `packages/sorus` runs
   programs a seed generates (boxes, atoms, collections, computed values,
   watches, updates) against this checkout and against the checkout
-  `PINNA_REFERENCE` names, and compares the two traces entry by entry:
+  `SORUS_REFERENCE` names, and compares the two traces entry by entry:
   each value read, each error thrown, and each compute that ran. It
   shrinks a mismatch to the smallest program that still differs.
-  `PINNA_FUZZ_IGNORE_RUNS=1` compares what a program observed and leaves
+  `SORUS_FUZZ_IGNORE_RUNS=1` compares what a program observed and leaves
   out which computes ran.
 - **A box's cell without an options object.** `Graph.cellComparing` takes
   the comparison as an argument, where a box passed `{ equals }` to
@@ -1745,8 +1745,8 @@ the rest stays on its branch:
   version instead of visiting the edge again. The clear of the mark on a
   kept error was dropped: no path reaches it with a mark that is read.
 
-pinna-bench's rough tier, Node 26.13.1 and Hermes from the command line,
-Pinna alone, three launches of each build in turn. Each figure is the
+sorus-bench's rough tier, Node 26.13.1 and Hermes from the command line,
+Sorus alone, three launches of each build in turn. Each figure is the
 median of a build's three launch medians, in ms:
 
 | Scenario | Node: before | after | Hermes: before | after |
@@ -1824,10 +1824,10 @@ same build with the fix, medians of launch medians in ms:
 ### What the site prints (2026-11-15)
 
 The landing page's Node and Hermes columns come from one run of
-pinna-bench's rough tier on 2026-11-15: every library, one launch per cell,
-343 seconds, load average 2.2 to 3.7. Pinna against alien-signals:
+sorus-bench's rough tier on 2026-11-15: every library, one launch per cell,
+343 seconds, load average 2.2 to 3.7. Sorus against alien-signals:
 
-| Scenario | Node ms: Pinna | alien-signals | Hermes ms: Pinna | alien-signals | Node KB: Pinna | alien-signals | Hermes KB: Pinna | alien-signals |
+| Scenario | Node ms: Sorus | alien-signals | Hermes ms: Sorus | alien-signals | Node KB: Sorus | alien-signals | Hermes KB: Sorus | alien-signals |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | deep chain | 4.52 | 3.86 | 78.1 | 47.8 | 10 | 3,934 | 14 | 7,856 |
 | fan-out | 8.40 | 6.26 | 143 | 96.8 | 10 | 14 | 14 | 7,845 |
@@ -1842,7 +1842,7 @@ pinna-bench's rough tier on 2026-11-15: every library, one launch per cell,
 - **Every Node memory row is within 2 times alien-signals**, the target
   set for this work. The largest is make and dispose, 1.40 times.
 - **Time is 1.2 to 2.5 times alien-signals on Node and 1.5 to 2.0 times
-  on Hermes**, bursty fan-out aside, where Pinna runs in a tenth and a
+  on Hermes**, bursty fan-out aside, where Sorus runs in a tenth and a
   third of the time.
 - **The Hermes launches of deep chain and conditional reads ran slow for
   every library**: alien-signals read 12% and 6% above its run on the
@@ -1854,16 +1854,16 @@ pinna-bench's rough tier on 2026-11-15: every library, one launch per cell,
 
 ### Four stores tuned to one reactive shape (2026-11-15)
 
-Pinna is 1.2 to 1.6 times faster than MobX on load, replace, and ticks in
+Sorus is 1.2 to 1.6 times faster than MobX on load, replace, and ticks in
 `apps/rn-bench`, ties it on merge, and is 4 to 6 times slower on insert and
-remove. alien-signals is faster than Pinna on every write. Since 2026-11-14
+remove. alien-signals is faster than Sorus on every write. Since 2026-11-14
 the stores keep one reactive shape: the price, the 24-hour change, and the
 update time of a row are reactive, every other field is a plain value, and
 a refetch that changes one of those makes a new row. Each store reaches
 that shape through its own library's tools, and its header cites the page
 it follows:
 
-- **Pinna** (`src/pinna/store.ts`): a `Model` per row with three plain
+- **Sorus** (`src/sorus/store.ts`): a `Model` per row with three plain
   boxes, each with an `equals` for its `Big` or date, in a `Collection.make`;
   `useValue` and `useValues` read them. Plain boxes check nothing; a
   schema box is not measured here.
@@ -1883,14 +1883,14 @@ Every variant renders the same `RowList`, the same row and details views,
 and a component per reactive field, which formats in its render.
 `test/conformance.test.ts` checks that after each write every store holds
 the same ids in the same order and shows the same texts as a reference over
-plain arrays. The Pinna on Effect Schema variant is gone: no application
+plain arrays. The Sorus on Effect Schema variant is gone: no application
 decodes in its store.
 
 `bun run bench --mode full --sizes 1000,10000`: three rounds of every
 scenario, a Release build on the iPhone 17 Pro simulator (iOS 26.3). The
 median, store ms at 10,000 rows:
 
-| Scenario | Pinna | alien-signals | Legend State | MobX |
+| Scenario | Sorus | alien-signals | Legend State | MobX |
 | --- | --- | --- | --- | --- |
 | load | 105.5 | 26.8 | 265.6 | 158.3 |
 | merge a refetch | 259.6 | 223.7 | 308.5 | 273.4 |
@@ -1903,21 +1903,21 @@ median, store ms at 10,000 rows:
 At 1,000 rows the load is 10.2, 3.5, 26.3, and 16.5 ms, and the ticks 39.4,
 25.7, 227.4, and 42.6. Rounds differ by about 3%.
 
-- **What Pinna's load costs, split on Bun 1.4.4**: 4.0 ms for the whole
+- **What Sorus's load costs, split on Bun 1.4.4**: 4.0 ms for the whole
   load against alien-signals' 2.0; of it, 1.3 ms makes the 10,000
   `Instrument`s and their 30,000 boxes, where 30,000 alien-signals
   `signal`s take 0.4, and 1.8 ms is the `replaceAll`, which makes a cell
   and records an undo for every key. alien-signals makes a row's signal
   only for the 21 rows on screen. The `equals` option costs 6% of making a
-  box. On Hermes, which has no JIT, Pinna's load is 4 times
+  box. On Hermes, which has no JIT, Sorus's load is 4 times
   alien-signals', against 2 on Bun.
-- **Insert and remove rewrite Pinna's whole list.** The store follows
+- **Insert and remove rewrite Sorus's whole list.** The store follows
   `write.replaceAll`, which walks all 10,000 keys; MobX splices its array.
-  One `upsert` or `remove` a row in one update, Pinna alone, takes 57.5 and
+  One `upsert` or `remove` a row in one update, Sorus alone, takes 57.5 and
   61.5 ms.
 - **The merge is mostly the comparison all four share**, `sameRest` on
   every row, so it shows the libraries as near equal by construction.
-- **A store figure is the synchronous write.** Pinna's `useValue` and
+- **A store figure is the synchronous write.** Sorus's `useValue` and
   alien-signals' `useTracked` rerun their reads inside it; MobX's `observer`
   and Legend State's `Memo` rerun in the render that follows, which no
   column times.
@@ -1938,15 +1938,15 @@ What does not compare:
   no collection forced, so the figure holds garbage.
 - **A device.** The simulator runs Hermes on an Apple Silicon Mac.
 
-### Pinna's rows without a subclass (2026-11-15)
+### Sorus's rows without a subclass (2026-11-15)
 
-Pinna's load in `apps/rn-bench` fell from 105.5 to 51.1 ms at 10,000 rows,
+Sorus's load in `apps/rn-bench` fell from 105.5 to 51.1 ms at 10,000 rows,
 and its allocation from 34.5 to 8.5 MB, less than alien-signals' 15.4. Most
 of that came from one change to the store: its rows and its market are plain
 objects now, not `Model` subclasses, as the alien-signals and Legend State
 stores already were. MobX's store keeps its classes, which extend nothing.
 
-The cost was Babel's, not Pinna's. babel-preset-expo lowers classes for
+The cost was Babel's, not Sorus's. babel-preset-expo lowers classes for
 Hermes and, by default, takes its helpers from `@babel/runtime`. In 7.29.13,
 `helpers/callSuper.js` holds `getPrototypeOf` and `isNativeReflectConstruct`
 from `require`. Each helper remembers its answer by rewriting its own
@@ -1955,7 +1955,7 @@ every subclass construction runs `Object.getPrototypeOf.bind()` twice and
 `Reflect.construct(Boolean, [], function () {})` once. On Hermes from the
 command line, that is 1,411 bytes per construction against 290 for
 `Reflect.construct` alone. The helpers Babel inlines into each file
-(`enableBabelRuntime: false`) remember their answers, and pinna-bench lowers
+(`enableBabelRuntime: false`) remember their answers, and sorus-bench lowers
 with those, so no graph scenario pays this; no graph scenario makes a
 subclass either.
 
@@ -1963,7 +1963,7 @@ Two rough runs on one commit, one round at 10,000 rows, one with
 `Instrument extends Model` and one without, isolated it. The other three
 stores allocated the same bytes in both:
 
-| Pinna's load | `extends Model` | Plain object | alien-signals |
+| Sorus's load | `extends Model` | Plain object | alien-signals |
 | --- | ---: | ---: | ---: |
 | store ms | 84.6 | 56.6 | 27.0 |
 | MB allocated | 34.5 | 9.2 | 15.4 |
@@ -1978,14 +1978,14 @@ of 17.8 MB per load and 184 bytes and about 3 ms for `extends Model`, found
 earlier this day, came from inlined helpers, which the app does not use, and
 are withdrawn.
 
-Since the previous run the store also hoists its `equals` options, Pinna
+Since the previous run the store also hoists its `equals` options, Sorus
 makes a collection's cell on its first read, and Legend State
 loads in one `rows$.set`.
 
 `bun run bench --mode full --sizes 1000,10000`, three rounds, the median,
 store ms at 10,000 rows:
 
-| Scenario | Pinna | alien-signals | Legend State | MobX |
+| Scenario | Sorus | alien-signals | Legend State | MobX |
 | --- | ---: | ---: | ---: | ---: |
 | load | 51.1 | 26.8 | 153.4 | 160.9 |
 | merge a refetch | 248.9 | 224.5 | 321.6 | 275.1 |
@@ -1996,11 +1996,11 @@ store ms at 10,000 rows:
 | 60 ticks of 50 updates | 41.6 | 24.2 | 234.8 | 42.3 |
 
 Insert and remove vary up to 2 times between rounds, 9.1 to 18.0 ms for
-Pinna's insert, so they rank nothing. Load and replace vary by under 2%.
+Sorus's insert, so they rank nothing. Load and replace vary by under 2%.
 
 Hermes's counters, read across the store's write alone, at 10,000 rows:
 
-| Scenario | Pinna | alien-signals | Legend State | MobX |
+| Scenario | Sorus | alien-signals | Legend State | MobX |
 | --- | ---: | ---: | ---: | ---: |
 | load, MB allocated | 8.5 | 15.4 | 29.1 | 55.2 |
 | load, collections | 3 | 4 | 8 | 14 |
@@ -2018,14 +2018,14 @@ so the stores differ by 1 to 15 MB.
 - **Ticks drop almost no frames.** In every round, at most one tick frame
   in sixty came later than 25 ms, in any variant, and the median of the
   longest frame was at most 27.0 ms, Legend State's at 1,000 rows.
-- **The gap to alien-signals is not allocation.** Pinna now allocates less
+- **The gap to alien-signals is not allocation.** Sorus now allocates less
   on the load and still takes 1.9 times as long, 51.1 against 26.8 ms.
   Both make 30,000 reactive values: an alien-signals `signal` is one object
-  and a bound function, a Pinna box a cell and a graph node.
+  and a bound function, a Sorus box a cell and a graph node.
 
 ### `read.row`: a lookup without a cell (2026-11-15)
 
-Pinna's 60 ticks in `apps/rn-bench` fell from 41.6 to 29.2 ms at 10,000
+Sorus's 60 ticks in `apps/rn-bench` fell from 41.6 to 29.2 ms at 10,000
 rows, and their allocation from 3.0 to 0.9 MB, the same as alien-signals'.
 The tick looked each row up with `read($rows.row(tick.id))` inside its
 update. A collection makes a key's row computed and cell on the first read
@@ -2046,12 +2046,12 @@ The tick's store from the command line, 60 ticks of 50 updates:
 
 | Store | MB allocated |
 | --- | ---: |
-| Pinna, `read($rows.row(id))` | 2.91 |
-| Pinna, `read.row($rows, id)` | 0.81 |
+| Sorus, `read($rows.row(id))` | 2.91 |
+| Sorus, `read.row($rows, id)` | 0.81 |
 | alien-signals | 0.81 |
 
-`read` gains one property, made once per realm. pinna-bench's rough tier
-on Hermes, Pinna alone, two interleaved runs each, ms:
+`read` gains one property, made once per realm. sorus-bench's rough tier
+on Hermes, Sorus alone, two interleaved runs each, ms:
 
 | Scenario | Before | After |
 | --- | --- | --- |
@@ -2068,7 +2068,7 @@ and dispose, 1.3% slower here, stood at 2.0 times alien-signals before the
 change (28.3 against 14.1 ms, "What the site prints"), so it may now be
 past the 2× budget; no run since measures it against alien-signals.
 
-`bun run bench --mode full --variants pinna --sizes 10000`, a release build
+`bun run bench --mode full --variants sorus --sizes 10000`, a release build
 on the iPhone 17 Pro simulator, three rounds, store ms and MB allocated:
 
 | Scenario | Before, rounds | After, rounds |
@@ -2084,7 +2084,7 @@ MB a round, and neither reads through `read.row`; their spread between
 launches is wider after than before. "Kept for the rows" is 43.5 MB in
 both. The site prints every store's figures from one later run of the four
 stores, the same day, after `read.row`: the median of three rounds, 10,000
-rows, Pinna at 52.0 ms on load, 256.6 on the merge, and 28.9 on the ticks.
+rows, Sorus at 52.0 ms on load, 256.6 on the merge, and 28.9 on the ticks.
 
 ### A first run links its own edges; a watch node of its own costs more than it saves (2026-11-16)
 
@@ -2096,7 +2096,7 @@ itself, with no `finishRun` and no `Collection.reconcile`; `subscribe` and
 `detach`; `Realm.watch` and `disposeWatch` call `checkObserving` only inside a
 run.
 
-`bench:hermes-graph`, ms minimum of 9 runs (pinna ÷ alien-signals):
+`bench:hermes-graph`, ms minimum of 9 runs (sorus ÷ alien-signals):
 
 | | Before, run 1 | Before, run 2 | After, run 1 | After, run 2 |
 | --- | --- | --- | --- | --- |
@@ -2109,7 +2109,7 @@ run.
   budget. Every other scenario holds its time within 2%.
 - **The second run after is noisy for alien-signals**: its medians ran 17 to
   31% over its minimums, against 1 to 3% in the other runs, so its ratios
-  there read low. Pinna's own times match the first run.
+  there read low. Sorus's own times match the first run.
 - **A watch node of its own, 15 fields against 28, was tried and dropped.**
   It took make and dispose to 1.90× and 1.91× in two runs, and cost fan-out,
   conditional reads, and increment 4 to 6% each: every site that reads both
@@ -2127,11 +2127,11 @@ run.
   that layout has to be measured against the cost of a second shape that
   the watch node met.
 - **The site's make and dispose row is remeasured** with
-  pinna-bench's rough tier, every library, on Node and Hermes: Pinna 24.6 ms
+  sorus-bench's rough tier, every library, on Node and Hermes: Sorus 24.6 ms
   on Hermes against alien-signals' 13.4 (1.84×), and 2.38 against 0.948 on
   Node; two runs agree within 2% on Hermes. Its Hermes memory is unchanged to
   the kilobyte, so that row stays. Every other row stays from 2026-11-15: a
-  full rerun at a load average of 5 to 26 put Pinna's Hermes bursty fan-out
+  full rerun at a load average of 5 to 26 put Sorus's Hermes bursty fan-out
   at 266 ms against 151, which is the machine, not the code. Bun's
   `bench:graph` shows no change (median 2.32 ms against 2.23), so Bun stays
   from 2026-11-14.
@@ -2142,18 +2142,18 @@ run.
 ### MobX 7.1.7 in every bench, and what Babel's class helper costs it (2026-11-16)
 
 Every bench now runs MobX 7.1.7, the latest stable release, where the
-speed benches had run 6.15.3, the version the applications Pinna replaces
+speed benches had run 6.15.3, the version the applications Sorus replaces
 ship. Legend State stays on 3.0.0-beta.48, labeled as a beta on the site.
 The site's graph tables and app table are all remeasured on this date.
 
-- **The graph tables:** pinna-bench's rough tier on Node 26.13.1 and
+- **The graph tables:** sorus-bench's rough tier on Node 26.13.1 and
   hermes-ios 0.5, at a load average of 8 to 10, and
   `bench:graph` on Bun 1.4.4, median of 9 runs. The Bun column, last
   measured 2026-11-14, is remeasured with the rest.
 - **The app, `apps/rn-bench`**, full mode, 10,000 rows, median of three
   rounds; ms unless the row names another unit:
 
-| | Pinna | alien-signals | Legend State | MobX 7.1.7 | MobX 6.15.3 (2026-11-15) |
+| | Sorus | alien-signals | Legend State | MobX 7.1.7 | MobX 6.15.3 (2026-11-15) |
 | --- | --- | --- | --- | --- | --- |
 | load | 51.4 | 27.2 | 165.5 | 237.9 | 161 |
 | merge | 252.4 | 228.5 | 332.3 | 285.1 | 275 |
@@ -2170,7 +2170,7 @@ The site's graph tables and app table are all remeasured on this date.
   native classes, and `class ObservableValue extends Atom` (line 1192)
   makes one instance per observable field. babel-preset-expo lowers the
   subclass through `@babel/runtime`'s `_callSuper`, which costs about
-  2.6 KB and 2.8 µs a construction in this app ("Pinna's rows without a
+  2.6 KB and 2.8 µs a construction in this app ("Sorus's rows without a
   subclass"). Three fields a row over 10,000 rows is 30,000 constructions,
   which predicts about 78 MB and 84 ms; the load measured 61 MB and 77 ms
   over 6.15.3. MobX 6.15.3 shipped an ES5 build with no class declarations.
@@ -2180,7 +2180,7 @@ The site's graph tables and app table are all remeasured on this date.
   against 6.3 ms and 11.04 MB.
 - **Decided: the app keeps babel-preset-expo's defaults for every store.**
   A setting that drops the helper, such as `enableBabelRuntime: false`,
-  would be tuned for MobX alone. No store's own rows extend a class; Pinna's
+  would be tuned for MobX alone. No store's own rows extend a class; Sorus's
   hold plain objects, MobX's `Instrument` extends nothing. The cost MobX
   pays is inside its own build, and the site names it next to the table.
 - **Insert and remove vary up to 3× between rounds** (MobX's remove 4.9 to
@@ -2192,13 +2192,13 @@ The site's graph tables and app table are all remeasured on this date.
 Hermes keeps an object's first five named properties inline, and the rest
 in a separate property storage. On a probe, a read past the fifth property
 cost about 12% more, and a write about 6%. A count of field accesses
-across the nine scenarios of `packages/pinna-bench` found that a source's
+across the nine scenarios of `packages/sorus-bench` found that a source's
 `value`, `version`, `readBy`, `graph`, and `kind` take about 80% of its
 accesses; an observer's most read are `cursor`, `kind`, `status`,
 `volatile`, and `checkedAt`. The spike put those five first in each
 literal, on a trial branch.
 
-`packages/pinna-bench` on Hermes, publish tier, Pinna alone, five
+`packages/sorus-bench` on Hermes, publish tier, Sorus alone, five
 alternating pairs, median of each pair's ratio (reordered ÷ before):
 
 | Scenario | Ratio |
@@ -2222,7 +2222,7 @@ alternating pairs, median of each pair's ratio (reordered ÷ before):
 ### A box, a computed value, and an atom as the node itself (2026-11-16)
 
 A box, a computed value, or an atom was a handle object around a
-pinna-core node. The spike makes each the node: one object per
+sorus-core node. The spike makes each the node: one object per
 observable. A node carries what the handle did: the read of its kind,
 Effect's identity keys, and, on a cell, the host's check and what an update
 recorded of it. The label and `Source.onObserved` hooks move to a part made on
@@ -2239,7 +2239,7 @@ Bytes allocated per item on Hermes:
 | computed value, read once | 472.6 | 408.6 |
 | watch over one box | 512.6 | 528.5 |
 
-`packages/pinna-bench` on Hermes, publish tier, Pinna alone, three
+`packages/sorus-bench` on Hermes, publish tier, Sorus alone, three
 alternating pairs, median of each pair's ratio (one object ÷ before):
 
 | Scenario | Ratio |
@@ -2296,7 +2296,7 @@ built app, median of twelve rounds:
 
 ### The graph tables at the publish tier (2026-11-18)
 
-The site's graph tables are remeasured at pinna-bench's publish tier, which
+The site's graph tables are remeasured at sorus-bench's publish tier, which
 replaces the rough tier's one launch per cell with five: 2,385 seconds with
 every package clean. Before the run, Safari, the ChatGPT app,
 Monosnap, and the iOS simulator were closed; the load average was 2.6 at
@@ -2311,7 +2311,7 @@ the start and 4.5 at the end, against 8 to 10 for the rough run of
 - **Libraries:** alien-signals 3.2.1, MobX 7.1.7, Legend State
   3.0.0-beta.48, the latest of each that the benches already ran.
 
-Pinna's median divided by alien-signals':
+Sorus's median divided by alien-signals':
 
 | Scenario | Node | Hermes | Bun |
 | --- | --- | --- | --- |
@@ -2328,43 +2328,43 @@ Pinna's median divided by alien-signals':
 - **alien-signals' increment on Node is bimodal, and the site takes its
   fast mode.** In the full run its launch medians were 7.80 and 7.91 ms
   against 10.65 to 10.86 ms in the other three, a median of 10.6 ms. Two
-  reruns of that cell alone for Pinna and alien-signals, at a load average
+  reruns of that cell alone for Sorus and alien-signals, at a load average
   of 1.8 to 2.6, put 8 of 10 launches at 7.81 to 8.33 ms and 2 at 9.92 and
   10.57 ms, so the slow mode is not the load. Over all 15 launches the
-  median is 7.91 ms; Pinna's is 13.58 ms, with 3 of its 15 launches at
+  median is 7.91 ms; Sorus's is 13.58 ms, with 3 of its 15 launches at
   15.1 to 15.5 ms. The site's Node increment figures, speed and memory,
-  are the first rerun's: Pinna 13.7 ms, alien-signals 7.87 ms. Why a
+  are the first rerun's: Sorus 13.7 ms, alien-signals 7.87 ms. Why a
   launch lands in one mode or the other is not investigated.
 - **The five launches' medians agree within 5% on Hermes for every cell
-  of Pinna and alien-signals.** On Node, 16 of those 18 cells agree within
-  9%; the rest are Pinna's conditional reads (11%) and increment (15%).
-- **Against the previous figures, Pinna and alien-signals moved within
+  of Sorus and alien-signals.** On Node, 16 of those 18 cells agree within
+  9%; the rest are Sorus's conditional reads (11%) and increment (15%).
+- **Against the previous figures, Sorus and alien-signals moved within
   6% in most cells, and down more often than up**, as the lower load
   predicts. The exceptions: one write among 10k, down 11 to 14% for both
-  on Hermes and for alien-signals on Node; Pinna's increment on Node, down
+  on Hermes and for alien-signals on Node; Sorus's increment on Node, down
   10%; its conditional reads on Node, up 8%. Legend State moved the most,
   2 to 18% down.
-- **Bursty fan-out on Node allocates 261 KB for Pinna**, inside the 97 to
+- **Bursty fan-out on Node allocates 261 KB for Sorus**, inside the 97 to
   493 KB range one build read from launch to launch on 2026-11-15.
-- **Raw results:** `packages/pinna-bench/results/` is ignored by git; the
+- **Raw results:** `packages/sorus-bench/results/` is ignored by git; the
   site's figures are in `apps/site/src/lib/benchResults.ts`.
 
 ### The graph tables after the fairness fixes, rough tier (2026-11-18)
 
 The site's graph tables are replaced by a rough run made after the
 fairness fixes, which give every library's watchers the same counting
-effect and the Bun bench production builds. Pinna's lead over MobX holds and
+effect and the Bun bench production builds. Sorus's lead over MobX holds and
 its gap to alien-signals widens; MobX itself moved within 8% on Node and
 Hermes, so the earlier tables did not understate it there.
 
-- **Run:** pinna-bench's rough tier, one launch a cell, on Node 26.13.1 and
+- **Run:** sorus-bench's rough tier, one launch a cell, on Node 26.13.1 and
   Hermes 260318099.0.5, 321 seconds with every package clean, load average 3.0 to 3.7; then `bench:graph` on Bun 1.4.4, median
   of 9 runs. Before it, the headless Android emulator was stopped. A
   publish-tier run replaces these figures.
 - **Libraries:** unchanged: alien-signals 3.2.1, MobX 7.1.7, Legend State
   3.0.0-beta.48.
 
-Pinna's median divided by alien-signals':
+Sorus's median divided by alien-signals':
 
 | Scenario | Node | Hermes | Bun |
 | --- | --- | --- | --- |
@@ -2382,7 +2382,7 @@ Pinna's median divided by alien-signals':
   10k on Node) to +8% (the same on Hermes). On Bun, now on its production
   build and with the counting effect, its deep chain rose 15% and its
   diamond 10%; the rest moved within 5%.
-- **Pinna's Node figures rose where its watcher had done less**: fan-out
+- **Sorus's Node figures rose where its watcher had done less**: fan-out
   8.36 to 10.6 ms, write 1,000 sources 7.06 to 8.52, increment 13.7 to 15.0.
   alien-signals' write 1,000 sources rose 3.70 to 5.70 ms, so that ratio
   fell from 1.91 to 1.50.
@@ -2392,30 +2392,30 @@ Pinna's median divided by alien-signals':
 - **The two alien-signals memory cells the old adapter inflated came
   down**: increment on Node 23,298 to 13,910 KB, bursty fan-out on Node
   9,690 to 165 KB; on Hermes 47,659 to 36,722 KB and 19,788 to 8,850 KB.
-- **Pinna's fan-out on Node allocated 273 KB a run in this launch**,
+- **Sorus's fan-out on Node allocated 273 KB a run in this launch**,
   against 10 KB before. The counting effect does not cause it: the same
   scenario with a no-op effect measured 0.28 MiB, against 0.20 MiB with the
   counting effect. Within one launch the 15 counted runs ranged from 39 to
   577 KB, so a rough launch's median swings across that range; Hermes
-  holds 14 KB. The cause is V8 compiling Pinna's effect call for one
+  holds 14 KB. The cause is V8 compiling Sorus's effect call for one
   function: the next entry.
 
 ### A counting effect made once per process (2026-11-19)
 
-Pinna's fan-out on Node rose from 8.36 to 10.6 ms and from 10 to 273 KB
+Sorus's fan-out on Node rose from 8.36 to 10.6 ms and from 10 to 273 KB
 because the bench made its counting effect in `setup`, once per sample.
-TurboFan compiles `runWatch` in `packages/pinna-core/src/graph.ts` for the
+TurboFan compiles `runWatch` in `packages/sorus-core/src/graph.ts` for the
 one effect function its call `watch.effect(value, previous)` has seen and
 holds that function weakly; when a sample's watchers and function are
 collected, V8 discards the compiled `runWatch` and compiles it again. The
 compiled code and its feedback count in `total_allocated_bytes`, and the
 runs between compilations take the slower tiers. Since this entry every
 scenario whose watchers only count runs passes one `count` made when the
-worker loads (`packages/pinna-bench/src/scenarios.ts`): fan-out,
+worker loads (`packages/sorus-bench/src/scenarios.ts`): fan-out,
 conditional reads, make and dispose, write 1,000 sources, and one write
 among 10k. Every library still gets the same function.
 
-- **Run:** pinna-bench's rough tier, Pinna's fan-out on Node 26.13.1 alone,
+- **Run:** sorus-bench's rough tier, Sorus's fan-out on Node 26.13.1 alone,
   two launches each way, alternated, on battery with a load average near 4:
   a diagnosis, not a table.
 
@@ -2431,8 +2431,8 @@ among 10k. Every library still gets the same function.
   "embedded weak objects cleared" (24 in `runWatch`), and 41 TurboFan
   compilations; the effect made once gave 14 deoptimizations, one of that
   kind, and 15 compilations.
-- **Pinna's core did not change between the two measurements.** Before the
-  fairness fixes, fan-out passed no effect and Pinna's adapter substituted
+- **Sorus's core did not change between the two measurements.** Before the
+  fairness fixes, fan-out passed no effect and Sorus's adapter substituted
   one function made when the module loads, which is never collected.
 - **alien-signals stays at 14 KB with the effect made in `setup`.** Its
   adapter calls the effect from a wrapper of its own; why that call escapes
@@ -2449,14 +2449,14 @@ among 10k. Every library still gets the same function.
 ### The graph tables with the effect made once, rough tier (2026-11-19)
 
 The site's Node and Hermes graph figures are replaced by a rough run with
-the counting effect made once per process. Pinna's fan-out on Node returns
+the counting effect made once per process. Sorus's fan-out on Node returns
 to 8.44 ms and 10 KB, and its ratio to alien-signals falls from 1.75 to
-1.44. On Hermes, which has no optimizing compiler, Pinna and alien-signals
+1.44. On Hermes, which has no optimizing compiler, Sorus and alien-signals
 moved within 3% in every scenario but one write among 10k, where all four
-libraries ran 9 to 15% faster (Pinna 2.98 to 2.61 ms, alien-signals 2.12 to
+libraries ran 9 to 15% faster (Sorus 2.98 to 2.61 ms, alien-signals 2.12 to
 1.81 ms), so the ratio held at 1.41 to 1.44.
 
-- **Run:** pinna-bench's rough tier, one launch a cell, on Node 26.13.1 and
+- **Run:** sorus-bench's rough tier, one launch a cell, on Node 26.13.1 and
   Hermes 260318099.0.5, 323 seconds with every package clean, on AC power,
   load average 1.6 before and 3.7 after, with `coreduetd` busy. Bun's
   column is unchanged: `bench:graph` has scenarios of its own and was not
@@ -2464,7 +2464,7 @@ libraries ran 9 to 15% faster (Pinna 2.98 to 2.61 ms, alien-signals 2.12 to
 - **Libraries:** unchanged: alien-signals 3.2.1, MobX 7.1.7, Legend State
   3.0.0-beta.48.
 
-Pinna's median divided by alien-signals':
+Sorus's median divided by alien-signals':
 
 | Scenario | Node | Hermes | Bun |
 | --- | --- | --- | --- |
@@ -2478,27 +2478,27 @@ Pinna's median divided by alien-signals':
 | increment ×100k | 2.18 | 1.51 | 1.33 |
 | one write among 10k | 1.43 | 1.44 | 1.31 |
 
-- **Write 1,000 sources moved for both libraries on Node**: Pinna 8.52 to
+- **Write 1,000 sources moved for both libraries on Node**: Sorus 8.52 to
   6.92 ms and 20 to 10 KB, alien-signals 5.70 to 4.29 ms and 164 to 10 KB,
   so its ratio rose from 1.50 to 1.61. Its effect had been made in `setup`
   too.
 - **alien-signals' increment on Node took 6.93 ms in this launch**, its fast
   mode, against 9.81 ms in the previous launch; the ratio of 2.18 against
-  1.53 is that mode, not a change in Pinna (15.0 to 15.1 ms).
+  1.53 is that mode, not a change in Sorus (15.0 to 15.1 ms).
 - **Legend's fan-out and diamond on Hermes rose 15% and 11%** (1598 to 1836
   ms, 1424 to 1585 ms) with nothing changed for them but the effect, which
   Hermes does not compile; the busy `coreduetd` is the likely cause, not
   verified.
-- **Pinna's bursty fan-out on Node holds 342 KB**: the harness, the next
+- **Sorus's bursty fan-out on Node holds 342 KB**: the harness, the next
   entry.
 
 ### Bursty fan-out's update made once per process (2026-11-19)
 
 Bursty fan-out's bytes on Node were V8 compiling the scenario's own update,
-not Pinna's graph. The scenario made its update, a closure that writes `head`
+not Sorus's graph. The scenario made its update, a closure that writes `head`
 100 times, once per burst; V8 compiled it with Maglev on every other sample
 and the heavy samples were those. Made once per process, as `count` is,
-Pinna allocates 1 KB a run and alien-signals 5 KB, and alien-signals' time
+Sorus allocates 1 KB a run and alien-signals 5 KB, and alien-signals' time
 falls from 90.3 to about 55 ms.
 
 - **What the V8 log shows:** with `--trace-opt`, every even-numbered sample
@@ -2514,7 +2514,7 @@ falls from 90.3 to about 55 ms.
 Median bytes of 15 samples on Node's counting launch (`--no-inline-new`),
 four launches each:
 
-| | Pinna | alien-signals |
+| | Sorus | alien-signals |
 | --- | --- | --- |
 | update per burst, own effects (before) | 254 to 345 KB | 165 to 169 KB |
 | update per burst, shared `count` | 104 to 117 KB | 109 to 251 KB |
@@ -2526,17 +2526,17 @@ After the change, three rough runs of bursty fan-out on Node through
 
 | | median | bytes |
 | --- | --- | --- |
-| Pinna | 8.66 to 8.89 ms | 1 KB |
+| Sorus | 8.66 to 8.89 ms | 1 KB |
 | alien-signals | 54.3 to 55.2 ms | 5 KB |
 | MobX | 28.1 to 29.6 ms | 76,273 to 76,283 KB |
 | Legend State | 1088 to 1143 ms | 878,461 to 878,829 KB |
 
 - **alien-signals' time had the compilation in it too**: 90.3 ms on the
-  site against about 55 ms now, so Pinna's ratio to it on Node moves from
-  0.10 to about 0.16. Pinna's own time moved within noise (8.85 ms on the
+  site against about 55 ms now, so Sorus's ratio to it on Node moves from
+  0.10 to about 0.16. Sorus's own time moved within noise (8.85 ms on the
   site). MobX and Legend State, which allocate far more, moved within noise.
 - **Hermes was not rerun.** It has no optimizing compiler and held 14 KB
-  for Pinna; what removing 100 closures a run changes there is not
+  for Sorus; what removing 100 closures a run changes there is not
   measured.
 - **The site's bursty fan-out row still shows the earlier run** until it is
   measured again on a quiet machine.
@@ -2551,7 +2551,7 @@ whole read, so after a refetch and a `replaceAll` the store holds 1,500
 boxes of the previous generation. Lazy nodes are not spiked; the
 one-object layout stays parked until after 1.0, for its load time.
 
-The census replays `apps/rn-bench/src/pinna/store.ts` on `528b573`
+The census replays `apps/rn-bench/src/sorus/store.ts` on `528b573`
 (`perf/0.1.0`): 500 rows, a 10-row headless viewport and the details
 panel, 60 frames of 50 ticks, a scroll over every row, a compatible merge,
 a seeded refetch, a full replacement, and disposal. An instrumented copy
@@ -2617,7 +2617,7 @@ within 3%, or within its own spread across rounds. The fix stays: without
 it a chain of cached values refreshing through user code overflows the
 stack. Getting the time back belongs to the 0.1.0 speed work.
 
-- **Run:** pinna-bench's rough tier, `--library pinna`, base `2a94ba3`
+- **Run:** sorus-bench's rough tier, `--library sorus`, base `2a94ba3`
   against `62119fc`, three alternating rounds, each cell the median of a
   launch's five runs; the table gives the median of the three. Load average
   10 to 20, so cells within ±3% are noise. Node 26.13.1, Hermes
@@ -2641,7 +2641,7 @@ stack. Getting the time back belongs to the 0.1.0 speed work.
   allocation already swings from 39 to 577 KB within one launch ("The graph
   tables after the fairness fixes, rough tier").
 - **A bisect pins the diamond on `cc49e73`.** Three rounds at each commit
-  that touched `packages/pinna-core/src`: `2a94ba3` 92.8 to 94.6 ms,
+  that touched `packages/sorus-core/src`: `2a94ba3` 92.8 to 94.6 ms,
   `3f50f0a` 94.0 to 95.4, `cc49e73` 109.0 to 109.6, and every later commit
   108.4 to 111.0, except two rounds of `a80ebe2` at 114.2 and 167.0 ms;
   its third ran 109.7, and every round of `f365240`, which contains it,
@@ -2660,15 +2660,15 @@ stack. Getting the time back belongs to the 0.1.0 speed work.
 
 The 0.2.0 core matches the 0.2.0-rc.0 core on every graph scenario on Node
 and Hermes: paired ratios 0.98 to 1.02, bytes per run identical. The
-landing page's Pinna and alien-signals cells on Node and Hermes are this
+landing page's Sorus and alien-signals cells on Node and Hermes are this
 run's 0.2.0 medians; MobX and Legend State keep the 2026-11-11 figures
 ("Legend State as a third library"), measured on the same machine.
 
-`bun run bench --tier rough --library pinna,alien-signals`, three passes
+`bun run bench --tier rough --library sorus,alien-signals`, three passes
 interleaved with rc.0, Apple M1 Pro, Node 26.13.1, hermes-ios
 260318099.0.5. Median ms of the per-pass medians (KB allocated by one run):
 
-| | Pinna, Node | alien-signals, Node | Pinna, Hermes | alien-signals, Hermes |
+| | Sorus, Node | alien-signals, Node | Sorus, Hermes | alien-signals, Hermes |
 | --- | --: | --: | --: | --: |
 | deep chain | 4.74 (10) | 3.53 (3,925) | 75.6 (14) | 41.1 (7,845) |
 | fan-out | 8.03 (10) | 5.93 (14) | 145 (14) | 102 (7,845) |
@@ -2712,12 +2712,12 @@ check or the journal patched instances, not the source.
 2. **Effect on the bare path is one call.** `Schema.is(Schema.Unknown)` runs
    on every write, about 30 ns. Everything else Effect touches in
    `observable.ts` and `collection.ts` is an `Equal` or `Hash` symbol method
-   that Pinna itself never calls, or the class and decode layer.
+   that Sorus itself never calls, or the class and decode layer.
 3. **Per-write bookkeeping is real in large updates.** Writing 1000 boxes in
    one update: the check costs about 30 ns per write and the journal's maps
    (`recorded`, `before`, the journal array) about 50 ns. Dropping both halves
    the time (16.4 to 8.1 ms; alien-signals 4.4 ms).
-4. **The rest of the gap to alien-signals is in `packages/pinna-core/src/graph.ts`.** Deep
+4. **The rest of the gap to alien-signals is in `packages/sorus-core/src/graph.ts`.** Deep
    chains, conditional reads, and creating and disposing do not move without
    the check or the journal.
 5. **On large lists the journal adds about a third on top of the copy.** The
@@ -2733,7 +2733,7 @@ check or the journal patched instances, not the source.
    since 2026-11-05.
 2. **Move Effect behind its own import path.** The move is done: since
    2026-11-14 the Effect layer is its own package,
-   `@frondruntime/pinna-effect` (ruling 44 in `api.md`). The rest of this
+   `@frondruntime/sorus-effect` (ruling 44 in `api.md`). The rest of this
    item is the plan as written, not checked against the code. Equality
    and hashing become options the core takes (`Object.is` by default); the class layer passes
    Effect's `Equal` and `Hash` in, so domain objects keep structural
@@ -2767,7 +2767,7 @@ on the JS thread.
    Effect called only on failure so the message stays the same; differential
    fuzzing proves both accept the same inputs. Generated at build time, since
    Hermes bytecode does not take `new Function`. Belongs to
-   `pinna-effect`, the class layer.
+   `sorus-effect`, the class layer.
 2. **Per-update and per-write allocation:** done 2026-11-05 for `Realm.update` and
    a write. Left: `write.modify` (then `box.modify`) with a recipe, about
    1.5 KB per call in the draft as measured on 2026-11-05.
@@ -2788,7 +2788,7 @@ on the JS thread.
 Hermes-specific rules for the core's hot paths (reads, writes, tracking, the
 drain): no closure per operation, no accessors, no `for…of`, spread, or
 destructuring, fewer and flatter calls. A lint rule or grit plugin limited to
-`packages/pinna-core` could enforce it.
+`packages/sorus-core` could enforce it.
 
 Other ideas:
 
@@ -2816,7 +2816,7 @@ Other ideas:
 - **A claim of no cost is measured, not read off the diff.** A change that
   says it adds nothing on `read`, `write`, or a recompute runs the command
   line's scenarios (`bun run bench --tier rough --runtime node --library
-  pinna`) against its base before it merges. The restart map in
+  sorus`) against its base before it merges. The restart map in
   `computeBounded` made `diamond` 1.48× slower on Node (5.47 to 8.10 ms)
   while its commit said a normal read paid nothing: the driver it sat in
   runs once per stale read inside a compute, 1,000 times per write there.
@@ -2830,7 +2830,7 @@ Other ideas:
 
 The core rewrite (ruling 73) makes the row costs flat in a collection's
 size, except what still copies the key order. `bun run --cwd
-packages/pinna bench:rows`, Bun 1.4.4, one operation, median of 7 runs, at
+packages/sorus bench:rows`, Bun 1.4.4, one operation, median of 7 runs, at
 100,000 rows:
 
 | Probe | `next` before the rewrite | After |
@@ -2854,10 +2854,10 @@ packages/pinna bench:rows`, Bun 1.4.4, one operation, median of 7 runs, at
 [rere-benchmark](https://github.com/NullVoxPopuli/rere-benchmark) ("The
 Reactive Rendering Benchmark", NullVoxPopuli) times rendering through UI
 frameworks in Chrome, from a state change to the DOM settling. It is a source
-of scenarios and method, not a yardstick for Pinna:
+of scenarios and method, not a yardstick for Sorus:
 
-- Browser and DOM only (puppeteer); Hermes is what Pinna is judged on.
-- A "react + pinna" entry would mostly measure React reconciling; the graph
+- Browser and DOM only (puppeteer); Hermes is what Sorus is judged on.
+- A "react + sorus" entry would mostly measure React reconciling; the graph
   gaps above would barely show.
 - Its entries are frameworks only: no MobX, alien-signals, or standalone
   signal libraries to compare against.
@@ -2874,7 +2874,7 @@ Worth borrowing for the Hermes bench (plan item 1):
 - **Method:** seeded randomness, p50/p75/p90 over repeated runs, a throttle
   option, and detecting done from the output rather than with a timeout.
 
-Maybe later, in a separate checkout: "react + pinna" against "react + mobx"
+Maybe later, in a separate checkout: "react + sorus" against "react + mobx"
 entries, as a web check that the graph wins survive React. Not a target.
 Not yet read: its companion `ember-reactivity-bench` ("Reactivity without
 effects"), which may be closer to the graph-only question.

@@ -1,4 +1,4 @@
-// The chat's composer in MobX (docs/public/start/mobx.md); the Pinna side is model.ts.
+// The chat's composer in MobX (docs/public/start/mobx.md); the Sorus side is model.ts.
 import { makeAutoObservable, reaction } from "mobx";
 import { observer } from "mobx-react-lite";
 

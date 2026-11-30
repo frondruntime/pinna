@@ -1,8 +1,8 @@
 {
-  "name": "@frondruntime/pinna-rn-bench",
+  "name": "@frondruntime/sorus-rn-bench",
   "version": "0.0.0",
   "private": true,
-  "description": "Pinna, MobX, alien-signals, and Legend State in a React Native app, each through its own library's tools, kept to one reactive shape: plain values, a LegendList, a details screen.",
+  "description": "Sorus, MobX, alien-signals, and Legend State in a React Native app, each through its own library's tools, kept to one reactive shape: plain values, a LegendList, a details screen.",
   "main": "index.ts",
   "scripts": {
     "prebuild": "expo prebuild --platform ios --no-install",
@@ -14,8 +14,8 @@
     "bundle": "expo export --platform ios --output-dir .expo/bundle"
   },
   "dependencies": {
-    "@frondruntime/pinna": "workspace:*",
-    "@frondruntime/pinna-react": "workspace:*",
+    "@frondruntime/sorus": "workspace:*",
+    "@frondruntime/sorus-react": "workspace:*",
     "@legendapp/list": "3.7.1",
     "@legendapp/state": "3.0.0-beta.48",
     "alien-signals": "3.2.1",

@@ -1,6 +1,6 @@
 // A room preview's realm, made and disposed in one React effect; backs the StrictMode rule in docs/public/state/lifecycles.md.
-import { Box, Realm, Source } from "@frondruntime/pinna";
-import { useValue } from "@frondruntime/pinna-react";
+import { Box, Realm, Source } from "@frondruntime/sorus";
+import { useValue } from "@frondruntime/sorus-react";
 import { useEffect, useState } from "react";
 
 const typingUrl = "wss://example.com/typing";

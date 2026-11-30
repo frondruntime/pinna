@@ -1,7 +1,7 @@
 node_modules
 dist
 .DS_Store
-packages/pinna/test/.compiled-*
+packages/sorus/test/.compiled-*
 apps/site/src/content/docs/
 apps/site/.astro/
 .claude/settings.local.json

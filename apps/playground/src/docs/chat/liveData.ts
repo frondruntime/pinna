@@ -1,5 +1,5 @@
 // The chat's socket and its members request (docs/public/guides/live-data.md).
-import { Atom, Box, Collection, Computed, Realm, Source } from "@frondruntime/pinna";
+import { Atom, Box, Collection, Computed, Realm, Source } from "@frondruntime/sorus";
 import { $messages, type Message } from "./messages.ts";
 import { app } from "./realm.ts";
 import { $connection } from "./state.ts";

@@ -1,5 +1,5 @@
 /**
- * Moves a member from one module to another in code built on Pinna, for a
+ * Moves a member from one module to another in code built on Sorus, for a
  * member that changed module after the module API (`names.ts` covers the
  * flat names before it). Each move is in `moves` below:
  *
@@ -12,10 +12,10 @@
  * The directory defaults to the current one; the files are the `.ts` and
  * `.tsx` files git tracks under it. `Realm.watchScoped(...)` becomes
  * `Program.watchScoped(...)` where `Realm` is the binding of a named import
- * from `@frondruntime/pinna-effect`, found through the TypeScript checker,
+ * from `@frondruntime/sorus-effect`, found through the TypeScript checker,
  * so a local `Realm` that shadows the import is left alone. A namespace
- * import's `Pinna.Realm.watchScoped` becomes `Pinna.Program.watchScoped`.
- * `Program` joins that import, as `PinnaProgram` when the file already binds
+ * import's `Sorus.Realm.watchScoped` becomes `Sorus.Program.watchScoped`.
+ * `Program` joins that import, as `SorusProgram` when the file already binds
  * `Program` to something else. A use the script cannot rewrite (a
  * destructuring, an element access) is reported and its file left as it is.
  * A second run changes nothing.
@@ -34,7 +34,7 @@ export interface MemberMove {
 
 export const moves: ReadonlyArray<MemberMove> = [
   // Decision B2 of ruling 71 of `docs/api.md`: on `Realm` it added 21 KB to every bundle.
-  { package: "@frondruntime/pinna-effect", from: "Realm", to: "Program", member: "watchScoped" },
+  { package: "@frondruntime/sorus-effect", from: "Realm", to: "Program", member: "watchScoped" },
 ];
 
 interface Edit {
@@ -165,7 +165,7 @@ export const moveMembers = (
     if (ts.isNamespaceImport(named)) {
       const namespace = checker.getSymbolAtLocation(named.name);
       const visit = (node: ts.Node): void => {
-        // `Pinna.Realm.watchScoped`: the middle name changes.
+        // `Sorus.Realm.watchScoped`: the middle name changes.
         if (
           ts.isPropertyAccessExpression(node) &&
           ts.isPropertyAccessExpression(node.expression) &&
@@ -251,10 +251,10 @@ export const moveMembers = (
           targets.set(to, existing.name.text);
           continue;
         }
-        const local = [to, `Pinna${to}`].find((candidate) => !bound.has(candidate));
+        const local = [to, `Sorus${to}`].find((candidate) => !bound.has(candidate));
         if (local === undefined) {
           problems.push(
-            `${fileName}:${lineOf(file, statement)}: \`${to}\` and \`Pinna${to}\` are both bound here`,
+            `${fileName}:${lineOf(file, statement)}: \`${to}\` and \`Sorus${to}\` are both bound here`,
           );
           continue;
         }

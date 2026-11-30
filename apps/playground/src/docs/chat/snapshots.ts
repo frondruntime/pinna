@@ -1,5 +1,5 @@
 // The chat's settings and rooms as plain data, and back (docs/public/state/snapshots.md).
-import { Box, Collection, Realm, type Snapshot } from "@frondruntime/pinna";
+import { Box, Collection, Realm, type Snapshot } from "@frondruntime/sorus";
 import { Chat } from "./model.ts";
 import { app } from "./realm.ts";
 

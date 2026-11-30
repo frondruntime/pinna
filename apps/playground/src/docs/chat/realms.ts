@@ -1,5 +1,5 @@
 // A screen's realm and its disposal (docs/public/state/realms.md).
-import { Box, Realm, Source } from "@frondruntime/pinna";
+import { Box, Realm, Source } from "@frondruntime/sorus";
 
 // #region dispose
 // A screen's realm, disposed when the screen closes.
@@ -11,7 +11,7 @@ const closeScreen = () => {
   Realm.dispose(screen);
   Realm.status(screen); // "disposed"
   Source.peek($unread); // 3: reads return the last values
-  // Realm.update(screen, ...) now throws pinna/realm-disposed.
+  // Realm.update(screen, ...) now throws sorus/realm-disposed.
   Realm.dispose(screen); // a second call does nothing
 };
 

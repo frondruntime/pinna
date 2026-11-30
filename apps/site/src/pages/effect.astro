@@ -9,16 +9,16 @@ import { highlightSample } from "../lib/landingSamples";
 import { projectRepositoryUrl } from "../lib/siteMetadata";
 import "../styles/landing.css";
 
-// /effect: Pinna for an application already written on Effect. Its samples are the regions of
+// /effect: Sorus for an application already written on Effect. Its samples are the regions of
 // apps/playground/src/landing/effectPage.ts, which `bun run typecheck` compiles.
-const title = "Pinna for Effect";
+const title = "Sorus for Effect";
 const description =
-  "Pinna for Effect users: models on Effect Schema whose fields are checked boxes, and programs that stop with their scope.";
+  "Sorus for Effect users: models on Effect Schema whose fields are checked boxes, and programs that stop with their scope.";
 
 const sourceUrl = (path: string) => `${projectRepositoryUrl}/tree/main/${path}`;
 
 // The install line under each package manager; the first is shown before a choice.
-const installPackages = "@frondruntime/pinna @frondruntime/pinna-effect effect";
+const installPackages = "@frondruntime/sorus @frondruntime/sorus-effect effect";
 const installCommands: ReadonlyArray<{ readonly manager: string; readonly command: string }> = [
   { manager: "bun", command: `bun add ${installPackages}` },
   { manager: "npm", command: `npm install ${installPackages}` },
@@ -36,17 +36,17 @@ const modelPoints: ReadonlyArray<Point> = [
   {
     title: "A model is a Schema.Class.",
     body: "`Model.Schema` is an Effect `Schema.Class` whose `$` fields hold state: a `Model.boxField` is a box, a `Model.collectionField` holds rows by key. Plain fields stay plain.",
-    test: "packages/pinna-effect/test/class.test.ts",
+    test: "packages/sorus-effect/test/class.test.ts",
   },
   {
     title: "Every write is checked.",
     body: "A write the field's schema refuses throws `ValueRejectedError` to the caller, with the `Schema.SchemaError` as its cause, and the whole `Realm.update` is undone.",
-    test: "packages/pinna-effect/test/box.test.ts",
+    test: "packages/sorus-effect/test/box.test.ts",
   },
   {
     title: "The wire is the schema.",
     body: "`Model.decode` takes JSON to a model in a realm and throws `DecodeError`, whose cause is the `Schema.SchemaError`, on input that does not fit; `Schema.encodeSync` takes the model back to JSON with the boxes' current values.",
-    test: "packages/pinna-effect/test/mix.test.ts",
+    test: "packages/sorus-effect/test/mix.test.ts",
   },
 ];
 
@@ -54,17 +54,17 @@ const programPoints: ReadonlyArray<Point> = [
   {
     title: "The realm is a service.",
     body: "`RealmService` carries the realm. `Layer.succeed(RealmService, realm)` provides it to the programs, and a test provides its own realm.",
-    test: "packages/pinna-effect/test/effect.test.ts",
+    test: "packages/sorus-effect/test/effect.test.ts",
   },
   {
     title: "Programs stop with their scope.",
     body: "`Program.watchScoped` runs an effect on each change and interrupts the one still running. `Program.changes` streams a value, starting with the current one. `Source.observeScoped` holds a value observed until the scope closes.",
-    test: "packages/pinna-effect/test/effect.test.ts",
+    test: "packages/sorus-effect/test/effect.test.ts",
   },
   {
     title: "A stream becomes a value.",
     body: "`Program.fromStream` runs its stream while the value is observed and resets the value to `initial` when the last observer leaves. `Program.whileObserved` runs a program on the same lifetime, to fill a collection only while a list shows it.",
-    test: "packages/pinna-effect/test/effect.test.ts",
+    test: "packages/sorus-effect/test/effect.test.ts",
   },
 ];
 
@@ -82,22 +82,22 @@ const referenceLinks: ReadonlyArray<{ readonly href: string; readonly text: stri
 <BaseLayout title={title} description={description}>
   <div class="preview-banner">
     <span class="preview-banner-label">v0 · Developer Preview</span>
-    <span class="preview-banner-detail">Pinna is under active development. APIs may change between releases.</span>
+    <span class="preview-banner-detail">Sorus is under active development. APIs may change between releases.</span>
   </div>
   <SiteHeader />
   <main>
     <section class="hero effect-hero" aria-labelledby="hero-title">
       <div class="hero-content">
         <h1 id="hero-title" class="hero-title">
-          <span class="hero-line">Pinna for</span>
+          <span class="hero-line">Sorus for</span>
           <span class="hero-line"><span class="lit-word lede-c-effect">Effect</span>.</span>
         </h1>
 
         <p class="lede">
-          <code>@frondruntime/pinna-effect</code> puts synchronous domain state on Effect Schema: a
+          <code>@frondruntime/sorus-effect</code> puts synchronous domain state on Effect Schema: a
           model is a <code>Schema.Class</code> whose fields are boxes that check every write, and
           programs that react to it stop with their scope. It exports every name of{" "}
-          <code>@frondruntime/pinna</code>, so an application imports from one package.
+          <code>@frondruntime/sorus</code>, so an application imports from one package.
         </p>
 
         <div class="code-block code-block-effect effect-install">
@@ -138,9 +138,9 @@ const referenceLinks: ReadonlyArray<{ readonly href: string; readonly text: stri
           <a href={docsPath("effect/classes")} class="section-doclink">Classes</a>
         </header>
 
-        <div class="pinna-points">
-          <article class="pinna-point">
-            <ul class="pinna-point-list">
+        <div class="sorus-points">
+          <article class="sorus-point">
+            <ul class="sorus-point-list">
               {
                 modelPoints.map((item) => (
                   <li>
@@ -148,7 +148,7 @@ const referenceLinks: ReadonlyArray<{ readonly href: string; readonly text: stri
                     <p>
                       <InlineCode text={item.body} />
                     </p>
-                    <a class="pinna-point-test" href={sourceUrl(item.test)} target="_blank" rel="noopener noreferrer">
+                    <a class="sorus-point-test" href={sourceUrl(item.test)} target="_blank" rel="noopener noreferrer">
                       {item.test.split("/").pop()}
                     </a>
                   </li>
@@ -176,9 +176,9 @@ const referenceLinks: ReadonlyArray<{ readonly href: string; readonly text: stri
           <a href={docsPath("effect/programs")} class="section-doclink">Programs</a>
         </header>
 
-        <div class="pinna-points">
-          <article class="pinna-point">
-            <ul class="pinna-point-list">
+        <div class="sorus-points">
+          <article class="sorus-point">
+            <ul class="sorus-point-list">
               {
                 programPoints.map((item) => (
                   <li>
@@ -186,7 +186,7 @@ const referenceLinks: ReadonlyArray<{ readonly href: string; readonly text: stri
                     <p>
                       <InlineCode text={item.body} />
                     </p>
-                    <a class="pinna-point-test" href={sourceUrl(item.test)} target="_blank" rel="noopener noreferrer">
+                    <a class="sorus-point-test" href={sourceUrl(item.test)} target="_blank" rel="noopener noreferrer">
                       {item.test.split("/").pop()}
                     </a>
                   </li>
@@ -207,7 +207,7 @@ const referenceLinks: ReadonlyArray<{ readonly href: string; readonly text: stri
         <a class="section-anchor" href="#reference" aria-label="Link to section: Reference.">reference</a>
         <header class="section-header">
           <h2 id="reference-title">Reference.</h2>
-          <p>Each page states the rules for one part of <code>@frondruntime/pinna-effect</code>, with the reason for each.</p>
+          <p>Each page states the rules for one part of <code>@frondruntime/sorus-effect</code>, with the reason for each.</p>
         </header>
         <ul class="effect-reference">
           {

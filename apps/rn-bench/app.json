@@ -7,7 +7,7 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "bundleIdentifier": "dev.pinna.rnbench",
+      "bundleIdentifier": "dev.sorus.rnbench",
       "supportsTablet": false
     }
   }

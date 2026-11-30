@@ -1,8 +1,8 @@
 // The site's landing page prints the `api` region of this file (apps/site/src/pages/index.astro),
 // so `bun run typecheck` compiles what the page shows. It uses the package without Effect, as it
 // needs no schema library; the Effect section prints the checked boxes (`effect.ts`).
-import { Box, Computed, Realm, Source } from "@frondruntime/pinna";
-import { useValue } from "@frondruntime/pinna-react";
+import { Box, Computed, Realm, Source } from "@frondruntime/sorus";
+import { useValue } from "@frondruntime/sorus-react";
 
 // #region api
 // Realm: where state lives. A test or a request creates its own.

@@ -1,5 +1,5 @@
 // The chat's components (docs/public/start/index.md, docs/public/react/hooks.md).
-import { RealmProvider, useValue } from "@frondruntime/pinna-react";
+import { RealmProvider, useValue } from "@frondruntime/sorus-react";
 import { memo, type ReactNode } from "react";
 import { app } from "./realm.ts";
 import { $canSend } from "./state.ts";

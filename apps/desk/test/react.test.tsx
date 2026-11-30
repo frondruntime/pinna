@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { Realm, Source } from "@frondruntime/pinna";
-import { held, record, testRealm } from "@frondruntime/pinna/testing";
-import { RealmService } from "@frondruntime/pinna-effect";
+import { Realm, Source } from "@frondruntime/sorus";
+import { held, record, testRealm } from "@frondruntime/sorus/testing";
+import { RealmService } from "@frondruntime/sorus-effect";
 import { Effect, Exit, Queue, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import { act, Profiler, type ReactNode, StrictMode } from "react";

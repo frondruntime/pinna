@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/state/snapshots.md, "With Effect", makes about `snapshotsEffect.ts`.
 import { expect, test } from "bun:test";
-import { Realm, Source } from "@frondruntime/pinna-effect";
+import { Realm, Source } from "@frondruntime/sorus-effect";
 import { app } from "./realm.ts";
 import { directory, hydrate } from "./snapshotsEffect.ts";
 
@@ -22,7 +22,7 @@ test("hydrate keeps a held room the same instance and writes its box", () => {
 
 test("a changed plain field throws, and refused input writes nothing", () => {
   expect(() => hydrate({ server: "other", rooms: [] })).toThrow(
-    expect.objectContaining({ code: "pinna/restore-plain-field" }),
+    expect.objectContaining({ code: "sorus/restore-plain-field" }),
   );
   expect(() => hydrate({ server: "main", rooms: [{ id: 1 }] })).toThrow();
   expect(Source.peek(directory.$rooms.keys)).toEqual(["general"]);

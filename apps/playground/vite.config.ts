@@ -3,6 +3,6 @@ import { defaultClientConditions, defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
-  // Pinna's packages from their source, so the playground needs no build of them.
+  // Sorus's packages from their source, so the playground needs no build of them.
   resolve: { conditions: ["source", ...defaultClientConditions] },
 });

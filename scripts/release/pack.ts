@@ -120,17 +120,17 @@ const projectManifest = (
       ]),
     );
     return {
-      name: "pinna-pack-smoke",
+      name: "sorus-pack-smoke",
       private: true,
       type: "module",
       dependencies: {
         ...fromTarballs,
-        effect: yield* workspaceVersion(root, "packages/pinna-effect", "effect"),
-        react: yield* workspaceVersion(root, "packages/pinna-react", "react"),
+        effect: yield* workspaceVersion(root, "packages/sorus-effect", "effect"),
+        react: yield* workspaceVersion(root, "packages/sorus-react", "react"),
       },
       devDependencies: {
         "@types/bun": yield* workspaceVersion(root, ".", "@types/bun"),
-        "@types/react": yield* workspaceVersion(root, "packages/pinna-react", "@types/react"),
+        "@types/react": yield* workspaceVersion(root, "packages/sorus-react", "@types/react"),
         typescript: yield* workspaceVersion(root, ".", "typescript"),
       },
       overrides: fromTarballs,
@@ -153,15 +153,15 @@ const projectTsconfig = {
 
 /**
  * Typechecks, then runs. A `Realm` from the testing entry goes into the main
- * entry's functions and into pinna-effect's, so a type the entries share must
+ * entry's functions and into sorus-effect's, so a type the entries share must
  * be one type; the expected errors fail if a declaration resolved to `any`.
  */
 const projectSource = `import { Schema } from "effect";
-import { Box, Computed, Realm } from "@frondruntime/pinna";
-import { ObservableRealm } from "@frondruntime/pinna/internal";
-import { testRealm } from "@frondruntime/pinna/testing";
-import { Box as SchemaBox } from "@frondruntime/pinna-effect";
-import { RealmProvider, useRealm, useValue } from "@frondruntime/pinna-react";
+import { Box, Computed, Realm } from "@frondruntime/sorus";
+import { ObservableRealm } from "@frondruntime/sorus/internal";
+import { testRealm } from "@frondruntime/sorus/testing";
+import { Box as SchemaBox } from "@frondruntime/sorus-effect";
+import { RealmProvider, useRealm, useValue } from "@frondruntime/sorus-react";
 
 const fail = (message: string): never => {
   throw new Error(message);
@@ -188,7 +188,7 @@ if (!(Realm.make() instanceof ObservableRealm)) {
 const fromHook: () => Realm = useRealm;
 void fromHook;
 if (typeof RealmProvider !== "function" || typeof useValue !== "function") {
-  fail("pinna-react exports no hooks");
+  fail("sorus-react exports no hooks");
 }
 console.log("runtime ok");
 `;
@@ -261,7 +261,7 @@ const assertSingleCopies = (
       if (entries.includes("@frondruntime")) {
         return yield* new ReleaseError({
           step: "single copies",
-          message: `${published.name} has its own copy of a Pinna package under ${nested}`,
+          message: `${published.name} has its own copy of a Sorus package under ${nested}`,
         });
       }
     }

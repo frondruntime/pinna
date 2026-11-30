@@ -1,6 +1,6 @@
 /**
  * The one hand-written source of `skills/`: for each skill its name, its
- * trigger description, the slices of the hub (`packages/pinna/AGENTS.md`)
+ * trigger description, the slices of the hub (`packages/sorus/AGENTS.md`)
  * it prints, the `docs/public` pages it carries, its neighbors, and the
  * prompts that must and must not load it. `build.ts` writes every file of
  * `skills/` from this list; a sentence a skill needs goes into the hub or a
@@ -52,10 +52,10 @@ export interface Skill {
 
 export const skills: ReadonlyArray<Skill> = [
   {
-    name: "pinna-overview",
-    title: "Pinna overview: where each call lives",
+    name: "sorus-overview",
+    title: "Sorus overview: where each call lives",
     description:
-      "Use first for any work with Pinna (@frondruntime/pinna, not Pinia): every module and its calls, what read and write hand out, the hooks, the testing entry, and which skill covers each task. Then load the task's skill, such as pinna-state or pinna-react-components.",
+      "Use first for any work with Sorus (@frondruntime/sorus, not Pinia): every module and its calls, what read and write hand out, the hooks, the testing entry, and which skill covers each task. Then load the task's skill, such as sorus-state or sorus-react-components.",
     claim:
       "Maps the whole library: each module and its members, what each package adds, and the call and the skill for each kind of task.",
     hub: [{ section: "Where each call lives" }],
@@ -65,51 +65,51 @@ export const skills: ReadonlyArray<Skill> = [
     ],
     neighbors: [
       {
-        skill: "pinna-state",
+        skill: "sorus-state",
         when: "declaring, writing, or reacting to state: boxes, computed values, models, collections, views, watches, and autoruns",
       },
-      { skill: "pinna-react-components", when: "a React component that shows or changes state" },
+      { skill: "sorus-react-components", when: "a React component that shows or changes state" },
       {
-        skill: "pinna-with-effect",
+        skill: "sorus-with-effect",
         when: "a value checked by Effect Schema, decoded from the wire, or run by an Effect program",
       },
       {
-        skill: "pinna-stages-and-live-data",
+        skill: "sorus-stages-and-live-data",
         when: "writes that wait for asynchronous work or show optimistically, and state from a request or a socket",
       },
       {
-        skill: "pinna-saving-and-history",
+        skill: "sorus-saving-and-history",
         when: "saving and restoring state, undo, redo, or a log of every write",
       },
-      { skill: "pinna-testing-and-errors", when: "a test of code on Pinna, or an error to trace" },
-      { skill: "pinna-from-mobx", when: "code moving from MobX" },
+      { skill: "sorus-testing-and-errors", when: "a test of code on Sorus, or an error to trace" },
+      { skill: "sorus-from-mobx", when: "code moving from MobX" },
     ],
     budget: 125,
     prompts: {
       loads: [
-        "Which Pinna module holds the function that reads a value without tracking",
-        "List every call Pinna exports",
-        "Where in Pinna is the call for a sorted list over rows",
-        "What does @frondruntime/pinna-effect add over @frondruntime/pinna",
-        "Which Pinna skill covers optimistic writes",
+        "Which Sorus module holds the function that reads a value without tracking",
+        "List every call Sorus exports",
+        "Where in Sorus is the call for a sorted list over rows",
+        "What does @frondruntime/sorus-effect add over @frondruntime/sorus",
+        "Which Sorus skill covers optimistic writes",
       ],
       skips: [
         { prompt: "Add a Pinia store for the user", expected: "none" },
-        { prompt: "Port this MobX store to Pinna", expected: "pinna-from-mobx" },
-        { prompt: "Write tests for the cart model", expected: "pinna-testing-and-errors" },
-        { prompt: "Add undo and redo to the canvas", expected: "pinna-saving-and-history" },
+        { prompt: "Port this MobX store to Sorus", expected: "sorus-from-mobx" },
+        { prompt: "Write tests for the cart model", expected: "sorus-testing-and-errors" },
+        { prompt: "Add undo and redo to the canvas", expected: "sorus-saving-and-history" },
         {
           prompt: "Show the cart total in the header component",
-          expected: "pinna-react-components",
+          expected: "sorus-react-components",
         },
       ],
     },
   },
   {
-    name: "pinna-state",
-    title: "Pinna state, collections, and watches",
+    name: "sorus-state",
+    title: "Sorus state, collections, and watches",
     description:
-      "Use when declaring, writing, or reacting to Pinna state (@frondruntime/pinna, not Pinia): a realm, Box.make, Computed.make, a Model, Realm.update, rows by key, views, Realm.watch, Realm.autorun. For components use pinna-react-components; for Effect use pinna-with-effect.",
+      "Use when declaring, writing, or reacting to Sorus state (@frondruntime/sorus, not Pinia): a realm, Box.make, Computed.make, a Model, Realm.update, rows by key, views, Realm.watch, Realm.autorun. For components use sorus-react-components; for Effect use sorus-with-effect.",
     claim:
       "Declares the state an application starts from, writes it, keeps rows by key and the lists over them, and runs code when it changes.",
     hub: [
@@ -143,17 +143,17 @@ export const skills: ReadonlyArray<Skill> = [
       { file: "reacting.md", page: "state/reacting.md" },
     ],
     neighbors: [
-      { skill: "pinna-react-components", when: "a component that shows or changes the state" },
+      { skill: "sorus-react-components", when: "a component that shows or changes the state" },
       {
-        skill: "pinna-with-effect",
+        skill: "sorus-with-effect",
         when: "a value checked by Effect Schema, decoded from the wire, or run by an Effect program",
       },
       {
-        skill: "pinna-stages-and-live-data",
+        skill: "sorus-stages-and-live-data",
         when: "writes that wait for asynchronous work, show optimistically, or come from a request or a socket",
       },
       {
-        skill: "pinna-saving-and-history",
+        skill: "sorus-saving-and-history",
         when: "saving and restoring state, undo, redo, or a log of every write",
       },
     ],
@@ -161,7 +161,7 @@ export const skills: ReadonlyArray<Skill> = [
     prompts: {
       loads: [
         "Add a `discount` field to the cart model and a total that includes it",
-        "Set up Pinna in this app and make a counter",
+        "Set up Sorus in this app and make a counter",
         "This box holds an array; append an item",
         "Write the selected user and the selected tab together so nothing sees one without the other",
         "Cache the full name derived from first and last name on the profile model",
@@ -174,29 +174,29 @@ export const skills: ReadonlyArray<Skill> = [
       skips: [
         {
           prompt: "Validate the price from the API before storing it",
-          expected: "pinna-with-effect",
+          expected: "sorus-with-effect",
         },
         { prompt: "Add a Pinia store for the user", expected: "none" },
-        { prompt: "Undo the last change to the drawing", expected: "pinna-saving-and-history" },
-        { prompt: "Port this MobX store to Pinna", expected: "pinna-from-mobx" },
+        { prompt: "Undo the last change to the drawing", expected: "sorus-saving-and-history" },
+        { prompt: "Port this MobX store to Sorus", expected: "sorus-from-mobx" },
         {
           prompt: "Render each row without rerendering the list",
-          expected: "pinna-react-components",
+          expected: "sorus-react-components",
         },
         {
           prompt: "Open the socket only while the ticker is on screen",
-          expected: "pinna-stages-and-live-data",
+          expected: "sorus-stages-and-live-data",
         },
       ],
     },
   },
   {
-    name: "pinna-react-components",
-    title: "Pinna in React components",
+    name: "sorus-react-components",
+    title: "Sorus in React components",
     description:
-      "Use when a React component shows or changes Pinna state: useValue, useValues, useSelect, useRealm, RealmProvider, reads in event handlers, rerendering less. For the model behind the component use pinna-state; for component tests use pinna-testing-and-errors.",
+      "Use when a React component shows or changes Sorus state: useValue, useValues, useSelect, useRealm, RealmProvider, reads in event handlers, rerendering less. For the model behind the component use sorus-state; for component tests use sorus-testing-and-errors.",
     claim:
-      "Shows state in React and changes it from handlers, through `@frondruntime/pinna-react`.",
+      "Shows state in React and changes it from handlers, through `@frondruntime/sorus-react`.",
     hub: [
       { rule: 9 },
       { section: "In a component", omit: ["In a handler or an update, look a row up"] },
@@ -205,12 +205,12 @@ export const skills: ReadonlyArray<Skill> = [
     references: [{ file: "hooks.md", page: "react/hooks.md" }],
     neighbors: [
       {
-        skill: "pinna-state",
+        skill: "sorus-state",
         when: "the model behind the component; a value several components need is a `Computed.make` on it, and a row by key is `read.row`",
       },
-      { skill: "pinna-testing-and-errors", when: "tests of the models a component reads" },
-      { skill: "pinna-from-mobx", when: "a component wrapped in MobX's `observer`" },
-      { skill: "pinna-stages-and-live-data", when: "data a screen fetches when it opens" },
+      { skill: "sorus-testing-and-errors", when: "tests of the models a component reads" },
+      { skill: "sorus-from-mobx", when: "a component wrapped in MobX's `observer`" },
+      { skill: "sorus-stages-and-live-data", when: "data a screen fetches when it opens" },
     ],
     budget: 130,
     prompts: {
@@ -224,25 +224,25 @@ export const skills: ReadonlyArray<Skill> = [
       skips: [
         {
           prompt: "Write a test for the cart component's model",
-          expected: "pinna-testing-and-errors",
+          expected: "sorus-testing-and-errors",
         },
-        { prompt: "Convert this `observer` component", expected: "pinna-from-mobx" },
-        { prompt: "Add a computed total to the cart", expected: "pinna-state" },
+        { prompt: "Convert this `observer` component", expected: "sorus-from-mobx" },
+        { prompt: "Add a computed total to the cart", expected: "sorus-state" },
         {
           prompt: "Fetch the user when the profile screen opens",
-          expected: "pinna-stages-and-live-data",
+          expected: "sorus-stages-and-live-data",
         },
         { prompt: "Style the header with CSS modules", expected: "none" },
       ],
     },
   },
   {
-    name: "pinna-with-effect",
-    title: "Pinna with Effect",
+    name: "sorus-with-effect",
+    title: "Sorus with Effect",
     description:
-      "Use when Pinna meets Effect: state checked by Effect Schema or decoded from the wire (Box.schema, Model.Schema, Model.decode), or Effect programs on state (Program.*, Source.observeScoped, Realm.scoped, Stage.scoped). For plain state with no schema use pinna-state.",
+      "Use when Sorus meets Effect: state checked by Effect Schema or decoded from the wire (Box.schema, Model.Schema, Model.decode), or Effect programs on state (Program.*, Source.observeScoped, Realm.scoped, Stage.scoped). For plain state with no schema use sorus-state.",
     claim:
-      "Declares state that a schema checks, decodes wire data into it, and runs Effect programs over state for the length of a scope, through `@frondruntime/pinna-effect`.",
+      "Declares state that a schema checks, decodes wire data into it, and runs Effect programs over state for the length of a scope, through `@frondruntime/sorus-effect`.",
     hub: [
       { rule: 4 },
       {
@@ -262,14 +262,14 @@ export const skills: ReadonlyArray<Skill> = [
       { file: "programs.md", page: "effect/programs.md" },
     ],
     neighbors: [
-      { skill: "pinna-state", when: "a plain box or model that checks nothing" },
+      { skill: "sorus-state", when: "a plain box or model that checks nothing" },
       {
-        skill: "pinna-stages-and-live-data",
+        skill: "sorus-stages-and-live-data",
         when: "the plain `Stage.make`, `Source.onObserved`, and `Computed.fromPromise` the `Scoped` forms stand for; load it with this one",
       },
-      { skill: "pinna-saving-and-history", when: "`Model.restore` and restoring a saved shape" },
+      { skill: "sorus-saving-and-history", when: "`Model.restore` and restoring a saved shape" },
       {
-        skill: "pinna-testing-and-errors",
+        skill: "sorus-testing-and-errors",
         when: "tests of an Effect program, and a `ValueRejectedError` or `DecodeError` to trace",
       },
     ],
@@ -284,19 +284,19 @@ export const skills: ReadonlyArray<Skill> = [
         "Tie the realm's lifetime to the layer's scope",
       ],
       skips: [
-        { prompt: "Restore the saved models on load", expected: "pinna-saving-and-history" },
-        { prompt: "Make a plain counter box", expected: "pinna-state" },
+        { prompt: "Restore the saved models on load", expected: "sorus-saving-and-history" },
+        { prompt: "Make a plain counter box", expected: "sorus-state" },
         { prompt: "Write an Effect HTTP client with retries", expected: "none" },
-        { prompt: "Open the socket with plain callbacks", expected: "pinna-stages-and-live-data" },
+        { prompt: "Open the socket with plain callbacks", expected: "sorus-stages-and-live-data" },
         { prompt: "Build an Effect CLI that reads a file", expected: "none" },
       ],
     },
   },
   {
-    name: "pinna-stages-and-live-data",
-    title: "Pinna stages and state from outside",
+    name: "sorus-stages-and-live-data",
+    title: "Sorus stages and state from outside",
     description:
-      "Use when Pinna state comes from outside or waits on it: a request, socket, or query library (Computed.fromPromise, Source.onObserved, Realm.dispose), or writes held until async work succeeds or shown optimistically (Stage.make, Stage.apply, visible stages). For Effect streams use pinna-with-effect.",
+      "Use when Sorus state comes from outside or waits on it: a request, socket, or query library (Computed.fromPromise, Source.onObserved, Realm.dispose), or writes held until async work succeeds or shown optimistically (Stage.make, Stage.apply, visible stages). For Effect streams use sorus-with-effect.",
     claim:
       "Brings state in from outside while something observes it, ends it with its realm, and holds the writes of asynchronous work until it succeeds or shows them at once.",
     hub: [{ rule: 7 }, { rule: 8 }, { rule: 9 }],
@@ -308,15 +308,15 @@ export const skills: ReadonlyArray<Skill> = [
     ],
     neighbors: [
       {
-        skill: "pinna-state",
+        skill: "sorus-state",
         when: "a synchronous write, one `Realm.update`, or code that runs after a change",
       },
       {
-        skill: "pinna-with-effect",
+        skill: "sorus-with-effect",
         when: "a feed that is an Effect or a `Stream`, and `Stage.scoped`",
       },
-      { skill: "pinna-saving-and-history", when: "undo of writes that already landed" },
-      { skill: "pinna-react-components", when: "making and disposing the realm in a component" },
+      { skill: "sorus-saving-and-history", when: "undo of writes that already landed" },
+      { skill: "sorus-react-components", when: "making and disposing the realm in a component" },
     ],
     budget: 190,
     prompts: {
@@ -330,19 +330,19 @@ export const skills: ReadonlyArray<Skill> = [
         "Dispose the realm on logout",
       ],
       skips: [
-        { prompt: "Undo the last edit", expected: "pinna-saving-and-history" },
-        { prompt: "Write two boxes in one update", expected: "pinna-state" },
+        { prompt: "Undo the last edit", expected: "sorus-saving-and-history" },
+        { prompt: "Write two boxes in one update", expected: "sorus-state" },
         { prompt: "Retry the failed request three times", expected: "none" },
-        { prompt: "Run the feed as an Effect `Stream`", expected: "pinna-with-effect" },
+        { prompt: "Run the feed as an Effect `Stream`", expected: "sorus-with-effect" },
         { prompt: "Build a server cache for the API", expected: "none" },
       ],
     },
   },
   {
-    name: "pinna-saving-and-history",
-    title: "Pinna snapshots, restore, and update records",
+    name: "sorus-saving-and-history",
+    title: "Sorus snapshots, restore, and update records",
     description:
-      "Use when Pinna state leaves as plain data or as records of writes: saving across a reload, hydrating, read.snapshot, write.restore, Model.restore, or undo, redo, replay, an update log, Realm.onUpdate, write.revert. For one value's side effect use pinna-state.",
+      "Use when Sorus state leaves as plain data or as records of writes: saving across a reload, hydrating, read.snapshot, write.restore, Model.restore, or undo, redo, replay, an update log, Realm.onUpdate, write.revert. For one value's side effect use sorus-state.",
     claim:
       "Takes declared state out as plain data and writes it back whole, and reads every landed update as a record for undo, redo, replay, and logs.",
     hub: [{ rule: 11 }, { rule: 12 }],
@@ -353,38 +353,38 @@ export const skills: ReadonlyArray<Skill> = [
     ],
     neighbors: [
       {
-        skill: "pinna-state",
+        skill: "sorus-state",
         when: "the watch that runs a save, or code that runs when one value changes",
       },
-      { skill: "pinna-with-effect", when: "decoding wire data into models, and `Program.updates`" },
-      { skill: "pinna-stages-and-live-data", when: "rolling back a write that has not landed" },
+      { skill: "sorus-with-effect", when: "decoding wire data into models, and `Program.updates`" },
+      { skill: "sorus-stages-and-live-data", when: "rolling back a write that has not landed" },
     ],
     budget: 170,
     prompts: {
       loads: [
         "Keep the open tabs and the theme across a reload",
         "Hydrate state from the server-rendered JSON",
-        "`pinna/restore-shape` on load; fix the restore",
+        "`sorus/restore-shape` on load; fix the restore",
         "Add undo and redo to the canvas",
         "Log every state change with the action's name",
         "Replay a recorded session into a fresh realm",
       ],
       skips: [
-        { prompt: "Decode rows from the API", expected: "pinna-with-effect" },
-        { prompt: "Refetch the list every minute", expected: "pinna-stages-and-live-data" },
+        { prompt: "Decode rows from the API", expected: "sorus-with-effect" },
+        { prompt: "Refetch the list every minute", expected: "sorus-stages-and-live-data" },
         { prompt: "Set up IndexedDB with a migration", expected: "none" },
-        { prompt: "Run code when one box changes", expected: "pinna-state" },
-        { prompt: "Roll back an optimistic write", expected: "pinna-stages-and-live-data" },
+        { prompt: "Run code when one box changes", expected: "sorus-state" },
+        { prompt: "Roll back an optimistic write", expected: "sorus-stages-and-live-data" },
       ],
     },
   },
   {
-    name: "pinna-testing-and-errors",
-    title: "Testing Pinna code and tracing its errors",
+    name: "sorus-testing-and-errors",
+    title: "Testing Sorus code and tracing its errors",
     description:
-      "Use when testing code on Pinna or when Pinna throws: testRealm, record, held, retainedKeys from @frondruntime/pinna/testing, a PinnaError, a pinna/ code, ValueRejectedError, DecodeError, a message starting 'pinna: ', onError, Source.inspect. For new features use pinna-state.",
+      "Use when testing code on Sorus or when Sorus throws: testRealm, record, held, retainedKeys from @frondruntime/sorus/testing, a SorusError, a sorus/ code, ValueRejectedError, DecodeError, a message starting 'sorus: ', onError, Source.inspect. For new features use sorus-state.",
     claim:
-      "Tests code on Pinna with a realm per test that reports what it left running, and traces a Pinna error from its message or code to its cause and fix.",
+      "Tests code on Sorus with a realm per test that reports what it left running, and traces a Sorus error from its message or code to its cause and fix.",
     hub: [{ section: "In a test" }, { section: "When it throws" }],
     references: [
       { file: "testing.md", page: "guides/testing.md" },
@@ -393,15 +393,15 @@ export const skills: ReadonlyArray<Skill> = [
     ],
     neighbors: [
       {
-        skill: "pinna-state",
+        skill: "sorus-state",
         when: "the reads and writes a test makes, and the fix for a read or write kept past its place",
       },
-      { skill: "pinna-stages-and-live-data", when: "the fix for a stage message" },
+      { skill: "sorus-stages-and-live-data", when: "the fix for a stage message" },
       {
-        skill: "pinna-saving-and-history",
+        skill: "sorus-saving-and-history",
         when: "the fix for a snapshot, restore, or record message",
       },
-      { skill: "pinna-with-effect", when: "the program under test" },
+      { skill: "sorus-with-effect", when: "the program under test" },
     ],
     budget: 190,
     prompts: {
@@ -409,56 +409,56 @@ export const skills: ReadonlyArray<Skill> = [
         "Write tests for the cart model",
         "The test passes alone and fails in the suite; state leaks",
         "Assert that a removed row is let go",
-        '`pinna: read("count") runs outside a place`; what is wrong',
+        '`sorus: read("count") runs outside a place`; what is wrong',
         "Catch a rejected value and show the field error",
-        "What does `pinna/foreign-realm` mean",
+        "What does `sorus/foreign-realm` mean",
       ],
       skips: [
-        { prompt: "Add a `clear` method to the cart", expected: "pinna-state" },
+        { prompt: "Add a `clear` method to the cart", expected: "sorus-state" },
         { prompt: "Test a plain React component with no state", expected: "none" },
         { prompt: "Set up Playwright for the checkout flow", expected: "none" },
         { prompt: "A React error boundary for the page", expected: "none" },
         {
           prompt: "Handle a conflict when the stage applies",
-          expected: "pinna-stages-and-live-data",
+          expected: "sorus-stages-and-live-data",
         },
       ],
     },
   },
   {
-    name: "pinna-from-mobx",
-    title: "Moving from MobX to Pinna",
+    name: "sorus-from-mobx",
+    title: "Moving from MobX to Sorus",
     description:
-      "Use when moving code from MobX to Pinna, or when MobX habits appear in Pinna code: observer, makeAutoObservable, action, computed getters, reaction, flow. Gives the Pinna call for each MobX one. For new code with no MobX in it use pinna-state.",
+      "Use when moving code from MobX to Sorus, or when MobX habits appear in Sorus code: observer, makeAutoObservable, action, computed getters, reaction, flow. Gives the Sorus call for each MobX one. For new code with no MobX in it use sorus-state.",
     claim:
-      "Gives the Pinna call for each MobX one, and names the MobX habits that do not carry over.",
+      "Gives the Sorus call for each MobX one, and names the MobX habits that do not carry over.",
     hub: [{ section: "MobX habits that do not carry over" }],
     references: [{ file: "mobx.md", page: "start/mobx.md" }],
     neighbors: [
       {
-        skill: "pinna-state",
+        skill: "sorus-state",
         when: "new code with no MobX in it, and `Realm.watch` and `Realm.autorun` in detail",
       },
-      { skill: "pinna-react-components", when: "the hooks that replace `observer`" },
+      { skill: "sorus-react-components", when: "the hooks that replace `observer`" },
     ],
     budget: 90,
     prompts: {
       loads: [
-        "Port this MobX store to Pinna",
+        "Port this MobX store to Sorus",
         "What replaces `runInAction`",
         "This code assigns `store.x = 1`; why does it not type-check",
         "Replace `makeAutoObservable` in this class",
-        "What is the Pinna form of a MobX `reaction`",
+        "What is the Sorus form of a MobX `reaction`",
       ],
       skips: [
-        { prompt: "Add a field to the Pinna cart model", expected: "pinna-state" },
-        { prompt: "Port this Redux slice", expected: "pinna-state" },
+        { prompt: "Add a field to the Sorus cart model", expected: "sorus-state" },
+        { prompt: "Port this Redux slice", expected: "sorus-state" },
         {
-          prompt: "Replace `mobx-react` `observer` in a file with no Pinna import",
+          prompt: "Replace `mobx-react` `observer` in a file with no Sorus import",
           expected: "none",
         },
         { prompt: "Upgrade MobX from 5 to 6", expected: "none" },
-        { prompt: "Fix a rerender loop in a Pinna component", expected: "pinna-react-components" },
+        { prompt: "Fix a rerender loop in a Sorus component", expected: "sorus-react-components" },
       ],
     },
   },

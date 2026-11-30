@@ -1,10 +1,10 @@
 /**
  * The API names a skill may print, read from the published packages through
  * the TypeScript checker, and the check that every name a skill prints is
- * one of them. A code span `Box.make` must name a member of a Pinna module,
+ * one of them. A code span `Box.make` must name a member of a Sorus module,
  * `read.row` and `write.restore` a property of `Read` and `Write`, a
- * `use...` call a hook of `@frondruntime/pinna-react` or of React, and a
- * `pinna/...` code a member of `PinnaUsageCode`. The names come from the
+ * `use...` call a hook of `@frondruntime/sorus-react` or of React, and a
+ * `sorus/...` code a member of `SorusUsageCode`. The names come from the
  * source through the `source` export condition, so a rename in `src` fails
  * the build of every skill that still prints the old name.
  */
@@ -17,9 +17,9 @@ import { fail } from "./slices.ts";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 export interface Names {
-  /** Each Pinna module (`Box`, `Stage`, `Program`, ...) with its members, from every package. */
+  /** Each Sorus module (`Box`, `Stage`, `Program`, ...) with its members, from every package. */
   readonly modules: ReadonlyMap<string, ReadonlySet<string>>;
-  /** Every value the packages export by name (`testRealm`, `isPinnaError`, `useValue`). */
+  /** Every value the packages export by name (`testRealm`, `isSorusError`, `useValue`). */
   readonly exports: ReadonlySet<string>;
   readonly read: ReadonlySet<string>;
   readonly write: ReadonlySet<string>;
@@ -29,20 +29,20 @@ export interface Names {
 }
 
 const packages = [
-  "@frondruntime/pinna",
-  "@frondruntime/pinna-effect",
-  "@frondruntime/pinna-react",
-  "@frondruntime/pinna/testing",
+  "@frondruntime/sorus",
+  "@frondruntime/sorus-effect",
+  "@frondruntime/sorus-react",
+  "@frondruntime/sorus/testing",
 ] as const;
 
 export function loadNames(): Names {
-  // The file sits in pinna-react so `react` resolves from its dependencies.
-  const file = join(root, "packages/pinna-react/src/skill-names.ts");
+  // The file sits in sorus-react so `react` resolves from its dependencies.
+  const file = join(root, "packages/sorus-react/src/skill-names.ts");
   const text = [
     ...packages.map((name, index) => `import * as p${index} from "${name}";`),
     `import * as react from "react";`,
-    `import type { PinnaUsageCode, Read, Write } from "@frondruntime/pinna";`,
-    `export type Names = [typeof p0, typeof p1, typeof p2, typeof p3, typeof react, PinnaUsageCode, Read, Write];`,
+    `import type { SorusUsageCode, Read, Write } from "@frondruntime/sorus";`,
+    `export type Names = [typeof p0, typeof p1, typeof p2, typeof p3, typeof react, SorusUsageCode, Read, Write];`,
   ].join("\n");
   const config = ts.readConfigFile(join(root, "tsconfig.base.json"), ts.sys.readFile);
   const options = ts.parseJsonConfigFileContent(config.config, ts.sys, root).options;
@@ -95,20 +95,20 @@ export function loadNames(): Names {
 
   const typeExport = (name: string): ts.Type => {
     const symbol = checker
-      .getExportsOfModule(moduleOf("@frondruntime/pinna"))
+      .getExportsOfModule(moduleOf("@frondruntime/sorus"))
       .find((candidate) => candidate.name === name);
-    if (symbol === undefined) fail(`@frondruntime/pinna exports no ${name}`);
+    if (symbol === undefined) fail(`@frondruntime/sorus exports no ${name}`);
     return checker.getDeclaredTypeOfSymbol(resolved(symbol));
   };
   const properties = (name: string): ReadonlySet<string> =>
     new Set(checker.getPropertiesOfType(typeExport(name)).map((property) => property.name));
-  const codeType = typeExport("PinnaUsageCode");
+  const codeType = typeExport("SorusUsageCode");
   const codes = new Set(
     (codeType.isUnion() ? codeType.types : [codeType]).flatMap((type) =>
       type.isStringLiteral() ? [type.value] : [],
     ),
   );
-  if (codes.size === 0) fail("PinnaUsageCode resolved to no string literal");
+  if (codes.size === 0) fail("SorusUsageCode resolved to no string literal");
   const reactHooks = new Set(
     checker
       .getExportsOfModule(moduleOf("react"))
@@ -127,7 +127,7 @@ export function loadNames(): Names {
 
 /**
  * Names the docs print for another library, which resolve in none of
- * Pinna's packages: MobX's hook in the translation table of
+ * Sorus's packages: MobX's hook in the translation table of
  * `start/mobx.md`, and Effect's `Atom.batch` in `start/why.md`.
  */
 const foreign: ReadonlySet<string> = new Set([
@@ -139,7 +139,7 @@ const foreign: ReadonlySet<string> = new Set([
 ]);
 
 /** The packages that are not published, which no skill names. */
-const unpublished = /pinna-form|pinna-devtools|\bForm\.[a-z]|\bDevtools|\bReduxExtension\b/;
+const unpublished = /sorus-form|sorus-devtools|\bForm\.[a-z]|\bDevtools|\bReduxExtension\b/;
 
 /**
  * Every name in `text` that resolves nowhere, as `where: name`. `text` is
@@ -177,16 +177,16 @@ export function unresolved(
     for (const match of span.matchAll(/(?<![\w.$])(use[A-Z]\w*)/g)) {
       const hook = match[1] ?? "";
       if (!names.exports.has(hook) && !names.reactHooks.has(hook) && !foreign.has(hook)) {
-        problems.push(`${where}: ${hook} is no hook of pinna-react or React`);
+        problems.push(`${where}: ${hook} is no hook of sorus-react or React`);
       }
     }
     // A span that is an error class names an export of a package.
     if (/^[A-Z]\w*Error$/.test(span) && !names.exports.has(span) && !foreign.has(span)) {
       problems.push(`${where}: ${span} is no error a package exports`);
     }
-    for (const match of span.matchAll(/(?<![\w/])pinna\/([a-z][a-z-]*[a-z])/g)) {
-      const code = `pinna/${match[1] ?? ""}`;
-      if (!names.codes.has(code)) problems.push(`${where}: ${code} is no PinnaUsageCode`);
+    for (const match of span.matchAll(/(?<![\w/])sorus\/([a-z][a-z-]*[a-z])/g)) {
+      const code = `sorus/${match[1] ?? ""}`;
+      if (!names.codes.has(code)) problems.push(`${where}: ${code} is no SorusUsageCode`);
     }
   }
   return problems;

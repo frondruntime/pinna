@@ -1,12 +1,12 @@
-# Pinna design brief
+# Sorus design brief
 
-The Pinna site follows the house style of the Frond family's sites, kept in
+The Sorus site follows the house style of the Frond family's sites, kept in
 `frondruntime/site-kit` as `design/house-style.md`, with the tokens, the
 shared components, the docs shell, and their stylesheets. Where the two
-disagree, this file wins for Pinna. A change to the shared look is made in
+disagree, this file wins for Sorus. A change to the shared look is made in
 site-kit and reaches this site as a new pin in `apps/site/package.json`.
 
-This file records what is Pinna's own: the landing, the hero graph, the
+This file records what is Sorus's own: the landing, the hero graph, the
 benchmark and conformance tables, the brand mark, and the footer's garden.
 Their styles are in `apps/site/src/styles/landing.css` and
 `apps/site/src/styles/site.css`, and the graph's flash and step timings in
@@ -75,7 +75,7 @@ Their styles are in `apps/site/src/styles/landing.css` and
 
 - **The benchmark legend has no fill.** It is outlined like the
   disclaimer above it, so the two read as one kind of frame.
-- **Pinna's benchmark columns are marked, never crowned.** Its three
+- **Sorus's benchmark columns are marked, never crowned.** Its three
   columns sit on a 3% lit wash and its name in the header is lit, so the
   eye finds the library the page is about. The wash is far under a best
   cell's 18% fill, so it never reads as a win.

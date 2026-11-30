@@ -1,6 +1,6 @@
 // The chat's first pieces: the open room, the composer, the socket's state, and whether a message
 // can be sent (docs/public/start/index.md, docs/public/state/boxes.md).
-import { Box, Computed, Realm } from "@frondruntime/pinna";
+import { Box, Computed, Realm } from "@frondruntime/sorus";
 import { app } from "./realm.ts";
 
 // #region boxes
