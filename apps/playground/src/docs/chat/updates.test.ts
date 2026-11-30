@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/state/updates.md makes about the samples in `updates.ts`.
 import { expect, test } from "bun:test";
-import { Computed, Realm, Source } from "@frondruntime/pinna";
+import { Computed, Realm, Source } from "@frondruntime/sorus";
 import { $messages } from "./messages.ts";
 import { app } from "./realm.ts";
 import { $composer, $roomId, openRoom } from "./state.ts";
@@ -77,7 +77,7 @@ test("an update in a computed value throws, and so does an async recipe", () => 
     return 0;
   });
   expect(() => Source.peek($writes)).toThrow(
-    expect.objectContaining({ code: "pinna/update-in-derivation" }),
+    expect.objectContaining({ code: "sorus/update-in-derivation" }),
   );
   expect(() =>
     // @ts-expect-error a recipe returns undefined, not a promise

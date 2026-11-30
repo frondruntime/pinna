@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/guides/async-state.md makes about the samples in `asyncState.ts`.
 import { afterEach, expect, test } from "bun:test";
-import { Source } from "@frondruntime/pinna";
+import { Source } from "@frondruntime/sorus";
 import { $placeholder, $profile, holdProfile } from "./asyncState.ts";
 
 const original = globalThis.fetch;

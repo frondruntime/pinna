@@ -2,13 +2,13 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "pinna-playground",
+      "name": "sorus-playground",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "dev", "--", "--port", "5174", "--strictPort"],
       "port": 5174
     },
     {
-      "name": "pinna-site",
+      "name": "sorus-site",
       "runtimeExecutable": "bun",
       "runtimeArgs": ["run", "--cwd", "apps/site", "dev", "--", "--port", "4321"],
       "port": 4321

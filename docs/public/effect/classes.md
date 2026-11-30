@@ -46,7 +46,7 @@ formatter, and is never on the wire.
 | `Model.decode(realm, schema, context?)(input)` | The decoded value, or throws `DecodeError` whose `cause` is the `Schema.SchemaError`. |
 | `Model.context(tag)` | A field holding the service of `tag`, never on the wire. |
 | `Message.make({ ...values, realm })` | An instance from values in hand, each `$` field's value under its wire key, checked even under `{ disableChecks: true }`. |
-| `Model.restore(realm, schema, context?)(held, input)` | Decodes `input` and restores it into `held` in place. Throws `DecodeError` as `Model.decode` does, and `pinna/restore-plain-field` when a plain field differs. |
+| `Model.restore(realm, schema, context?)(held, input)` | Decodes `input` and restores it into `held` in place. Throws `DecodeError` as `Model.decode` does, and `sorus/restore-plain-field` when a plain field differs. |
 
 ## With Effect
 

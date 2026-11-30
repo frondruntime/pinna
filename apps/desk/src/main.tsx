@@ -1,5 +1,5 @@
-import { Realm } from "@frondruntime/pinna";
-import { RealmService } from "@frondruntime/pinna-effect";
+import { Realm } from "@frondruntime/sorus";
+import { RealmService } from "@frondruntime/sorus-effect";
 import { Effect } from "effect";
 import { createRoot } from "react-dom/client";
 import { AccountPanel } from "./client/account-panel.tsx";
@@ -30,7 +30,7 @@ const application = Effect.gen(function* () {
   );
   root.render(
     <main>
-      <p className="eyebrow">PINNA / DESK</p>
+      <p className="eyebrow">SORUS / DESK</p>
       <h1>Foreign exchange</h1>
       <LayoutsPanel layouts={desk.layouts} />
       <WorkspaceView workspace={desk} />

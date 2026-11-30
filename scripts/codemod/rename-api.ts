@@ -8,14 +8,14 @@
  *
  * A reference is found through the TypeScript checker, not by its text: an
  * identifier is rewritten only when its symbol is the binding of an import
- * from `@frondruntime/pinna` or `@frondruntime/pinna-effect` (or a relative
+ * from `@frondruntime/sorus` or `@frondruntime/sorus-effect` (or a relative
  * path to either package's `src/index.ts`). Three passes run in order, each
  * on a fresh program:
  *
  * 1. Types: `Options` and `Recipe` are renamed at their declaration and at
  *    every reference, through the language service's rename.
  * 2. Members: a value reference to `box` becomes `Box.make`, a namespace
- *    access `Pinna.box` becomes `Pinna.Box.make`, and the import list drops
+ *    access `Sorus.box` becomes `Sorus.Box.make`, and the import list drops
  *    `box` and gains `Box`. A type reference keeps its name.
  * 3. Exports: the flat names leave both packages' `src/index.ts`.
  *
@@ -35,8 +35,8 @@ const root = resolve(import.meta.dir, "../..");
 const check = process.argv.includes("--check");
 
 const indexes: Record<Package, string> = {
-  "@frondruntime/pinna": resolve(root, "packages/pinna/src/index.ts"),
-  "@frondruntime/pinna-effect": resolve(root, "packages/pinna-effect/src/index.ts"),
+  "@frondruntime/sorus": resolve(root, "packages/sorus/src/index.ts"),
+  "@frondruntime/sorus-effect": resolve(root, "packages/sorus-effect/src/index.ts"),
 };
 const packageOfIndex = new Map<string, Package>(
   Object.entries(indexes).map(([name, path]) => [path, name as Package]),
@@ -551,7 +551,7 @@ const renameMembersIn = (project: Project, file: ts.SourceFile): Array<Edit> => 
   /** Renamed bindings a type reference still reads, so their specifier stays. */
   const keptForTypes = new Set<Binding>();
 
-  /** `Pinna.box` and `typeof Pinna.box` through a namespace import: the module goes in between. */
+  /** `Sorus.box` and `typeof Sorus.box` through a namespace import: the module goes in between. */
   const throughNamespace = (left: ts.Node, right: ts.Identifier): void => {
     const symbol = checker.getSymbolAtLocation(left);
     const from = symbol === undefined ? undefined : namespaces.get(symbol);
@@ -693,25 +693,25 @@ const renameMembersIn = (project: Project, file: ts.SourceFile): Array<Edit> => 
   };
   visit(file);
 
-  // A module read from both packages comes from pinna-effect, whose module
-  // holds every member of pinna's as the same function, but `reconcile`,
-  // which keeps pinna's behavior for every call pinna's accepts (`names.ts`).
+  // A module read from both packages comes from sorus-effect, whose module
+  // holds every member of sorus's as the same function, but `reconcile`,
+  // which keeps sorus's behavior for every call sorus's accepts (`names.ts`).
   const chosen = new Map<string, Package>();
   for (const [module, froms] of needed) {
     chosen.set(
       module,
-      froms.has("@frondruntime/pinna-effect")
-        ? "@frondruntime/pinna-effect"
-        : "@frondruntime/pinna",
+      froms.has("@frondruntime/sorus-effect")
+        ? "@frondruntime/sorus-effect"
+        : "@frondruntime/sorus",
     );
   }
 
-  // Each module's local name: its own name, or `Pinna<Module>` (then
-  // `Pinna<Module>Module`) where the file already binds the name to something else.
+  // Each module's local name: its own name, or `Sorus<Module>` (then
+  // `Sorus<Module>Module`) where the file already binds the name to something else.
   const taken = topLevelNames(file, bindings);
   const localName = new Map<string, string>();
   for (const module of chosen.keys()) {
-    const candidates = [module, `Pinna${module}`, `Pinna${module}Module`];
+    const candidates = [module, `Sorus${module}`, `Sorus${module}Module`];
     const free = candidates.find((candidate) => {
       if (taken.has(candidate)) {
         return false;
@@ -731,7 +731,7 @@ const renameMembersIn = (project: Project, file: ts.SourceFile): Array<Edit> => 
     });
     if (free === undefined) {
       local.push(
-        `${where(file, file)}: \`${module}\`, \`Pinna${module}\`, and \`Pinna${module}Module\` are all bound here`,
+        `${where(file, file)}: \`${module}\`, \`Sorus${module}\`, and \`Sorus${module}Module\` are all bound here`,
       );
     } else {
       localName.set(module, free);

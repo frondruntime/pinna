@@ -1,6 +1,6 @@
 /**
- * Writes `skills/`, the Agent Skills for applications on Pinna, from
- * `manifest.ts`, the hub (`packages/pinna/AGENTS.md`), and `docs/public`.
+ * Writes `skills/`, the Agent Skills for applications on Sorus, from
+ * `manifest.ts`, the hub (`packages/sorus/AGENTS.md`), and `docs/public`.
  * Every file is generated: a skill's rules are the hub's text under the
  * hub's numbers, and its references are the docs pages with their samples
  * expanded, so `bun run typecheck` compiles every line of code a skill
@@ -33,18 +33,18 @@ import { type Block, fail, type Hub, type Page, parseHub, parsePage, pick } from
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 export const skillsDir = join(root, "skills");
-const hubPath = "packages/pinna/AGENTS.md";
+const hubPath = "packages/sorus/AGENTS.md";
 const docsDir = join(root, "docs/public");
-const site = "https://pinna.frondruntime.dev/docs";
+const site = "https://sorus.frondruntime.dev/docs";
 
 /** Most characters a description may have, and most lines a reference may have. */
 export const limits = { description: 300, reference: 450, headingsOver: 100 } as const;
 
 const generated =
-  "<!-- Generated in the Pinna repository (github.com/frondruntime/pinna) by scripts/skills/build.ts; a change goes there, not in this file. -->";
+  "<!-- Generated in the Sorus repository (github.com/frondruntime/sorus) by scripts/skills/build.ts; a change goes there, not in this file. -->";
 
 const closing =
-  "`node_modules/@frondruntime/pinna/AGENTS.md` is the same text at the installed version and wins where it differs.";
+  "`node_modules/@frondruntime/sorus/AGENTS.md` is the same text at the installed version and wins where it differs.";
 
 // ---------------------------------------------------------------- the hub
 
@@ -238,14 +238,14 @@ function whenOf(reference: Reference): string {
 // ---------------------------------------------------------------- a skill
 
 function skillText(hub: Hub, skill: Skill, covered: Set<Block>): string {
-  // Every skill prints the hub's first paragraph; `pinna-state` prints
+  // Every skill prints the hub's first paragraph; `sorus-state` prints
   // rules 1 to 3 under its own Rules, so not twice.
   const assumes = [
     "## Every skill assumes",
     "",
     hub.intro,
     "",
-    ...(skill.name === "pinna-state"
+    ...(skill.name === "sorus-state"
       ? []
       : [rulesText(hub, [{ rule: 1 }, { rule: 2 }, { rule: 3 }], new Set()), ""]),
   ];

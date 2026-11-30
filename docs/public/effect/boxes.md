@@ -5,7 +5,7 @@ description: Read when an app already uses Effect and needs a box or collection 
 
 ## Example
 
-`Box.schema`, from `@frondruntime/pinna-effect`, makes a box that checks an
+`Box.schema`, from `@frondruntime/sorus-effect`, makes a box that checks an
 Effect Schema on every write. The composer's text holds at most 2,000
 characters.
 

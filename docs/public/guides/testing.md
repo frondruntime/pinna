@@ -5,7 +5,7 @@ description: Read when writing tests. Make a test realm per test, record what a 
 
 ## Example
 
-A test makes its own realm with `testRealm` from `@frondruntime/pinna/testing`.
+A test makes its own realm with `testRealm` from `@frondruntime/sorus/testing`.
 `ChatUnderTest` is the chat's model with a connection, `$canSend`, and the
 messages; the first test records `$canSend` across updates.
 
@@ -28,7 +28,7 @@ checks it where a count of rows cannot.
   the end is skipped when an assertion fails.
 - Stop every watch, autorun, `Source.observe`, `Collection.onRowChange`
   listener, view, and `Realm.onUpdate` listener, and apply or drop every stage.
-  The realm's dispose throws one `pinna/test-realm-not-at-rest` naming each one left.
+  The realm's dispose throws one `sorus/test-realm-not-at-rest` naming each one left.
 - Check a collection with `retainedKeys`, never its private fields: they change
   without notice.
 
@@ -36,10 +36,10 @@ checks it where a count of rows cannot.
 
 | Call | Answers |
 | --- | --- |
-| `testRealm(options?)` | A realm that is disposed with its `using` scope. Used after its dispose, it throws `pinna/realm-disposed`. |
+| `testRealm(options?)` | A realm that is disposed with its `using` scope. Used after its dispose, it throws `sorus/realm-disposed`. |
 | `record(realm, select, options?)` | `values`, each value `select` changed to, oldest first, rerun once per update; and `stop`, which `using` also runs. |
 | `held(stop)` | A `Disposable` that runs `stop` when its `using` scope ends. |
-| `retainedKeys($items)` | A copy of the set of keys `$items` keeps a row, a box, or a computed value for. Throws for a value Pinna did not make. |
+| `retainedKeys($items)` | A copy of the set of keys `$items` keeps a row, a box, or a computed value for. Throws for a value Sorus did not make. |
 
 ## With Effect
 
@@ -54,4 +54,4 @@ from `effect/testing`, and the test waits on a `Deferred` or on
 - [Stages](../state/stages.md): a stage left open in a test realm.
 - [Reacting](../state/reacting.md): when a watch reruns.
 - [Programs](../effect/programs.md): `Program.*` and `Source.observeScoped`.
-- [Error messages](../reference/errors.md): `pinna/test-realm-not-at-rest`.
+- [Error messages](../reference/errors.md): `sorus/test-realm-not-at-rest`.

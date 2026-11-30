@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/guides/live-data.md makes about the samples in `liveData.ts`.
 import { afterEach, expect, test } from "bun:test";
-import { Realm, Source } from "@frondruntime/pinna";
+import { Realm, Source } from "@frondruntime/sorus";
 import {
   $members,
   $membersLoad,

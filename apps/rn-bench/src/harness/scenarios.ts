@@ -254,7 +254,7 @@ export interface CollectedHeap {
 
 /**
  * Forces a full collection with Hermes's global `gc`, twice, as the Hermes
- * benches in `packages/pinna/bench` do, then reads the heap. A runtime with
+ * benches in `packages/sorus/bench` do, then reads the heap. A runtime with
  * no `gc` reads the heap as it is and says so.
  */
 const collectedHeap = (): CollectedHeap => {

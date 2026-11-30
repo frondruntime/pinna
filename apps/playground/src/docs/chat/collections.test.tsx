@@ -2,7 +2,7 @@
 // Backs the claims docs/public/state/collections.md makes about the samples in
 // `collections.tsx`. It renders, so this file runs under a DOM.
 import { afterEach, expect, test } from "bun:test";
-import { Realm, Source } from "@frondruntime/pinna";
+import { Realm, Source } from "@frondruntime/sorus";
 import { act, Profiler } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { $sentByMe, MessageList, receiveHistory, receiveMessage } from "./collections.tsx";

@@ -1,17 +1,17 @@
 import type { SiteIdentity } from "@frondruntime/site-kit/types";
 
-export const siteName = "Pinna";
-export const siteUrl = "https://pinna.frondruntime.dev";
+export const siteName = "Sorus";
+export const siteUrl = "https://sorus.frondruntime.dev";
 export const siteDescription =
-  "Pinna — reactive state that’s hard to get wrong. Synchronous state for domain models, built so the usual state bugs cannot happen and the rest fail where you, or your agent, can see them.";
-export const projectRepositoryUrl = "https://github.com/frondruntime/pinna";
+  "Sorus — reactive state that’s hard to get wrong. Synchronous state for domain models, built so the usual state bugs cannot happen and the rest fail where you, or your agent, can see them.";
+export const projectRepositoryUrl = "https://github.com/frondruntime/sorus";
 
 /** What every page's head says about the site (`BaseLayout` in `@frondruntime/site-kit`). */
 export const site: SiteIdentity = {
   name: siteName,
   url: siteUrl,
   description: siteDescription,
-  ogImageAlt: "Pinna — reactive state that’s hard to get wrong",
+  ogImageAlt: "Sorus — reactive state that’s hard to get wrong",
   repositoryUrl: projectRepositoryUrl,
   licenseUrl: "https://opensource.org/licenses/MIT",
   author: {
@@ -25,7 +25,7 @@ export const site: SiteIdentity = {
       "https://www.linkedin.com/in/romanonthego/",
     ],
   },
-  // The publisher both Pinna's and Frond's sites name. The `@id` and its facts match Frond's site,
+  // The publisher both Sorus's and Frond's sites name. The `@id` and its facts match Frond's site,
   // so the two graphs describe one organization.
   organization: {
     id: "https://frondruntime.dev/#organization",
@@ -37,6 +37,6 @@ export const site: SiteIdentity = {
 
 /** What `/llms.txt`, `/llms-full.txt`, and each page's Markdown copy say about the site. */
 export const llmsIntro =
-  "Pinna is observable state for TypeScript and React. `@frondruntime/pinna` and `@frondruntime/pinna-react` import nothing from Effect; Effect Schema support is the separate, opt-in package `@frondruntime/pinna-effect`. Each link points to the Markdown source of a documentation page; the HTML page is at the same URL without `.md` (without `/index.md` for a section page).";
+  "Sorus is observable state for TypeScript and React. `@frondruntime/sorus` and `@frondruntime/sorus-react` import nothing from Effect; Effect Schema support is the separate, opt-in package `@frondruntime/sorus-effect`. Each link points to the Markdown source of a documentation page; the HTML page is at the same URL without `.md` (without `/index.md` for a section page).";
 export const llmsFullIntro =
-  "This file is generated mechanically from the Markdown source for the Pinna documentation.";
+  "This file is generated mechanically from the Markdown source for the Sorus documentation.";

@@ -26,19 +26,19 @@ stop: the Escape listener exists only while the composer holds a reply.
   a second copy, and the autorun runs on every change whether or not anything reads it.
 - Write from an autorun or an effect through `Realm.update`, which runs
   untracked. An autorun that writes what it read reruns until it settles;
-  after 100 rounds `pinna/watchers-unsettled` goes to `onError`.
+  after 100 rounds `sorus/watchers-unsettled` goes to `onError`.
 - An error from the first run is thrown to the caller and nothing is
   watched; a later one goes to `onError`. An async effect is a type error,
   because its rejection would reach no one.
 - A `scheduler` defers every run after the first until it calls the `run` it
-  is handed, so writes between calls join one run. Pinna ships none; the
+  is handed, so writes between calls join one run. Sorus ships none; the
   host's frame or a timer serves.
 
 ## Answers
 
 | Call | Answers |
 | --- | --- |
-| `Realm.watch(realm, (read) => ..., (value, previous) => ..., { name?, equals?, scheduler?, immediate? })` | The stop function; a second stop does nothing. `equals` decides what counts as a change; `Object.is` by default. `immediate: true` also runs the effect at the call with `previous` `undefined`, ignoring `equals`, and throws `pinna/watch-immediate-in-update` inside an update. |
+| `Realm.watch(realm, (read) => ..., (value, previous) => ..., { name?, equals?, scheduler?, immediate? })` | The stop function; a second stop does nothing. `equals` decides what counts as a change; `Object.is` by default. `immediate: true` also runs the effect at the call with `previous` `undefined`, ignoring `equals`, and throws `sorus/watch-immediate-in-update` inside an update. |
 | `Realm.autorun(realm, (read) => ..., { scheduler? })` | The stop function; a second stop does nothing. |
 | `Scheduler` | The type `(run: () => void) => void`. |
 | `Realm.isTracking(realm)` | `true` where reads are tracked, `false` elsewhere. |

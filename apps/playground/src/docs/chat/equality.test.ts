@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/effect/equality.md makes about the samples in `equality.ts`.
 import { expect, test } from "bun:test";
-import { Model, Source } from "@frondruntime/pinna-effect";
+import { Model, Source } from "@frondruntime/sorus-effect";
 import { Equal, HashSet, Schema } from "effect";
 import { $rooms, $unread, receiveRooms, receiveUnread } from "./equality.ts";
 import { app } from "./realm.ts";

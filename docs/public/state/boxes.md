@@ -38,7 +38,7 @@ value per room, read from a [collection](./collections.md)'s `rows`.
 | `Box.make(realm, initial, { name?, equals? })` | A box. A write equal to the current value notifies nobody. `equals` defaults to `Object.is`, so a new array counts as a change. |
 | `Computed.make(realm, (read) => ..., { name?, equals? })` | A computed value. |
 | `Computed.fn(realm, (read, ...args) => ..., options?)` | A function from arguments to a computed value, shared while observed. |
-| `Atom.make(realm)` | An atom, state kept outside Pinna. `read($atom)` returns `undefined` and subscribes. |
+| `Atom.make(realm)` | An atom, state kept outside Sorus. `read($atom)` returns `undefined` and subscribes. |
 | `write.changed($atom)` | Reruns what observed the atom, inside an update. An atom nothing observes counts as changed on every check. |
 | `class X extends Model.Class` | A model without a schema: `new X(realm)`, field initializers read `this.realm`, writes go through methods that call `Realm.update`. With Effect: [Classes](../effect/classes.md). |
 | `read($x)` | The value, and a subscription where reads are tracked ([Reacting](./reacting.md)). |

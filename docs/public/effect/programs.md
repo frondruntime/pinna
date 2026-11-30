@@ -5,7 +5,7 @@ description: Read when an app is written as Effect programs. Run an effect per c
 
 ## Example
 
-Programs are the Effect forms of `Realm.watch`, `Source.observe`, and `Stage.apply`, for applications already written in Effect. `@frondruntime/pinna-effect` exports them next to the rest; `Scoped` marks a call that lives for the caller's scope.
+Programs are the Effect forms of `Realm.watch`, `Source.observe`, and `Stage.apply`, for applications already written in Effect. `@frondruntime/sorus-effect` exports them next to the rest; `Scoped` marks a call that lives for the caller's scope.
 
 <!-- region chat/programs.ts#watch -->
 

@@ -37,7 +37,7 @@ interface OracleTrade {
   readonly updatedAt: string;
 }
 
-/** An independent wire-log fold: no client decoder, reducer, or Pinna. */
+/** An independent wire-log fold: no client decoder, reducer, or Sorus. */
 export function foldLog(
   log: ReadonlyArray<LogEntry>,
   nowMilliseconds = Date.parse(log.at(-1)?.time ?? "1970-01-01T00:00:00.000Z"),

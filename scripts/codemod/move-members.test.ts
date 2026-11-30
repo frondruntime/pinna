@@ -7,7 +7,7 @@ describe("move-members: Realm.watchScoped becomes Program.watchScoped", () => {
   test("rewrites the call and adds Program to the import", () => {
     const result = run(
       [
-        `import { Realm } from "@frondruntime/pinna-effect";`,
+        `import { Realm } from "@frondruntime/sorus-effect";`,
         `const realm = Realm.make();`,
         `export const save = Realm.watchScoped(realm, (read) => 1, () => undefined as never);`,
       ].join("\n"),
@@ -15,7 +15,7 @@ describe("move-members: Realm.watchScoped becomes Program.watchScoped", () => {
     expect(result.problems).toEqual([]);
     expect(result.text).toBe(
       [
-        `import { Realm, Program } from "@frondruntime/pinna-effect";`,
+        `import { Realm, Program } from "@frondruntime/sorus-effect";`,
         `const realm = Realm.make();`,
         `export const save = Program.watchScoped(realm, (read) => 1, () => undefined as never);`,
       ].join("\n"),
@@ -25,33 +25,33 @@ describe("move-members: Realm.watchScoped becomes Program.watchScoped", () => {
   test("uses an existing Program import, aliased or not", () => {
     const result = run(
       [
-        `import { Program as Programs, Realm as R } from "@frondruntime/pinna-effect";`,
+        `import { Program as Programs, Realm as R } from "@frondruntime/sorus-effect";`,
         `R.watchScoped(r, s, e);`,
         `Programs.changes(x);`,
       ].join("\n"),
     );
     expect(result.text).toBe(
       [
-        `import { Program as Programs, Realm as R } from "@frondruntime/pinna-effect";`,
+        `import { Program as Programs, Realm as R } from "@frondruntime/sorus-effect";`,
         `Programs.watchScoped(r, s, e);`,
         `Programs.changes(x);`,
       ].join("\n"),
     );
   });
 
-  test("imports Program as PinnaProgram when the file binds Program", () => {
+  test("imports Program as SorusProgram when the file binds Program", () => {
     const result = run(
       [
-        `import { Realm } from "@frondruntime/pinna-effect";`,
+        `import { Realm } from "@frondruntime/sorus-effect";`,
         `const Program = 1;`,
         `Realm.watchScoped(r, s, e);`,
       ].join("\n"),
     );
     expect(result.text).toBe(
       [
-        `import { Realm, Program as PinnaProgram } from "@frondruntime/pinna-effect";`,
+        `import { Realm, Program as SorusProgram } from "@frondruntime/sorus-effect";`,
         `const Program = 1;`,
-        `PinnaProgram.watchScoped(r, s, e);`,
+        `SorusProgram.watchScoped(r, s, e);`,
       ].join("\n"),
     );
   });
@@ -59,22 +59,22 @@ describe("move-members: Realm.watchScoped becomes Program.watchScoped", () => {
   test("rewrites a namespace import's access", () => {
     const result = run(
       [
-        `import * as Pinna from "@frondruntime/pinna-effect";`,
-        `Pinna.Realm.watchScoped(r, s, e);`,
+        `import * as Sorus from "@frondruntime/sorus-effect";`,
+        `Sorus.Realm.watchScoped(r, s, e);`,
       ].join("\n"),
     );
     expect(result.text).toBe(
       [
-        `import * as Pinna from "@frondruntime/pinna-effect";`,
-        `Pinna.Program.watchScoped(r, s, e);`,
+        `import * as Sorus from "@frondruntime/sorus-effect";`,
+        `Sorus.Program.watchScoped(r, s, e);`,
       ].join("\n"),
     );
   });
 
-  test("leaves pinna's Realm, a shadowing Realm, and other members alone", () => {
+  test("leaves sorus's Realm, a shadowing Realm, and other members alone", () => {
     const text = [
-      `import { Realm } from "@frondruntime/pinna";`,
-      `import { Realm as EffectRealm } from "@frondruntime/pinna-effect";`,
+      `import { Realm } from "@frondruntime/sorus";`,
+      `import { Realm as EffectRealm } from "@frondruntime/sorus-effect";`,
       `Realm.watch(r, s, e);`,
       `EffectRealm.scoped();`,
       `function local(EffectRealm: { watchScoped(): void }) {`,
@@ -86,7 +86,7 @@ describe("move-members: Realm.watchScoped becomes Program.watchScoped", () => {
 
   test("reports a destructuring and an element access, and changes nothing", () => {
     const text = [
-      `import { Realm } from "@frondruntime/pinna-effect";`,
+      `import { Realm } from "@frondruntime/sorus-effect";`,
       `const { watchScoped } = Realm;`,
       `Realm["watchScoped"](r, s, e);`,
       `Realm.watchScoped(r, s, e);`,
@@ -102,19 +102,19 @@ describe("move-members: Realm.watchScoped becomes Program.watchScoped", () => {
   test("works in a .tsx file", () => {
     const result = run(
       [
-        `import { Realm } from "@frondruntime/pinna-effect";`,
+        `import { Realm } from "@frondruntime/sorus-effect";`,
         `const view = <div />;`,
         `Realm.watchScoped(r, s, e);`,
       ].join("\n"),
       "/virtual/app.tsx",
     );
-    expect(result.text).toContain(`import { Realm, Program } from "@frondruntime/pinna-effect";`);
+    expect(result.text).toContain(`import { Realm, Program } from "@frondruntime/sorus-effect";`);
     expect(result.text).toContain(`Program.watchScoped(r, s, e);`);
   });
 
   test("a second run changes nothing", () => {
     const first = run(
-      [`import { Realm } from "@frondruntime/pinna-effect";`, `Realm.watchScoped(r, s, e);`].join(
+      [`import { Realm } from "@frondruntime/sorus-effect";`, `Realm.watchScoped(r, s, e);`].join(
         "\n",
       ),
     );

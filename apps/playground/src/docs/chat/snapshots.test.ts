@@ -1,8 +1,8 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/state/snapshots.md makes about the samples in `snapshots.ts`.
 import { expect, test } from "bun:test";
-import { Computed, Realm, Source } from "@frondruntime/pinna";
-import { held } from "@frondruntime/pinna/testing";
+import { Computed, Realm, Source } from "@frondruntime/sorus";
+import { held } from "@frondruntime/sorus/testing";
 import { app } from "./realm.ts";
 import { $hoveredRoom, $rooms, $settings, chat, restore, saved, shape } from "./snapshots.ts";
 
@@ -27,7 +27,7 @@ test("a snapshot is the shape's keys over the values held", () => {
 
 test("a Model.Class instance in a shape throws, naming the path", () => {
   expect(() => Realm.untracked(app, (read) => read.snapshot({ chat }))).toThrow(
-    expect.objectContaining({ code: "pinna/snapshot-not-state" }),
+    expect.objectContaining({ code: "sorus/snapshot-not-state" }),
   );
 });
 
@@ -53,14 +53,14 @@ test("a restore writes every box and row in one update, and a throw puts it back
   restore(saved);
 });
 
-test("data missing a key throws pinna/restore-shape, and a smaller shape restores a part", () => {
+test("data missing a key throws sorus/restore-shape, and a smaller shape restores a part", () => {
   const { chat: _left, ...partial } = saved;
   expect(() =>
     Realm.update(app, (_read, write) => {
       // @ts-expect-error the data lacks `chat`
       write.restore(shape, partial);
     }),
-  ).toThrow(expect.objectContaining({ code: "pinna/restore-shape" }));
+  ).toThrow(expect.objectContaining({ code: "sorus/restore-shape" }));
   restoreSettings({ notifications: false, theme: "dark" });
   expect(Source.peek($settings).notifications).toBe(false);
   restore(saved);

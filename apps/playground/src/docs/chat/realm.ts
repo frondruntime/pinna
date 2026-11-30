@@ -1,7 +1,7 @@
 // The chat the docs pages draw from: every page under docs/public prints regions of the files in
 // this folder, so `bun run typecheck` compiles what the pages show. Each piece is declared once,
 // in the file of the page that introduces it, and later files import it.
-import { Realm } from "@frondruntime/pinna";
+import { Realm } from "@frondruntime/sorus";
 
 // #region app
 // The chat's realm, made once in module code.

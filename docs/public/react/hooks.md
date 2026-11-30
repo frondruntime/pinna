@@ -44,7 +44,7 @@ not on a keystroke.
 
 ## With Effect
 
-A model from `pinna-effect` is read with the same hooks
+A model from `sorus-effect` is read with the same hooks
 ([Classes](../effect/classes.md)).
 
 ## See also

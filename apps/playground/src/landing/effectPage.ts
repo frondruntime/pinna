@@ -1,7 +1,7 @@
 // The site's /effect page prints the regions of this file (apps/site/src/pages/effect.astro), so
 // `bun run typecheck` compiles what the page shows: models on Effect Schema, then the programs
 // that react to them.
-import { Computed, Model, Program, Realm, RealmService, Source } from "@frondruntime/pinna-effect";
+import { Computed, Model, Program, Realm, RealmService, Source } from "@frondruntime/sorus-effect";
 import { Data, Effect, Layer, Schema, Stream } from "effect";
 
 // #region model

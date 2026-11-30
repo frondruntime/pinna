@@ -1,4 +1,4 @@
-import { useValue } from "@frondruntime/pinna-react";
+import { useValue } from "@frondruntime/sorus-react";
 import { memo } from "react";
 import { format, fraction } from "./decimal.ts";
 import type { Workspace } from "./desk.ts";

@@ -297,6 +297,6 @@ export interface WorkspaceStore {
 export const browserWorkspaceStore = (
   storage: Pick<Storage, "getItem" | "setItem">,
 ): WorkspaceStore => ({
-  load: () => storage.getItem("pinna.desk.workspace"),
-  save: (text) => storage.setItem("pinna.desk.workspace", text),
+  load: () => storage.getItem("sorus.desk.workspace"),
+  save: (text) => storage.setItem("sorus.desk.workspace", text),
 });

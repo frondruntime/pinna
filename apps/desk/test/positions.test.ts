@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { type Read, Realm } from "@frondruntime/pinna";
-import { testRealm } from "@frondruntime/pinna/testing";
-import { Program, RealmService, Source } from "@frondruntime/pinna-effect";
+import { type Read, Realm } from "@frondruntime/sorus";
+import { testRealm } from "@frondruntime/sorus/testing";
+import { Program, RealmService, Source } from "@frondruntime/sorus-effect";
 import { Effect, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import { decimal, format, rounded } from "../src/client/decimal.ts";

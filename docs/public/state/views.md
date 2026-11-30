@@ -21,7 +21,7 @@ unread messages, with arithmetic the caller gives.
 ## Rules
 
 - Keep what `compare` and `filter` read to boxes that rarely change: a write to one `compare` reads sorts every row again, `O(n log n)`; one only `filter` reads filters again, `O(n)`; a row write is `O(log n)`.
-- The comparator and predicate `compare` and `filter` return, `groupOf`, and `project` read no observable, answer the same for a row every time, and see rows replaced, never mutated: a changed answer throws `pinna/view-out-of-step` or drifts a total silently.
+- The comparator and predicate `compare` and `filter` return, `groupOf`, and `project` read no observable, answer the same for a row every time, and see rows replaced, never mutated: a changed answer throws `sorus/view-out-of-step` or drifts a total silently.
 - `View.totals` needs exact arithmetic, because `add` and `subtract` must undo each other: floating-point amounts drift, so keep cents as integers or use bigints.
 - `View.grouped` copies a group's keys when one joins or leaves: a group of 10,000 keys copies 50 million keys while it fills. It fits many small groups, such as orders per customer.
 - Sort, group, and total by plain fields: a view sees rows replaced, never a write to a `Model.boxField` inside a row, so a sum over a box field is a `Computed.make`.
@@ -39,7 +39,7 @@ unread messages, with arithmetic the caller gives.
 | `view.groups` | A computed value of the groups that hold a key. |
 | `View.totals($items, { project, arithmetic, name? })` | A view of a count and total per group: `project(row, key)` gives `{ group, value }`, or `undefined` to leave the row out. `arithmetic` is `{ zero, add, subtract, equals? }`. |
 | `view.group(group)` | A computed value of `{ count, total }` for the group. |
-| `View.dispose(view)` | Stops the view where its owner ends; a second call does nothing, and a read through it throws `pinna/view-disposed`. |
+| `View.dispose(view)` | Stops the view where its owner ends; a second call does nothing, and a read through it throws `sorus/view-disposed`. |
 | `View.status(view)` | `"open"`, or `"disposed"` after `View.dispose` or `Realm.dispose`. |
 
 `name` names the view in errors and in `testRealm`, and its computed values
@@ -48,7 +48,7 @@ for `Source.inspect`, such as `<name>.size`.
 ## With Effect
 
 `View.orderedScoped`, `View.groupedScoped`, and `View.totalsScoped` from
-`pinna-effect` take the arguments of the plain calls and dispose the view
+`sorus-effect` take the arguments of the plain calls and dispose the view
 when the scope closes.
 
 ## See also

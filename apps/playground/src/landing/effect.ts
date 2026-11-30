@@ -1,6 +1,6 @@
 // The site's landing page prints the region of this file (apps/site/src/pages/index.astro), so
-// `bun run typecheck` compiles what the page shows: Pinna on Effect Schema, in one sample.
-import { Model, Program, Realm, RealmService } from "@frondruntime/pinna-effect";
+// `bun run typecheck` compiles what the page shows: Sorus on Effect Schema, in one sample.
+import { Model, Program, Realm, RealmService } from "@frondruntime/sorus-effect";
 import { Effect, Layer, Schema } from "effect";
 
 // saveQuantity stands for the application's own request.

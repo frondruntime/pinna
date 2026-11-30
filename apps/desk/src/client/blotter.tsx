@@ -1,4 +1,4 @@
-import { useValue, useValues } from "@frondruntime/pinna-react";
+import { useValue, useValues } from "@frondruntime/sorus-react";
 import { memo, useLayoutEffect, useRef } from "react";
 import { columns, rowHeight } from "./trade-index.ts";
 import type { TradeBook } from "./trades.ts";

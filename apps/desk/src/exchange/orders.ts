@@ -1,6 +1,6 @@
 import { Clock, Effect, Queue, Schema, Stream } from "effect";
 
-// Deliberately independent of client schemas and Pinna.
+// Deliberately independent of client schemas and Sorus.
 const symbols = ["EURUSD", "GBPUSD", "USDJPY", "AUDUSD", "EURGBP"] as const;
 const amount = Schema.String.check(
   Schema.isPattern(/^\d+(?:\.\d{1,2})?$/),

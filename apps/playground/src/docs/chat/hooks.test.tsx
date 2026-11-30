@@ -2,7 +2,7 @@
 // Backs the claims docs/public/react/hooks.md makes about the samples in `hooks.tsx`.
 // It renders, so this file runs under a DOM.
 import { afterEach, expect, test } from "bun:test";
-import { Realm } from "@frondruntime/pinna";
+import { Realm } from "@frondruntime/sorus";
 import { act, Profiler, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { ChatRoot } from "./components.tsx";

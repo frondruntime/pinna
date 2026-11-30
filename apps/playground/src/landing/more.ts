@@ -4,8 +4,8 @@
 // `bun run typecheck` compiles what the page shows: the "And more" row, one short sample per card,
 // each narrow enough for a third of the page. It uses the package without Effect.
 import { expect, test } from "bun:test";
-import { Box, Collection, Realm, Stage, View } from "@frondruntime/pinna";
-import * as Testing from "@frondruntime/pinna/testing";
+import { Box, Collection, Realm, Stage, View } from "@frondruntime/sorus";
+import * as Testing from "@frondruntime/sorus/testing";
 
 interface Order {
   readonly id: string;

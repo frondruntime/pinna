@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════
-   PINNA LANDING
+   SORUS LANDING
    Landing layout, sections, benchmarks, and hero graph.
    Tokens, reset, brand mark live in design-system.css (@frondruntime/site-kit).
    ═══════════════════════════════════════════════════════════ */
@@ -59,7 +59,7 @@ p {
   line-height: 1.65;
 }
 
-.lede-c-pinna {
+.lede-c-sorus {
   color: var(--accent);
   font-weight: 700;
 }
@@ -262,16 +262,16 @@ p {
 }
 
 /* ── Code block accent variants ── */
-.code-block-pinna {
+.code-block-sorus {
   --code-accent: var(--accent);
 }
 
-:is(.code-block-pinna, .code-block-effect) .code-bar {
+:is(.code-block-sorus, .code-block-effect) .code-bar {
   border-color: color-mix(in srgb, var(--code-accent) 30%, transparent);
   color: var(--code-accent);
 }
 
-:is(.code-block-pinna, .code-block-effect) .shiki {
+:is(.code-block-sorus, .code-block-effect) .shiki {
   border-color: color-mix(in srgb, var(--code-accent) 30%, transparent);
 }
 
@@ -299,7 +299,7 @@ p {
 }
 
 .info-card h3,
-.pinna-point h3 {
+.sorus-point h3 {
   margin: 0;
   color: var(--display);
   font-size: clamp(1.2rem, 2vw, 1.8rem);
@@ -320,7 +320,7 @@ p {
 
 /* Solid, so the page's grid does not show through the rows. Separate borders: collapsed ones
    beside a hidden caption lose part of the table's top edge in Chrome. */
-.pinna-bench-table {
+.sorus-bench-table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -330,35 +330,35 @@ p {
 }
 
 /* Every cell is ruled on both axes, in a line bright enough to read on the panel. */
-.pinna-bench-table th,
-.pinna-bench-table td {
+.sorus-bench-table th,
+.sorus-bench-table td {
   border-right: 1px solid var(--line-bright);
   border-bottom: 1px solid var(--line-bright);
   text-align: left;
   vertical-align: baseline;
 }
 
-.pinna-bench-table th:last-child,
-.pinna-bench-table td:last-child {
+.sorus-bench-table th:last-child,
+.sorus-bench-table td:last-child {
   border-right: 0;
 }
 
 /* Only the table's last row drops its rule; a row closing one of several bodies keeps it. */
-.pinna-bench-table > :last-child > tr:last-child > th,
-.pinna-bench-table > :last-child > tr:last-child > td {
+.sorus-bench-table > :last-child > tr:last-child > th,
+.sorus-bench-table > :last-child > tr:last-child > td {
   border-bottom: 0;
 }
 
-.pinna-bench-table th {
+.sorus-bench-table th {
   white-space: nowrap;
   font-weight: 400;
 }
 
-.pinna-bench-table td {
+.sorus-bench-table td {
   color: var(--muted);
 }
 
-.pinna-bench-table code {
+.sorus-bench-table code {
   color: var(--accent);
   font-size: 0.95rem;
   font-weight: 700;
@@ -397,25 +397,25 @@ p {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   PINNA SECTIONS
+   SORUS SECTIONS
    ═══════════════════════════════════════════════════════════ */
 
-.pinna-hero-code {
+.sorus-hero-code {
   max-width: 920px;
 }
 
-.pinna-hero-code .shiki,
-.pinna-point .shiki {
+.sorus-hero-code .shiki,
+.sorus-point .shiki {
   font-size: 0.78rem;
 }
 
-.pinna-points {
+.sorus-points {
   display: grid;
   gap: 0;
 }
 
 /* A claim on the left, the code that shows it on the right, with no box around the pair. */
-.pinna-point {
+.sorus-point {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
   gap: 24px;
@@ -425,24 +425,24 @@ p {
   border-top: 1px solid var(--line);
 }
 
-.pinna-point:first-child,
-.pinna-point-list li:first-child {
+.sorus-point:first-child,
+.sorus-point-list li:first-child {
   padding-top: 0;
   border-top: 0;
 }
 
-.pinna-point:last-child,
-.pinna-point-list li:last-child {
+.sorus-point:last-child,
+.sorus-point-list li:last-child {
   padding-bottom: 0;
 }
 
-.pinna-point p {
+.sorus-point p {
   margin: 0;
   color: var(--lede);
   line-height: 1.65;
 }
 
-.pinna-point-list {
+.sorus-point-list {
   display: grid;
   align-content: start;
   margin: 0;
@@ -451,7 +451,7 @@ p {
 }
 
 /* One row per point: a divider above, then the heading. */
-.pinna-point-list li {
+.sorus-point-list li {
   display: grid;
   gap: 8px;
   color: var(--lede);
@@ -461,16 +461,16 @@ p {
   border-top: 1px solid var(--line);
 }
 
-.pinna-point-list h3,
-.pinna-point-list p {
+.sorus-point-list h3,
+.sorus-point-list p {
   margin: 0;
 }
 
-.pinna-point-list h3 {
+.sorus-point-list h3 {
   font-size: 1.05rem;
 }
 
-.pinna-point-list code {
+.sorus-point-list code {
   color: var(--ink-bright);
   font-size: 0.88em;
   overflow-wrap: anywhere;
@@ -483,7 +483,7 @@ p {
   gap: 4px 16px;
 }
 
-.pinna-point-test {
+.sorus-point-test {
   justify-self: start;
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -492,15 +492,15 @@ p {
   font-size: 0.72rem;
 }
 
-.pinna-point-text {
+.sorus-point-text {
   display: grid;
   gap: 16px;
   align-content: start;
 }
 
-.pinna-proof,
-.pinna-bench,
-.pinna-bench-group {
+.sorus-proof,
+.sorus-bench,
+.sorus-bench-group {
   display: grid;
   gap: 12px;
   min-width: 0;
@@ -516,7 +516,7 @@ p {
 
 .suite-source,
 .suite-probes,
-.pinna-bench-note {
+.sorus-bench-note {
   margin: 0;
   color: var(--muted);
   font-size: 0.8rem;
@@ -635,7 +635,7 @@ p {
 /* The frame, not the table, carries the outer border, so the border stays put while a table wider
    than the page scrolls; on the table, its left edge scrolled away with the first column and its
    right edge showed only at the end. The docs' .table-frame does the same. */
-.pinna-bench-scroll {
+.sorus-bench-scroll {
   border: 1px solid var(--line-bright);
   background: var(--panel);
   overflow-x: auto;
@@ -643,21 +643,21 @@ p {
   scrollbar-color: var(--line-bright) transparent;
 }
 
-.pinna-bench-block {
+.sorus-bench-block {
   display: grid;
   gap: 28px;
   min-width: 0;
   margin-top: 16px;
 }
 
-.pinna-bench-block h3 {
+.sorus-bench-block h3 {
   margin: 0;
   color: var(--ink-bright);
   font-size: 1.1rem;
 }
 
 /* A group's title and its unit, above its table. */
-.pinna-bench-group-title {
+.sorus-bench-group-title {
   margin: 0;
   color: var(--ink-bright);
   font-size: 0.82rem;
@@ -669,7 +669,7 @@ p {
 /* The notes above the tables, in one column the width of the legend: a disclaimer first, then
    one ruled row per subject, its heading in a rail on the left and its terms on the right. */
 /* The disclaimer wears the code panels' header bar, outlined in red with no fill. */
-.pinna-bench-disclaimer {
+.sorus-bench-disclaimer {
   --disclaimer-border: rgb(var(--red-rgb) / 0.45);
   --disclaimer-rule: rgb(var(--red-rgb) / 0.25);
   --corner: var(--red);
@@ -677,7 +677,7 @@ p {
   border: 1px solid var(--disclaimer-border);
 }
 
-.pinna-bench-disclaimer .code-bar {
+.sorus-bench-disclaimer .code-bar {
   margin: 0;
   border: 0;
   border-bottom: 1px solid var(--disclaimer-border);
@@ -686,13 +686,13 @@ p {
   font-weight: 400;
 }
 
-.pinna-bench-disclaimer-body {
+.sorus-bench-disclaimer-body {
   display: grid;
   gap: 16px;
   padding: 16px;
 }
 
-.pinna-bench-disclaimer p {
+.sorus-bench-disclaimer p {
   margin: 0;
   color: var(--ink-bright);
   font-size: 1.15rem;
@@ -701,7 +701,7 @@ p {
 }
 
 /* The three reasons, side by side under a rule and stacked on a narrow screen. */
-.pinna-bench-disclaimer ul {
+.sorus-bench-disclaimer ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px 28px;
@@ -711,7 +711,7 @@ p {
   list-style: none;
 }
 
-.pinna-bench-disclaimer li {
+.sorus-bench-disclaimer li {
   display: grid;
   align-content: start;
   gap: 4px;
@@ -720,11 +720,11 @@ p {
   line-height: 1.6;
 }
 
-.pinna-bench-disclaimer strong {
+.sorus-bench-disclaimer strong {
   color: var(--ink-bright);
 }
 
-.pinna-bench-notes {
+.sorus-bench-notes {
   display: grid;
   margin: 40px 0 0;
   border-top: 1px solid var(--line);
@@ -732,7 +732,7 @@ p {
 }
 
 /* The method behind the figures, folded: the tables and caveats above are what a reader needs. */
-.pinna-bench-notes-summary {
+.sorus-bench-notes-summary {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -747,25 +747,25 @@ p {
   transition: color var(--duration-beam);
 }
 
-.pinna-bench-notes-summary::-webkit-details-marker {
+.sorus-bench-notes-summary::-webkit-details-marker {
   display: none;
 }
 
-.pinna-bench-notes-summary::before {
+.sorus-bench-notes-summary::before {
   content: "+";
   width: 1ch;
   color: var(--accent);
 }
 
-.pinna-bench-notes[open] > .pinna-bench-notes-summary::before {
+.sorus-bench-notes[open] > .sorus-bench-notes-summary::before {
   content: "−";
 }
 
-.pinna-bench-notes-summary:is(:hover, :focus-visible) {
+.sorus-bench-notes-summary:is(:hover, :focus-visible) {
   color: var(--ink-bright);
 }
 
-.pinna-bench-notes-row {
+.sorus-bench-notes-row {
   display: grid;
   grid-template-columns: 184px minmax(0, 1fr);
   gap: 16px 32px;
@@ -774,12 +774,12 @@ p {
   border-top: 1px solid var(--line);
 }
 
-.pinna-bench-notes-row header {
+.sorus-bench-notes-row header {
   display: grid;
   gap: 4px;
 }
 
-.pinna-bench-notes-row h3 {
+.sorus-bench-notes-row h3 {
   margin: 0;
   color: var(--ink-bright);
   font-size: 0.82rem;
@@ -789,20 +789,20 @@ p {
   text-transform: uppercase;
 }
 
-.pinna-bench-notes-row header p {
+.sorus-bench-notes-row header p {
   margin: 0;
   color: var(--muted);
   font-size: 0.76rem;
   line-height: 1.5;
 }
 
-.pinna-bench-notes-row code {
+.sorus-bench-notes-row code {
   color: var(--ink-bright);
   font-size: 0.92em;
   white-space: nowrap;
 }
 
-.pinna-bench-notes-row a,
+.sorus-bench-notes-row a,
 .section-header > p a {
   color: var(--link);
 }
@@ -810,10 +810,10 @@ p {
 /* Each beam-underlined link's resting color, set above or by the base `a { color: inherit }`,
    outranks any rule in :where(), so the lit color under the pointer is set here and not in the
    beam underline's shared hover rule in design-system.css. */
-.pinna-point-test:is(:hover, :focus-visible),
+.sorus-point-test:is(:hover, :focus-visible),
 .suite-grid a:is(:hover, :focus-visible),
 .suite-figure-files a:is(:hover, :focus-visible),
-.pinna-bench-notes-row a:is(:hover, :focus-visible),
+.sorus-bench-notes-row a:is(:hover, :focus-visible),
 .section-doclink:is(:hover, :focus-visible) {
   color: var(--accent);
 }
@@ -824,7 +824,7 @@ p {
 
 /* A term and what it means, on one line each. Every row's terms share one
    width, so every row's content ends on the same line and keeps a readable measure. */
-.pinna-bench-terms {
+.sorus-bench-terms {
   display: grid;
   gap: 16px;
   max-width: 820px;
@@ -833,24 +833,24 @@ p {
   line-height: 1.6;
 }
 
-.pinna-bench-term {
+.sorus-bench-term {
   display: grid;
   grid-template-columns: 176px minmax(0, 1fr);
   gap: 4px 24px;
   align-items: baseline;
 }
 
-.pinna-bench-terms dt {
+.sorus-bench-terms dt {
   color: var(--ink-bright);
   font-weight: 700;
 }
 
-.pinna-bench-terms dd {
+.sorus-bench-terms dd {
   margin: 0;
   color: var(--lede);
 }
 
-.pinna-bench-terms ul {
+.sorus-bench-terms ul {
   display: grid;
   gap: 8px;
   margin: 8px 0 0;
@@ -859,13 +859,13 @@ p {
   list-style: none;
 }
 
-.pinna-bench-terms strong {
+.sorus-bench-terms strong {
   color: var(--ink);
   font-weight: 700;
 }
 
 /* A command on a line of its own; a long one wraps instead of widening the page. */
-.pinna-bench-terms .pinna-bench-command {
+.sorus-bench-terms .sorus-bench-command {
   display: block;
   margin: 0 0 8px;
   padding: 8px 12px;
@@ -875,13 +875,13 @@ p {
   overflow-wrap: anywhere;
 }
 
-.pinna-bench-terms .pinna-bench-command::before {
+.sorus-bench-terms .sorus-bench-command::before {
   color: var(--muted);
   content: "$ ";
 }
 
 /* A library's version sits under its name, in the term column. */
-.pinna-bench-terms dt code {
+.sorus-bench-terms dt code {
   display: block;
   color: var(--muted);
   font-size: 0.78rem;
@@ -889,32 +889,32 @@ p {
 }
 
 @media (max-width: 900px) {
-  .pinna-bench-notes-row {
+  .sorus-bench-notes-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 700px) {
-  .pinna-bench-disclaimer ul,
-  .pinna-bench-term {
+  .sorus-bench-disclaimer ul,
+  .sorus-bench-term {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 /* Four libraries by three runtimes. Fixed layout gives every runtime column the same width;
    narrower screens scroll the table. */
-.pinna-bench-scenario-column {
+.sorus-bench-scenario-column {
   width: 224px;
 }
 
-.pinna-bench-table th,
-.pinna-bench-table td {
+.sorus-bench-table th,
+.sorus-bench-table td {
   padding: 8px;
   font-size: 0.8rem;
   line-height: 24px;
 }
 
-.pinna-bench-table thead th {
+.sorus-bench-table thead th {
   background: var(--bg-dim);
   color: var(--ink-bright);
   font-size: 0.8rem;
@@ -924,7 +924,7 @@ p {
   white-space: nowrap;
 }
 
-.pinna-bench-table thead .pinna-bench-runtime {
+.sorus-bench-table thead .sorus-bench-runtime {
   color: var(--ink-bright);
   font-weight: 400;
   letter-spacing: 0;
@@ -933,8 +933,8 @@ p {
 }
 
 /* The scenario column stays in view while the figures scroll. */
-.pinna-bench-table thead th[rowspan],
-.pinna-bench-table tbody th[scope="row"] {
+.sorus-bench-table thead th[rowspan],
+.sorus-bench-table tbody th[scope="row"] {
   position: sticky;
   left: 0;
   z-index: 1;
@@ -946,52 +946,52 @@ p {
   white-space: nowrap;
 }
 
-.pinna-bench-table tbody th[scope="row"] {
+.sorus-bench-table tbody th[scope="row"] {
   background: var(--panel);
   color: var(--ink);
 }
 
 /* A brighter rule closes each library's three runtimes. */
-.pinna-bench-table .is-last:not(:last-child) {
+.sorus-bench-table .is-last:not(:last-child) {
   border-right-color: var(--edge);
 }
 
-/* Pinna's columns sit on a faint lit wash and its name is lit, so the eye finds the library the
+/* Sorus's columns sit on a faint lit wash and its name is lit, so the eye finds the library the
    page is about. The wash is 3%, far under a best cell's 18% fill, so it never reads as a win. */
-.pinna-bench-table col.is-pinna {
+.sorus-bench-table col.is-sorus {
   background: rgb(var(--accent-rgb) / 0.03);
 }
 
-.pinna-bench-table thead th.is-pinna {
+.sorus-bench-table thead th.is-sorus {
   color: var(--accent);
 }
 
 /* The row under the pointer lifts a step, lighting in --duration-control and fading in
    --duration-decay as a control does, so a row can be read across twelve columns. A best cell
    keeps its own fill. */
-.pinna-bench-table tbody :is(th, td) {
+.sorus-bench-table tbody :is(th, td) {
   transition: background-color var(--duration-decay) ease;
 }
 
-.pinna-bench-table tbody tr:hover > :is(th, td:not(.is-best)) {
+.sorus-bench-table tbody tr:hover > :is(th, td:not(.is-best)) {
   background-color: color-mix(in srgb, var(--accent) 5%, var(--panel));
   transition-duration: var(--duration-control);
 }
 
-.pinna-bench-table td {
+.sorus-bench-table td {
   color: var(--dim);
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.pinna-bench-unit {
+.sorus-bench-unit {
   color: var(--muted);
   font-size: 0.76rem;
 }
 
 /* What each color means, in a block of its own above the tables. */
-.pinna-bench-legend {
+.sorus-bench-legend {
   --corner-inset: -1px;
   display: grid;
   gap: 12px;
@@ -1000,7 +1000,7 @@ p {
   border-radius: 0;
 }
 
-.pinna-bench-legend ul {
+.sorus-bench-legend ul {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -1013,7 +1013,7 @@ p {
    Only the best cell is filled, and its fill runs under its rules, so no gray line crosses a color.
    The rest are told apart by their text, the last two tiers by their glow, and the last by its
    glitch. */
-.pinna-bench-swatch {
+.sorus-bench-swatch {
   padding: 4px 12px;
   border: 1px solid var(--line-bright);
   font-size: 0.8rem;
@@ -1021,64 +1021,64 @@ p {
   white-space: nowrap;
 }
 
-.pinna-bench-table td.is-best,
-.pinna-bench-swatch.is-best {
+.sorus-bench-table td.is-best,
+.sorus-bench-swatch.is-best {
   border-color: color-mix(in srgb, var(--accent) 18%, var(--panel));
   background: color-mix(in srgb, var(--accent) 18%, var(--panel));
   color: var(--accent);
   font-weight: 700;
 }
 
-.pinna-bench-table td.is-best.is-last:not(:last-child) {
+.sorus-bench-table td.is-best.is-last:not(:last-child) {
   border-right-color: var(--edge);
 }
 
-.pinna-bench-table td.is-near,
-.pinna-bench-swatch.is-near {
+.sorus-bench-table td.is-near,
+.sorus-bench-swatch.is-near {
   color: var(--ink);
 }
 
-.pinna-bench-table td.is-behind,
-.pinna-bench-swatch.is-behind {
+.sorus-bench-table td.is-behind,
+.sorus-bench-swatch.is-behind {
   color: var(--amber);
 }
 
-.pinna-bench-table td.is-far,
-.pinna-bench-swatch.is-far {
+.sorus-bench-table td.is-far,
+.sorus-bench-swatch.is-far {
   color: color-mix(in srgb, var(--amber) 50%, var(--red));
 }
 
-.pinna-bench-table td.is-farthest,
-.pinna-bench-swatch.is-farthest {
+.sorus-bench-table td.is-farthest,
+.sorus-bench-swatch.is-farthest {
   color: color-mix(in srgb, var(--red), #ff0033);
 }
 
 /* Past 100×, and off the scale past 1,000× or with no figure: the same red, lit. Past 100× it glows
    at about half the strength, so the two tiers read apart before the glitch starts. */
-.pinna-bench-table td.is-beyond,
-.pinna-bench-swatch.is-beyond {
+.sorus-bench-table td.is-beyond,
+.sorus-bench-swatch.is-beyond {
   color: #ff5c77;
   text-shadow:
     0 0 4px rgb(255 0 51 / 0.55),
     0 0 10px rgb(255 0 51 / 0.25);
 }
 
-.pinna-bench-table td.is-off-scale,
-.pinna-bench-swatch.is-off-scale {
+.sorus-bench-table td.is-off-scale,
+.sorus-bench-swatch.is-off-scale {
   color: #ff5c77;
   text-shadow:
     0 0 6px rgb(255 0 51 / 0.9),
     0 0 14px rgb(255 0 51 / 0.5);
 }
 
-.pinna-bench-table td.is-failed {
+.sorus-bench-table td.is-failed {
   font-size: 0.72rem;
 }
 
 /* Off the scale, the lit red also shakes and tears in short bursts: two faint copies of the text,
    cut into slices and pulled apart. With reduced motion it stays still and lit. The copies' alt
    text is empty, so a screen reader reads the figure once. */
-.pinna-bench-glitch {
+.sorus-bench-glitch {
   --glitch-cycle: 1.6s;
   --glitch-delay: 0s;
   position: relative;
@@ -1086,25 +1086,25 @@ p {
 }
 
 /* Neighbors burst at different moments, so the table does not twitch in step. */
-.pinna-bench-table td:nth-child(3n + 1) .pinna-bench-glitch {
+.sorus-bench-table td:nth-child(3n + 1) .sorus-bench-glitch {
   --glitch-delay: -0.55s;
 }
 
-.pinna-bench-table td:nth-child(3n + 2) .pinna-bench-glitch {
+.sorus-bench-table td:nth-child(3n + 2) .sorus-bench-glitch {
   --glitch-delay: -1.15s;
 }
 
-.pinna-bench-table tr:nth-child(even) .pinna-bench-glitch {
+.sorus-bench-table tr:nth-child(even) .sorus-bench-glitch {
   --glitch-cycle: 1.85s;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pinna-bench-glitch {
+  .sorus-bench-glitch {
     animation: bench-shake var(--glitch-cycle) steps(1, end) var(--glitch-delay) infinite;
   }
 
-  .pinna-bench-glitch::before,
-  .pinna-bench-glitch::after {
+  .sorus-bench-glitch::before,
+  .sorus-bench-glitch::after {
     content: attr(data-text) / "";
     position: absolute;
     inset: 0;
@@ -1113,12 +1113,12 @@ p {
     text-shadow: none;
   }
 
-  .pinna-bench-glitch::before {
+  .sorus-bench-glitch::before {
     color: #ff0033;
     animation: bench-tear-low var(--glitch-cycle) steps(1, end) var(--glitch-delay) infinite;
   }
 
-  .pinna-bench-glitch::after {
+  .sorus-bench-glitch::after {
     color: #ffd6dd;
     animation: bench-tear-high var(--glitch-cycle) steps(1, end) var(--glitch-delay) infinite;
   }
@@ -1227,27 +1227,27 @@ p {
 /* On a phone the scenario column narrows and its names wrap instead of being cut, the library
    names wrap over two lines, and a figure column takes 80px instead of 88px. */
 @media (max-width: 40rem) {
-  .pinna-bench-table {
+  .sorus-bench-table {
     min-width: calc(112px + 12 * 80px);
   }
 
-  .pinna-bench-scenario-column {
+  .sorus-bench-scenario-column {
     width: 112px;
   }
 
-  .pinna-bench-table th,
-  .pinna-bench-table td {
+  .sorus-bench-table th,
+  .sorus-bench-table td {
     padding: 8px 4px;
   }
 
-  .pinna-bench-table thead th {
+  .sorus-bench-table thead th {
     font-size: 0.74rem;
     line-height: 16px;
     white-space: normal;
   }
 
-  .pinna-bench-table thead th[rowspan],
-  .pinna-bench-table tbody th[scope="row"] {
+  .sorus-bench-table thead th[rowspan],
+  .sorus-bench-table tbody th[scope="row"] {
     padding-left: 12px;
     line-height: 18px;
     text-overflow: clip;
@@ -1256,7 +1256,7 @@ p {
 }
 
 @media (max-width: 1100px) {
-  .pinna-point {
+  .sorus-point {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -1265,16 +1265,16 @@ p {
    one on the right. The markup stays claim first, so the stacked order and the reading order do
    not change. */
 @media (min-width: 1101px) {
-  .pinna-point.is-mirrored {
+  .sorus-point.is-mirrored {
     grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
   }
 
-  .pinna-point.is-mirrored > :first-child {
+  .sorus-point.is-mirrored > :first-child {
     grid-column: 2;
     grid-row: 1;
   }
 
-  .pinna-point.is-mirrored > :last-child {
+  .sorus-point.is-mirrored > :last-child {
     grid-column: 1;
     grid-row: 1;
   }
@@ -1632,7 +1632,7 @@ p {
     pointer-events: none;
   }
 
-  .pinna-hero-code {
+  .sorus-hero-code {
     position: relative;
     z-index: 1;
   }
@@ -1997,34 +1997,34 @@ p {
 }
 
 /* ─── Shared card text: principles ─── */
-.pinna-principles :is(h3, h4, p) {
+.sorus-principles :is(h3, h4, p) {
   margin: 0;
 }
 
-.pinna-principles p {
+.sorus-principles p {
   color: var(--lede);
   font-size: 0.84rem;
   line-height: 1.6;
 }
 
-.pinna-principles p code {
+.sorus-principles p code {
   color: var(--ink-bright);
   font-size: 0.9em;
   overflow-wrap: anywhere;
 }
 
 /* ─── Principles: six numbered cells, three to a row ─── */
-.pinna-principles .fused-text {
+.sorus-principles .fused-text {
   gap: 10px;
 }
 
-.pinna-principle-number {
+.sorus-principle-number {
   color: var(--accent);
   font-family: var(--font-mono);
   font-size: 0.76rem;
 }
 
-.pinna-principles h3 {
+.sorus-principles h3 {
   color: var(--ink-bright);
   font-size: 1.05rem;
   letter-spacing: 0;
@@ -2032,7 +2032,7 @@ p {
 }
 
 /* ─── Building blocks: the call that makes a block, under its name ─── */
-.pinna-block-made {
+.sorus-block-made {
   overflow-wrap: anywhere;
   color: var(--accent);
   font-family: var(--font-mono);
@@ -2041,7 +2041,7 @@ p {
 
 /* An opt-in package's tag: a beam frame that marks a state, as the house style draws one, in
    the code bar's lettering. */
-.pinna-block-tag {
+.sorus-block-tag {
   display: inline-flex;
   align-items: center;
   height: 22px;
@@ -2059,19 +2059,19 @@ p {
 }
 
 /* A package's part: its header, then its blocks, then its exports beside a sample. */
-.pinna-part {
+.sorus-part {
   display: grid;
   gap: 48px;
 }
 
-.pinna-part + .pinna-part {
+.sorus-part + .sorus-part {
   padding-top: 48px;
   border-top: 1px solid var(--line);
 }
 
 /* The package's name and its tag stand on the heading's middle, so the three keep one line
    whatever their sizes. */
-.pinna-subheader h3 .pinna-block-made {
+.sorus-subheader h3 .sorus-block-made {
   color: var(--ink);
   font-size: 0.78rem;
   font-weight: 400;
@@ -2079,7 +2079,7 @@ p {
   text-transform: none;
 }
 
-.pinna-subheader h3 {
+.sorus-subheader h3 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 16px;
@@ -2092,17 +2092,17 @@ p {
 }
 
 @media (max-width: 1100px) {
-  .pinna-principles {
+  .sorus-principles {
     --fused-columns: 2;
   }
 }
 
 @media (max-width: 700px) {
-  .pinna-principles {
+  .sorus-principles {
     --fused-columns: 1;
   }
 
-  .pinna-principles .fused-text {
+  .sorus-principles .fused-text {
     padding: 20px;
   }
 }

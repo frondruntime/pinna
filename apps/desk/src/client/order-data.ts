@@ -1,4 +1,4 @@
-import { Model } from "@frondruntime/pinna-effect";
+import { Model } from "@frondruntime/sorus-effect";
 import { Schema } from "effect";
 import { decimal, subtract } from "./decimal.ts";
 

@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // The claims docs/public/state/realms.md makes about realms.
 import { expect, test } from "bun:test";
-import { Realm, Source } from "@frondruntime/pinna";
+import { Realm, Source } from "@frondruntime/sorus";
 import { $unread, closeScreen, screen } from "./realms.ts";
 import { $roomId } from "./state.ts";
 

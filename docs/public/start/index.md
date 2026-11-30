@@ -1,6 +1,6 @@
 ---
 title: Start
-description: Read when starting with Pinna. Install it, make a realm, boxes, and a computed value for a chat's composer, write in an update, and show the value in React.
+description: Read when starting with Sorus. Install it, make a realm, boxes, and a computed value for a chat's composer, write in an update, and show the value in React.
 ---
 
 ## Install
@@ -8,18 +8,18 @@ description: Read when starting with Pinna. Install it, make a realm, boxes, and
 Each package has the same name under every package manager.
 
 ```bash
-bun add @frondruntime/pinna
+bun add @frondruntime/sorus
 # or npm install, pnpm add, yarn add
 ```
 
-`@frondruntime/pinna-react` adds React hooks, with React 19 or later as a peer
-dependency. `@frondruntime/pinna-effect` adds Effect Schema, with `effect` 4.1
-or a later 4.x as a peer dependency; `pinna` and `pinna-react` never import
+`@frondruntime/sorus-react` adds React hooks, with React 19 or later as a peer
+dependency. `@frondruntime/sorus-effect` adds Effect Schema, with `effect` 4.1
+or a later 4.x as a peer dependency; `sorus` and `sorus-react` never import
 it, so an application without Effect never installs it.
 
 ```bash
-bun add @frondruntime/pinna @frondruntime/pinna-react
-bun add @frondruntime/pinna @frondruntime/pinna-effect effect
+bun add @frondruntime/sorus @frondruntime/sorus-react
+bun add @frondruntime/sorus @frondruntime/sorus-effect effect
 ```
 
 The rules for an agent install as skills, one per task:
@@ -46,9 +46,9 @@ An update writes the boxes; the throw undoes the first write.
   are not methods of an observable, so a misplaced one throws where it is made.
 - Pass the realm to a call that makes something or opens an update, and the
   observable to a call about one: there is no default realm to fall back on.
-- Import from `@frondruntime/pinna` and `@frondruntime/pinna-react` for
-  Effect-free code, and from `@frondruntime/pinna-effect`, which re-exports
-  every call of `pinna`, where a schema checks writes.
+- Import from `@frondruntime/sorus` and `@frondruntime/sorus-react` for
+  Effect-free code, and from `@frondruntime/sorus-effect`, which re-exports
+  every call of `sorus`, where a schema checks writes.
 
 ## Answers
 
@@ -62,8 +62,8 @@ An update writes the boxes; the throw undoes the first write.
 
 ## See also
 
-- [Why Pinna](./why.md): the principles, their costs, and the packages.
-- [Coming from MobX](./mobx.md): the Pinna call for each MobX one.
+- [Why Sorus](./why.md): the principles, their costs, and the packages.
+- [Coming from MobX](./mobx.md): the Sorus call for each MobX one.
 - [Realms](../state/realms.md): where state lives and when it ends.
 - [Boxes and computed](../state/boxes.md): boxes, computed values, atoms, models.
 - [Schema-checked boxes](../effect/boxes.md): the same calls on Effect Schema.

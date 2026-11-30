@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { Realm } from "@frondruntime/pinna";
-import { testRealm } from "@frondruntime/pinna/testing";
-import { RealmService, Source } from "@frondruntime/pinna-effect";
+import { Realm } from "@frondruntime/sorus";
+import { testRealm } from "@frondruntime/sorus/testing";
+import { RealmService, Source } from "@frondruntime/sorus-effect";
 import { Clock, Effect, Exit, Fiber, type Scope } from "effect";
 import { TestClock } from "effect/testing";
 import { type Desk, makeDesk } from "../src/client/desk.ts";

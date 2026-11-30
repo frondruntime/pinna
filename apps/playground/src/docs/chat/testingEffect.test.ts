@@ -3,8 +3,8 @@
 // realm, a program given the test's realm, and programs on TestClock. No region is printed.
 // The tests without Effect are `testing.test.ts`.
 import { expect, test } from "bun:test";
-import { record, testRealm } from "@frondruntime/pinna/testing";
-import { Box, Model, Program, Realm, RealmService, Source } from "@frondruntime/pinna-effect";
+import { record, testRealm } from "@frondruntime/sorus/testing";
+import { Box, Model, Program, Realm, RealmService, Source } from "@frondruntime/sorus-effect";
 import { Deferred, Effect, Schedule, Schema, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import { Thread } from "./collectionFields.ts";
@@ -28,7 +28,7 @@ test("an edit that drops the mention reruns the count once", () => {
 
   expect(mentions.values).toEqual([0]);
   // Over 2000 characters: $text rejects it, and the update is undone.
-  expect(() => first?.edit("x".repeat(2001))).toThrow("pinna: the box rejects this value");
+  expect(() => first?.edit("x".repeat(2001))).toThrow("sorus: the box rejects this value");
   expect(Realm.untracked(realm, (read) => first && read(first.$text))).toBe("hi");
 });
 

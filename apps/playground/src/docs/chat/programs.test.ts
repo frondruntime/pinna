@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/effect/programs.md makes about the samples in `programs.ts`.
 import { expect, test } from "bun:test";
-import { Program, Realm, Source } from "@frondruntime/pinna-effect";
+import { Program, Realm, Source } from "@frondruntime/sorus-effect";
 import { Effect, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import { $query, $results, onlineLabel, searchAsTyped } from "./programs.ts";

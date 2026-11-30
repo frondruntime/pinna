@@ -1,11 +1,11 @@
 /**
- * The sample positions model of `packages/pinna-effect/test/positions`:
+ * The sample positions model of `packages/sorus-effect/test/positions`:
  * `Position`, `Positions`, and the update stream's message. The server sends
  * decimals and dates as strings; the date formatter is the caller's, passed
  * to `Model.decode` as the `Dates` service. The transport, the rate feed, and the
  * update stream are the host's, and the playground mocks them.
  */
-import { Box, type Computed, Model, type Read, Realm } from "@frondruntime/pinna-effect";
+import { Box, type Computed, Model, type Read, Realm } from "@frondruntime/sorus-effect";
 import { BigDecimal, Context, Schema } from "effect";
 
 export const locales = ["en-US", "de-DE", "ja-JP"] as const;

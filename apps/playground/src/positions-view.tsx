@@ -1,5 +1,5 @@
-import { Box, Model, Realm } from "@frondruntime/pinna-effect";
-import { useSelect, useValue } from "@frondruntime/pinna-react";
+import { Box, Model, Realm } from "@frondruntime/sorus-effect";
+import { useSelect, useValue } from "@frondruntime/sorus-react";
 import { BigDecimal, Context, Schema } from "effect";
 import { memo, useEffect, useRef, useState } from "react";
 import {

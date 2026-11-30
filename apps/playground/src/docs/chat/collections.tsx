@@ -1,6 +1,6 @@
 // The chat's messages by key (docs/public/state/collections.md).
-import { Box, Collection, Realm } from "@frondruntime/pinna";
-import { useValue } from "@frondruntime/pinna-react";
+import { Box, Collection, Realm } from "@frondruntime/sorus";
+import { useValue } from "@frondruntime/sorus-react";
 import { memo } from "react";
 import { $messages, type Message } from "./messages.ts";
 import { app } from "./realm.ts";

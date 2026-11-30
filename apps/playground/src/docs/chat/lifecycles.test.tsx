@@ -2,7 +2,7 @@
 // Backs the claims docs/public/state/lifecycles.md makes about `lifecycles.tsx`. It renders, so
 // this file runs under a DOM.
 import { afterEach, expect, test } from "bun:test";
-import { Realm, Source } from "@frondruntime/pinna";
+import { Realm, Source } from "@frondruntime/sorus";
 import { act, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { makePreview, RoomPreview } from "./lifecycles.tsx";

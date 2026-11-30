@@ -1,6 +1,6 @@
 // The chat's boxes, computed values, and atom beyond the first pieces
 // (docs/public/state/boxes.md).
-import { Box, Computed, Source } from "@frondruntime/pinna";
+import { Box, Computed, Source } from "@frondruntime/sorus";
 import { $messages } from "./messages.ts";
 import { app } from "./realm.ts";
 import { $canSend, $composer, $roomId } from "./state.ts";

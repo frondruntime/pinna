@@ -1,5 +1,5 @@
-import { Collection, Computed, Realm, View } from "@frondruntime/pinna";
-import { Box, Model, Program, RealmService } from "@frondruntime/pinna-effect";
+import { Collection, Computed, Realm, View } from "@frondruntime/sorus";
+import { Box, Model, Program, RealmService } from "@frondruntime/sorus-effect";
 import { Effect, Schema, Stream } from "effect";
 import type { Transport } from "../transport.ts";
 import { PositionBook } from "./position-book.ts";

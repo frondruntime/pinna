@@ -2,8 +2,8 @@
 // Backs the claims docs/public/guides/saving.md makes about the samples in `saving.ts`.
 // `saving.ts` makes a saver on localStorage when it loads, so this file runs under a DOM.
 import { expect, test } from "bun:test";
-import { Box, Realm, Source } from "@frondruntime/pinna";
-import { testRealm } from "@frondruntime/pinna/testing";
+import { Box, Realm, Source } from "@frondruntime/sorus";
+import { testRealm } from "@frondruntime/sorus/testing";
 import { app } from "./realm.ts";
 import { SettingsSaver, saveDraftLanded, sendShowingCleared, type TextStorage } from "./saving.ts";
 import type { Settings } from "./snapshots.ts";

@@ -1,5 +1,5 @@
-import { Computed, Model, Realm } from "@frondruntime/pinna";
-import { Box } from "@frondruntime/pinna-effect";
+import { Computed, Model, Realm } from "@frondruntime/sorus";
+import { Box } from "@frondruntime/sorus-effect";
 import { Schema } from "effect";
 import { add, decimal, divide, fraction, subtract } from "./decimal.ts";
 import type { Desk } from "./desk.ts";

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { type Read, Realm } from "@frondruntime/pinna";
-import { held, record, testRealm } from "@frondruntime/pinna/testing";
-import { RealmService } from "@frondruntime/pinna-effect";
+import { type Read, Realm } from "@frondruntime/sorus";
+import { held, record, testRealm } from "@frondruntime/sorus/testing";
+import { RealmService } from "@frondruntime/sorus-effect";
 import { Effect, Exit, Schema } from "effect";
 import { TestClock } from "effect/testing";
 import { act, type ReactNode } from "react";
@@ -723,7 +723,7 @@ test("the browser adapter uses the same small storage contract", () => {
   expect(store.load()).toBeNull();
   store.save("layout text");
   expect(store.load()).toBe("layout text");
-  expect([...values]).toEqual([["pinna.desk.workspace", "layout text"]]);
+  expect([...values]).toEqual([["sorus.desk.workspace", "layout text"]]);
 });
 
 test("structural corruption defaults each invalid field without discarding adjacent values", () => {

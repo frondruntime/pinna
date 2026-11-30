@@ -1,6 +1,6 @@
 // What the chat's boxes, rooms, and refetches count as the same value
 // (docs/public/effect/equality.md).
-import { Box, Collection, Model, Realm } from "@frondruntime/pinna-effect";
+import { Box, Collection, Model, Realm } from "@frondruntime/sorus-effect";
 import { Equal, Hash, Schema } from "effect";
 import { app } from "./realm.ts";
 import { Room } from "./snapshotsEffect.ts";

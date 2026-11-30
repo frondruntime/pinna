@@ -1,5 +1,5 @@
-import { Collection, Computed, type Read, Realm } from "@frondruntime/pinna";
-import { Box, Model } from "@frondruntime/pinna-effect";
+import { Collection, Computed, type Read, Realm } from "@frondruntime/sorus";
+import { Box, Model } from "@frondruntime/sorus-effect";
 import { Schema } from "effect";
 import type { Workspace } from "./desk.ts";
 import {

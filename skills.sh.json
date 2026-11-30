@@ -4,28 +4,28 @@
   "groupings": [
     {
       "title": "Overview",
-      "description": "Where each Pinna call lives, and which skill covers each task.",
-      "skills": ["pinna-overview"]
+      "description": "Where each Sorus call lives, and which skill covers each task.",
+      "skills": ["sorus-overview"]
     },
     {
       "title": "State",
-      "description": "Declaring, writing, and showing Pinna state, and moving to it from MobX.",
-      "skills": ["pinna-state", "pinna-react-components", "pinna-from-mobx"]
+      "description": "Declaring, writing, and showing Sorus state, and moving to it from MobX.",
+      "skills": ["sorus-state", "sorus-react-components", "sorus-from-mobx"]
     },
     {
       "title": "Async and history",
       "description": "State from requests and sockets, optimistic writes, saving, and undo.",
-      "skills": ["pinna-stages-and-live-data", "pinna-saving-and-history"]
+      "skills": ["sorus-stages-and-live-data", "sorus-saving-and-history"]
     },
     {
       "title": "Effect",
-      "description": "Schema-checked state and Effect programs with @frondruntime/pinna-effect.",
-      "skills": ["pinna-with-effect"]
+      "description": "Schema-checked state and Effect programs with @frondruntime/sorus-effect.",
+      "skills": ["sorus-with-effect"]
     },
     {
       "title": "Testing",
-      "description": "Tests of code on Pinna, and tracing its errors.",
-      "skills": ["pinna-testing-and-errors"]
+      "description": "Tests of code on Sorus, and tracing its errors.",
+      "skills": ["sorus-testing-and-errors"]
     }
   ]
 }

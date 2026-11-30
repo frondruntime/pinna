@@ -1,7 +1,7 @@
 import { cpus, platform, release } from "node:os";
-import { Realm } from "@frondruntime/pinna";
-import { testRealm } from "@frondruntime/pinna/testing";
-import { Program, RealmService, Source } from "@frondruntime/pinna-effect";
+import { Realm } from "@frondruntime/sorus";
+import { testRealm } from "@frondruntime/sorus/testing";
+import { Program, RealmService, Source } from "@frondruntime/sorus-effect";
 import { Effect, Fiber, Queue, Stream } from "effect";
 import { TestClock } from "effect/testing";
 import { makeDesk } from "../src/client/desk.ts";

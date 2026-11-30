@@ -1,6 +1,6 @@
 /**
  * Cuts the texts a skill prints: the numbered rules and the closing sections
- * of `packages/pinna/AGENTS.md` (the hub), and the `## ` sections of a page
+ * of `packages/sorus/AGENTS.md` (the hub), and the `## ` sections of a page
  * under `docs/public`. A part of a rule or a section is named by the opening
  * words of its block, which must be found exactly once, so a reworded bullet
  * fails the build instead of dropping out of a skill.

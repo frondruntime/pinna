@@ -1,4 +1,4 @@
-/* Pinna's own token values, loaded on every page after the engine's stylesheets. */
+/* Sorus's own token values, loaded on every page after the engine's stylesheets. */
 :root {
   /* The footer's garden: one 1499px tile of small trees drawn as the brand mark is, which
      `bun run sprouts` draws from a seeded generator (`scripts/sprouts.ts`) and writes here. A data

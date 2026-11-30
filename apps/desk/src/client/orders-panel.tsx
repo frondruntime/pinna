@@ -1,4 +1,4 @@
-import { useValue, useValues } from "@frondruntime/pinna-react";
+import { useValue, useValues } from "@frondruntime/sorus-react";
 import { memo, useId } from "react";
 import type { Workspace } from "./desk.ts";
 import type { TextField } from "./form-field.ts";

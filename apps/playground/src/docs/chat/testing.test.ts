@@ -2,8 +2,8 @@
 // Backs and prints docs/public/guides/testing.md: a test realm per test, record, retainedKeys,
 // and held; also its claims about a refused send. The Effect tests are `testingEffect.test.ts`.
 import { expect, test } from "bun:test";
-import { Box, Collection, Computed, Realm, Source, Stage } from "@frondruntime/pinna";
-import { held, record, retainedKeys, testRealm } from "@frondruntime/pinna/testing";
+import { Box, Collection, Computed, Realm, Source, Stage } from "@frondruntime/sorus";
+import { held, record, retainedKeys, testRealm } from "@frondruntime/sorus/testing";
 import type { Message } from "./messages.ts";
 import { Chat } from "./model.ts";
 

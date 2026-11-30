@@ -1,5 +1,5 @@
 // The chat's room directory as Model.Schema classes and a hydrate (shared by other samples).
-import { Model } from "@frondruntime/pinna-effect";
+import { Model } from "@frondruntime/sorus-effect";
 import { Schema } from "effect";
 import { app } from "./realm.ts";
 

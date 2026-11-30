@@ -1,5 +1,5 @@
 /**
- * Pinna's agent files, rendered by `@frondruntime/site-kit/llms` from the docs collection: the
+ * Sorus's agent files, rendered by `@frondruntime/site-kit/llms` from the docs collection: the
  * routes `llms.txt`, `llms-full.txt`, and `docs/[...path].md` call these.
  */
 

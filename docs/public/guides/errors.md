@@ -9,29 +9,29 @@ description: Read when something throws or reruns unexpectedly. Know which error
 
 <!-- region chat/errors.ts#inspect -->
 
-Every error Pinna throws is a `PinnaError`, told apart by its `_tag`.
+Every error Sorus throws is a `SorusError`, told apart by its `_tag`.
 
 <!-- region chat/errors.ts#tag -->
 
 ## Rules
 
 - An error with a caller throws to it, and an update that throws is undone:
-  every check runs in every build, since Pinna has no development mode.
+  every check runs in every build, since Sorus has no development mode.
 - An error with no caller goes to `onError` ([Realms](../state/realms.md)): a
   watch effect's, an autorun's after its first run, a hook's, a `Realm.onUpdate`
   listener's. The write has landed; the first run of a watch or autorun throws
   to the caller.
 - Name what gets debugged with `{ name }` on a box or a computed value: a
   named computed value keeps why it last recomputed, and its errors name it.
-- Match an error by `isPinnaError`, never by `instanceof`, which fails across
-  two copies of Pinna, or by message text, which changes with the API.
+- Match an error by `isSorusError`, never by `instanceof`, which fails across
+  two copies of Sorus, or by message text, which changes with the API.
 
 ## Answers
 
 | Call | Answers |
 | --- | --- |
 | `Source.inspect($x)` | `{ name, realm, dependencies, observers, lastReason, stages }`, one level deep. `lastReason` is `undefined` unless the value is a named computed value that has run. |
-| `isPinnaError(error, tag?)` | Whether `error` is a `PinnaError`; with `tag`, whether it is that error, narrowed to its class. |
+| `isSorusError(error, tag?)` | Whether `error` is a `SorusError`; with `tag`, whether it is that error, narrowed to its class. |
 
 ## With Effect
 

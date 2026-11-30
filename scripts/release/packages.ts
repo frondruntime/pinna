@@ -65,10 +65,10 @@ const releasePackage = (
  * for a version that is not there yet.
  */
 export const releasePackages: ReadonlyArray<ReleasePackage> = [
-  releasePackage("pinna-core", true, ["index"]),
-  releasePackage("pinna", true, ["index", "internal/index", "testing/index"], ["AGENTS.md"]),
-  releasePackage("pinna-effect", true, ["index"]),
-  releasePackage("pinna-react", true, ["index"]),
+  releasePackage("sorus-core", true, ["index"]),
+  releasePackage("sorus", true, ["index", "internal/index", "testing/index"], ["AGENTS.md"]),
+  releasePackage("sorus-effect", true, ["index"]),
+  releasePackage("sorus-react", true, ["index"]),
 ];
 
 export const packageKeys = releasePackages.map((published) => published.key);

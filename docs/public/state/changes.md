@@ -27,7 +27,7 @@ redo replays it.
   that updates on every record loops; a listener's error goes to `onError`.
 - `write.revert` and `write.replay` take only a record `Realm.onUpdate` handed
   out, and only while the state is as the record left it; anything else throws
-  `pinna/record-not-applicable` before a write. Revert newest first, replay oldest first.
+  `sorus/record-not-applicable` before a write. Revert newest first, replay oldest first.
 - A record names boxes and collections by identity, so it lives for one
   session; a consumer that persists maps them to paths itself. A view and a
   collection's own boxes are in no record.

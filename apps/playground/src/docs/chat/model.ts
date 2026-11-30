@@ -1,6 +1,6 @@
 // The chat as a model, made once per realm (docs/public/state/boxes.md,
 // docs/public/start/mobx.md, docs/public/state/snapshots.md).
-import { Box, Computed, Model, Realm } from "@frondruntime/pinna";
+import { Box, Computed, Model, Realm } from "@frondruntime/sorus";
 import type { Composer } from "./state.ts";
 
 // #region chat

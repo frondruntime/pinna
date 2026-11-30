@@ -1,5 +1,5 @@
 // The chat's message as a model checked by its schema (docs/public/effect/classes.md).
-import { Computed, Model, Realm, RealmService } from "@frondruntime/pinna-effect";
+import { Computed, Model, Realm, RealmService } from "@frondruntime/sorus-effect";
 import { Context, Effect, Schema } from "effect";
 import { app } from "./realm.ts";
 

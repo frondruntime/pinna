@@ -1,4 +1,4 @@
-import { useValue } from "@frondruntime/pinna-react";
+import { useValue } from "@frondruntime/sorus-react";
 import { memo, useState } from "react";
 import type { Layouts } from "./layouts.ts";
 import type { DroppedPart } from "./workspace-data.ts";

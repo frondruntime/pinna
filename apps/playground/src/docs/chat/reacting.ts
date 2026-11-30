@@ -1,5 +1,5 @@
 // Code that runs when the chat's state changes (docs/public/state/reacting.md).
-import { Computed, Realm } from "@frondruntime/pinna";
+import { Computed, Realm } from "@frondruntime/sorus";
 import { $lastInRoom } from "./boxes.ts";
 import { app } from "./realm.ts";
 import { $composer } from "./state.ts";

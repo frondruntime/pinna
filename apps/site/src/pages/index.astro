@@ -5,8 +5,8 @@ import {
   cases as expectedCases,
   probes as expectedProbes,
   type Miss,
-} from "../../../../packages/pinna/test/conformance/shared-suite/expected.ts";
-import type { FrameworkName } from "../../../../packages/pinna/test/conformance/shared-suite/frameworks.ts";
+} from "../../../../packages/sorus/test/conformance/shared-suite/expected.ts";
+import type { FrameworkName } from "../../../../packages/sorus/test/conformance/shared-suite/frameworks.ts";
 import counterSample from "../../../playground/src/landing/counter.tsx?raw";
 import effectSample from "../../../playground/src/landing/effect.ts?raw";
 import explicitSample from "../../../playground/src/landing/explicit.ts?raw";
@@ -24,7 +24,7 @@ import { projectRepositoryUrl, siteDescription } from "../lib/siteMetadata";
 import "@frondruntime/site-kit/styles/landing.css";
 import "../styles/landing.css";
 
-const title = "Pinna — Reactive state that’s hard to get wrong";
+const title = "Sorus — Reactive state that’s hard to get wrong";
 
 // A type error a sample shows is marked in the sample itself, under its line (landingSamples.ts).
 const todoHtml = await highlightSample(todoSample, "todo");
@@ -34,12 +34,12 @@ const fileUrl = (path: string) => `${projectRepositoryUrl}/blob/main/${path}`;
 const performanceUrl = fileUrl("docs/performance.md");
 const designUrl = (anchor: string) => `${fileUrl("docs/design.md")}#${anchor}`;
 
-// The page follows the README's order: what Pinna is, its principles, its building blocks and a
+// The page follows the README's order: what Sorus is, its principles, its building blocks and a
 // row of further blocks, its performance and conformance, and the install. A body marks its
 // identifiers with backticks; the page renders them as `<code>`.
 
 // The principles section: the README's six, each cut or filled to about the same length so the
-// cards line up; the README and the Why Pinna page keep the full text.
+// cards line up; the README and the Why Sorus page keep the full text.
 const principles: ReadonlyArray<{ readonly title: string; readonly body: string }> = [
   {
     title: "Glitch-free by construction.",
@@ -63,7 +63,7 @@ const principles: ReadonlyArray<{ readonly title: string; readonly body: string 
   },
   {
     title: "The graph imports nothing.",
-    body: "`@frondruntime/pinna-core` has no runtime dependencies. `pinna` and `pinna-react` import nothing from Effect; only the opt-in `pinna-effect` does, so an application without Effect never loads it.",
+    body: "`@frondruntime/sorus-core` has no runtime dependencies. `sorus` and `sorus-react` import nothing from Effect; only the opt-in `sorus-effect` does, so an application without Effect never loads it.",
   },
 ];
 
@@ -104,22 +104,22 @@ const installSets: ReadonlyArray<{
 }> = await Promise.all(
   [
     {
-      title: "Pinna",
+      title: "Sorus",
       note: "No Effect, no React.",
       bar: "the core",
-      packages: ["@frondruntime/pinna"],
+      packages: ["@frondruntime/sorus"],
     },
     {
       title: "+ React",
-      note: "`pinna` and React 19 or later are peer dependencies.",
+      note: "`sorus` and React 19 or later are peer dependencies.",
       bar: "with the hooks",
-      packages: ["@frondruntime/pinna", "@frondruntime/pinna-react"],
+      packages: ["@frondruntime/sorus", "@frondruntime/sorus-react"],
     },
     {
       title: "+ Effect",
-      note: "`pinna` and `effect` 4.1 or a later 4.x are peer dependencies. An application without Effect never installs it.",
+      note: "`sorus` and `effect` 4.1 or a later 4.x are peer dependencies. An application without Effect never installs it.",
       bar: "with Effect Schema, opt-in",
-      packages: ["@frondruntime/pinna", "@frondruntime/pinna-effect effect"],
+      packages: ["@frondruntime/sorus", "@frondruntime/sorus-effect effect"],
     },
   ].map(async (set) => ({
     title: set.title,
@@ -154,7 +154,7 @@ const rules: ReadonlyArray<{
   {
     region: "realm",
     title: "State lives in a realm.",
-    body: "Pinna keeps no global state: a box answers only to the realm that made it. A call from another realm, or out of its place, throws and says where the call belongs.",
+    body: "Sorus keeps no global state: a box answers only to the realm that made it. A call from another realm, or out of its place, throws and says where the call belongs.",
     bar: "two realms, and calls out of place",
   },
 ];
@@ -177,17 +177,17 @@ const reactPoints: ReadonlyArray<{
   {
     title: "React Compiler",
     body: "Components compiled with `babel-plugin-react-compiler` stay current, even one that hands its model to a helper. Reads live inside hooks, so the compiler is free to memoize the rest.",
-    test: "packages/pinna-react/test/compiler.test.tsx",
+    test: "packages/sorus-react/test/compiler.test.tsx",
   },
   {
     title: "Strict Mode",
     body: "Hooks subscribe through `useSyncExternalStore`. Strict Mode renders and mounts twice, and leaves no extra subscription behind: work started for the first observer stops after the last one.",
-    test: "packages/pinna-react/test/react.test.tsx",
+    test: "packages/sorus-react/test/react.test.tsx",
   },
   {
     title: "Server rendering",
     body: "Each request creates its own realm and hands it to `RealmProvider`. A server render reads values and observes nothing.",
-    test: "packages/pinna-react/test/react.test.tsx",
+    test: "packages/sorus-react/test/react.test.tsx",
   },
 ];
 
@@ -223,7 +223,7 @@ const morePoints: ReadonlyArray<{
   },
 ];
 
-// The core part of the building blocks: Pinna alone, every job in one sample.
+// The core part of the building blocks: Sorus alone, every job in one sample.
 const apiHtml = await highlightSample(counterSample, "api");
 
 // The Effect part of the building blocks: one sample, and what it shows. The whole story is on /effect.
@@ -236,26 +236,26 @@ const effectPoints: ReadonlyArray<{
   {
     title: "A model is a Model.Schema.",
     body: "An Effect `Schema.Class` whose `$` fields are boxes that check every write (`Model.boxField`) or collections that check each row (`Model.collectionField`). `Model.decode(realm, schema)(input)` makes one from wire data, and it encodes back.",
-    test: "packages/pinna-effect/test/mix.test.ts",
+    test: "packages/sorus-effect/test/mix.test.ts",
   },
   {
     title: "The realm is a service.",
     body: "`Model.decode` hands the realm to what it makes as `RealmService`, and programs read the same service.",
-    test: "packages/pinna-effect/test/effect.test.ts",
+    test: "packages/sorus-effect/test/effect.test.ts",
   },
   {
     title: "Programs stop with their scope.",
     body: "`Program.watchScoped` runs an effect on each change, `Program.fromStream` turns a stream into a value, and both stop when their scope closes.",
-    test: "packages/pinna-effect/test/effect.test.ts",
+    test: "packages/sorus-effect/test/effect.test.ts",
   },
 ];
 
-// The building blocks section: one part per package, its main points beside one sample. `pinna`
-// knows neither React nor Effect; `pinna-react` and `pinna-effect` are opt-in.
+// The building blocks section: one part per package, its main points beside one sample. `sorus`
+// knows neither React nor Effect; `sorus-react` and `sorus-effect` are opt-in.
 const parts: ReadonlyArray<{
   readonly id: string;
   readonly title: string;
-  readonly name: "pinna" | "pinna-react" | "pinna-effect";
+  readonly name: "sorus" | "sorus-react" | "sorus-effect";
   readonly optIn: boolean;
   readonly lede: string;
   readonly doc?: { readonly href: string; readonly label: string };
@@ -273,34 +273,34 @@ const parts: ReadonlyArray<{
   {
     id: "core",
     title: "Core",
-    name: "pinna",
+    name: "sorus",
     optIn: false,
-    lede: "A state manager decides where state lives, then creates it, reads and observes it, and writes it. The sample uses `@frondruntime/pinna` alone.",
+    lede: "A state manager decides where state lives, then creates it, reads and observes it, and writes it. The sample uses `@frondruntime/sorus` alone.",
     points: corePoints,
     bar: "the five jobs",
     html: apiHtml,
-    codeClass: "code-block-pinna",
+    codeClass: "code-block-sorus",
     mirrored: true,
   },
   {
     id: "react",
     title: "React",
-    name: "pinna-react",
+    name: "sorus-react",
     optIn: true,
     lede: "Components read through hooks, and no component is wrapped. Each feature below works with plain hooks and has a test.",
     points: reactPoints,
     bar: "a provider, a hook read, and a write from a handler",
     html: reactHtml,
-    codeClass: "code-block-pinna",
+    codeClass: "code-block-sorus",
     mirrored: false,
   },
   {
     id: "effect",
     title: "Effect",
-    name: "pinna-effect",
+    name: "sorus-effect",
     optIn: true,
-    lede: "For an application already on Effect: models on Effect Schema, and programs that stop with their scope. Every other sample on the page uses `pinna` and `pinna-react`, which import nothing from Effect; an application without Effect never installs it.",
-    doc: { href: "/effect", label: "Pinna for Effect" },
+    lede: "For an application already on Effect: models on Effect Schema, and programs that stop with their scope. Every other sample on the page uses `sorus` and `sorus-react`, which import nothing from Effect; an application without Effect never installs it.",
+    doc: { href: "/effect", label: "Sorus for Effect" },
     points: effectPoints,
     bar: "a model, a checked write, and a program",
     html: effectHtml,
@@ -309,7 +309,7 @@ const parts: ReadonlyArray<{
   },
 ];
 
-// reactive-framework-test-suite 0.2.0, run on Pinna, MobX, and alien-signals in `packages/pinna/test/conformance/
+// reactive-framework-test-suite 0.2.0, run on Sorus, MobX, and alien-signals in `packages/sorus/test/conformance/
 // shared-suite`. The case ids and titles come from the pinned package, the misses from the
 // suite's `expected.ts`, which `bun run test` checks: a case it does not list passes, and a gap
 // that opens or closes fails the run. A library is one entry of `suiteLibraries`, so a third row
@@ -325,7 +325,7 @@ const suiteLibraries: ReadonlyArray<{
   readonly key: FrameworkName;
   readonly name: string;
 }> = [
-  { key: "pinna", name: "Pinna" },
+  { key: "sorus", name: "Sorus" },
   { key: "mobx", name: "MobX 7.1.7" },
   { key: "alien-signals", name: "alien-signals 3.2.1" },
 ];
@@ -362,13 +362,13 @@ const suiteLegend = (
 
 
 const probeTotal = behaviors.cases.length;
-const pinnaProbeMisses = Object.values(expectedProbes.pinna).filter((answer) => typeof answer !== "string").length;
+const sorusProbeMisses = Object.values(expectedProbes.sorus).filter((answer) => typeof answer !== "string").length;
 
 const suiteSource = "https://github.com/johnsoncodehk/reactive-framework-test-suite";
 
-const sharedCasesPath = "packages/pinna-bench/test/conformance";
+const sharedCasesPath = "packages/sorus-bench/test/conformance";
 
-// The other suites that run in this repository, as Pinna's own result and the file behind it.
+// The other suites that run in this repository, as Sorus's own result and the file behind it.
 // The figures are the suites' own expectations, which `bun run test` checks.
 interface OtherSuite {
   readonly figure: string;
@@ -378,14 +378,14 @@ interface OtherSuite {
 }
 
 // The MobX conformance files, each package's `test/conformance/mobx-uses`.
-const mobxUses = (name: "pinna" | "pinna-effect" | "pinna-react") => ({
+const mobxUses = (name: "sorus" | "sorus-effect" | "sorus-react") => ({
   text: name,
   href: sourceUrl(`packages/${name}/test/conformance/mobx-uses`),
 });
 
 const otherSuites: ReadonlyArray<OtherSuite> = [
   {
-    // The count of `cases` in cases.ts, and `gaps.ts` lists no Pinna miss. The page cannot import
+    // The count of `cases` in cases.ts, and `gaps.ts` lists no Sorus miss. The page cannot import
     // the cases: the module imports `bun:test` at runtime.
     figure: "20 of 20",
     label: "shared cases: diamonds, glitches, dynamic dependencies, batching, errors",
@@ -393,15 +393,15 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
   },
   {
     figure: "200",
-    label: "seeded random graphs, run on Pinna, MobX, and alien-signals and compared on notifications, values, and recomputes",
+    label: "seeded random graphs, run on Sorus, MobX, and alien-signals and compared on notifications, values, and recomputes",
     files: [{ text: "differential.test.ts", href: fileUrl(`${sharedCasesPath}/differential.test.ts`) }],
   },
   {
-    // 7 files in pinna, 3 in pinna-effect, 1 in pinna-react; one of them,
+    // 7 files in sorus, 3 in sorus-effect, 1 in sorus-react; one of them,
     // become-observed.test.ts, is ported from MobX's tests and keeps its MIT notice.
     figure: "11 files",
-    label: "of MobX as an application uses it, each case run on MobX and on Pinna, with every difference stated in the file",
-    files: [mobxUses("pinna"), mobxUses("pinna-effect"), mobxUses("pinna-react")],
+    label: "of MobX as an application uses it, each case run on MobX and on Sorus, with every difference stated in the file",
+    files: [mobxUses("sorus"), mobxUses("sorus-effect"), mobxUses("sorus-react")],
     source: { text: "against MobX 7.1.7", href: "https://github.com/mobxjs/mobx" },
   },
 ];
@@ -430,12 +430,12 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
           </h1>
 
           <p class="lede">
-            <span class="lede-c-pinna">Pinna</span> is glitch-free reactive state for applications:
+            <span class="lede-c-sorus">Sorus</span> is glitch-free reactive state for applications:
             granular reads and updates, cached derived values, and lifecycles driven by observation.
             One way to declare a model, one way to write, and an error instead of silent misuse.
           </p>
           <p class="lede lede-small">
-            <code>@frondruntime/pinna</code> and <code>@frondruntime/pinna-react</code> import nothing
+            <code>@frondruntime/sorus</code> and <code>@frondruntime/sorus-react</code> import nothing
             from Effect; Effect Schema support is a separate, opt-in package.
           </p>
 
@@ -448,7 +448,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
         </div>
       </div>
 
-      <div class="code-block code-block-pinna pinna-hero-code">
+      <div class="code-block code-block-sorus sorus-hero-code">
         <div class="code-bar"><span>the graph above, as code: a realm, a box, a computed value, an update, and a row</span></div>
         <div set:html={todoHtml} />
       </div>
@@ -465,15 +465,15 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
           <p>
             Six rules shape the API; the principles page explains why.
           </p>
-          <a href={docsPath("start/why")} class="section-doclink">Why Pinna</a>
+          <a href={docsPath("start/why")} class="section-doclink">Why Sorus</a>
         </header>
 
-        <ol class="fused pinna-principles">
+        <ol class="fused sorus-principles">
           {
             principles.map((item, index) => (
               <li class="fused-cell">
                 <div class="fused-text">
-                  <span class="pinna-principle-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span class="sorus-principle-number">{String(index + 1).padStart(2, "0")}</span>
                   <h3>{item.title}</h3>
                   <p>
                     <InlineCode text={item.body} />
@@ -484,15 +484,15 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
           }
         </ol>
 
-        <div class="pinna-points">
+        <div class="sorus-points">
           {
             ruleSections.map((rule) => (
-              <article class="pinna-point">
-                <div class="pinna-point-text">
+              <article class="sorus-point">
+                <div class="sorus-point-text">
                   <h3>{rule.title}</h3>
                   <p>{rule.body}</p>
                 </div>
-                <div class="code-block code-block-pinna">
+                <div class="code-block code-block-sorus">
                   <div class="code-bar"><span>{rule.bar}</span></div>
                   <div set:html={rule.html} />
                 </div>
@@ -512,8 +512,8 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
         <header class="section-header">
           <h2 id="building-blocks-title">Building blocks.</h2>
           <p>
-            Three packages. <code>@frondruntime/pinna</code> holds every block and knows neither React
-            nor Effect; <code>pinna-react</code> and <code>pinna-effect</code> are opt-in layers over it. A
+            Three packages. <code>@frondruntime/sorus</code> holds every block and knows neither React
+            nor Effect; <code>sorus-react</code> and <code>sorus-effect</code> are opt-in layers over it. A
             call that makes an observable, opens an update, or starts a watcher takes the realm first; a
             call about one observable, such as <code>useValue</code> or <code>Source.inspect</code>, takes
             the observable.
@@ -524,12 +524,12 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
         {
           parts.map((part) => {
             return (
-              <div class="pinna-part" id={part.id}>
-                <header class="section-header pinna-subheader">
+              <div class="sorus-part" id={part.id}>
+                <header class="section-header sorus-subheader">
                   <h3>
                     {part.title}
-                    {part.optIn && <span class="pinna-block-tag">opt-in</span>}
-                    <code class="pinna-block-made">{`@frondruntime/${part.name}`}</code>
+                    {part.optIn && <span class="sorus-block-tag">opt-in</span>}
+                    <code class="sorus-block-made">{`@frondruntime/${part.name}`}</code>
                   </h3>
                   <p>
                     <InlineCode text={part.lede} />
@@ -541,9 +541,9 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                   )}
                 </header>
 
-                <div class="pinna-points">
-                  <article class:list={["pinna-point", { "is-mirrored": part.mirrored }]}>
-                    <ul class="pinna-point-list" aria-label={`The main points of ${part.name}`}>
+                <div class="sorus-points">
+                  <article class:list={["sorus-point", { "is-mirrored": part.mirrored }]}>
+                    <ul class="sorus-point-list" aria-label={`The main points of ${part.name}`}>
                       {part.points.map((item) => (
                         <li>
                           <h3>{item.title}</h3>
@@ -551,13 +551,13 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                             <InlineCode text={item.body} />
                           </p>
                           {item.doc !== undefined && (
-                            <a class="pinna-point-test" href={item.doc.href}>
+                            <a class="sorus-point-test" href={item.doc.href}>
                               {item.doc.label}
                             </a>
                           )}
                           {item.test !== undefined && (
                             <a
-                              class="pinna-point-test"
+                              class="sorus-point-test"
                               href={sourceUrl(item.test)}
                               target="_blank"
                               rel="noopener noreferrer"
@@ -593,7 +593,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
         <header class="section-header">
           <h2 id="more-title">And more.</h2>
           <p>
-            Blocks the core sample leaves out, all in <code>@frondruntime/pinna</code>. The docs cover
+            Blocks the core sample leaves out, all in <code>@frondruntime/sorus</code>. The docs cover
             each one and the rest.
           </p>
         </header>
@@ -607,9 +607,9 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                   <p>
                     <InlineCode text={item.body} />
                   </p>
-                  <a class="pinna-point-test" href={item.doc.href}>{item.doc.label}</a>
+                  <a class="sorus-point-test" href={item.doc.href}>{item.doc.label}</a>
                 </div>
-                <div class="code-block code-block-pinna">
+                <div class="code-block code-block-sorus">
                   <div class="code-bar"><span>{item.bar}</span></div>
                   <div set:html={item.html} />
                 </div>
@@ -629,10 +629,10 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
         <header class="section-header">
           <h2 id="performance-title">Performance.</h2>
           <p>
-            Tracking every read costs speed, and Pinna does not trade it away. The cost is held to
+            Tracking every read costs speed, and Sorus does not trade it away. The cost is held to
             a budget on Hermes, the engine React Native ships: the public layer within 2× of
             alien-signals' time, the graph core within 1.6×, and faster than MobX everywhere. The tables
-            measure speed and memory for Pinna, alien-signals, Legend State, and MobX: in a React
+            measure speed and memory for Sorus, alien-signals, Legend State, and MobX: in a React
             Native app on iOS, with the web and Android not measured yet, and for the graph alone on
             Bun, Node, and Hermes.
           </p>
@@ -641,12 +641,12 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
           </a>
         </header>
 
-        <div class="pinna-bench">
-          <aside class="pinna-bench-disclaimer" aria-labelledby="bench-disclaimer-title">
+        <div class="sorus-bench">
+          <aside class="sorus-bench-disclaimer" aria-labelledby="bench-disclaimer-title">
             <h3 id="bench-disclaimer-title" class="code-bar">
               <span>Preview figures</span>
             </h3>
-            <div class="pinna-bench-disclaimer-body">
+            <div class="sorus-bench-disclaimer-body">
               <p>Read a gap as a direction, not a ranking.</p>
               <ul>
                 <li>
@@ -662,7 +662,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                 <li>
                   <strong>Two dates</strong>
                   <span>
-                    Pinna and alien-signals on Node and Hermes are from 0.2.0; the other cells
+                    Sorus and alien-signals on Node and Hermes are from 0.2.0; the other cells
                     are earlier runs.
                   </span>
                 </li>
@@ -674,45 +674,45 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
             </div>
           </aside>
 
-          <div class="pinna-bench-legend">
-            <p class="pinna-bench-note">
+          <div class="sorus-bench-legend">
+            <p class="sorus-bench-note">
               Lower is better. Each cell is colored against the best figure in its row on the same
               runtime.
             </p>
             <ul>
               {benchLegend.map((entry) => (
-                <li class={`pinna-bench-swatch is-${entry.tone}`}>
+                <li class={`sorus-bench-swatch is-${entry.tone}`}>
                   {entry.tone === "off-scale" ? (
-                    <span class="pinna-bench-glitch" data-text={entry.text}>{entry.text}</span>
+                    <span class="sorus-bench-glitch" data-text={entry.text}>{entry.text}</span>
                   ) : (
                     entry.text
                   )}
                 </li>
               ))}
             </ul>
-            <p class="pinna-bench-note">Hover a cell for its ratio. A dash is not measured.</p>
+            <p class="sorus-bench-note">Hover a cell for its ratio. A dash is not measured.</p>
           </div>
           {
             benchTables.map((table) => {
               const runtimes = table.runtimes;
               return (
-              <section class="pinna-bench-block" aria-label={table.title}>
+              <section class="sorus-bench-block" aria-label={table.title}>
                 <h3>{table.title}</h3>
                 {table.groups.map((group) => (
-                  <div class="pinna-bench-group">
-                    <h4 class="pinna-bench-group-title">
-                      {group.title} <span class="pinna-bench-unit">{group.unit}</span>
+                  <div class="sorus-bench-group">
+                    <h4 class="sorus-bench-group-title">
+                      {group.title} <span class="sorus-bench-unit">{group.unit}</span>
                     </h4>
-                    <div class="pinna-bench-scroll">
-                      <table class="pinna-bench-table">
+                    <div class="sorus-bench-scroll">
+                      <table class="sorus-bench-table">
                         <caption class="visually-hidden">
-                          {table.title}, {group.title.toLowerCase()}: Pinna, alien-signals, Legend State, and MobX on{" "}
+                          {table.title}, {group.title.toLowerCase()}: Sorus, alien-signals, Legend State, and MobX on{" "}
                           {runtimes.map((runtime) => runtime.name).join(", ")}
                         </caption>
                         <colgroup>
-                          <col class="pinna-bench-scenario-column" />
+                          <col class="sorus-bench-scenario-column" />
                           {benchLibraries.map((library) =>
-                            runtimes.map(() => <col class:list={{ "is-pinna": library.key === "pinna" }} />),
+                            runtimes.map(() => <col class:list={{ "is-sorus": library.key === "sorus" }} />),
                           )}
                         </colgroup>
                         <thead>
@@ -724,7 +724,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                               <th
                                 scope="colgroup"
                                 colspan={runtimes.length}
-                                class:list={["is-last", { "is-pinna": library.key === "pinna" }]}
+                                class:list={["is-last", { "is-sorus": library.key === "sorus" }]}
                               >
                                 {library.name}
                               </th>
@@ -736,7 +736,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                                 <th
                                   scope="col"
                                   class:list={[
-                                    "pinna-bench-runtime",
+                                    "sorus-bench-runtime",
                                     { "is-last": index === runtimes.length - 1 },
                                   ]}
                                 >
@@ -751,7 +751,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                             <tr>
                               <th scope="row" title={row.name}>
                                 {row.name}
-                                {row.unit !== undefined && <span class="pinna-bench-unit"> {row.unit}</span>}
+                                {row.unit !== undefined && <span class="sorus-bench-unit"> {row.unit}</span>}
                               </th>
                               {benchLibraries.map((library) =>
                                 runtimes.map((runtime, index) => {
@@ -765,7 +765,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                                       title={cell.note}
                                     >
                                       {cell.tone === "off-scale" ? (
-                                        <span class="pinna-bench-glitch" data-text={cell.text}>{cell.text}</span>
+                                        <span class="sorus-bench-glitch" data-text={cell.text}>{cell.text}</span>
                                       ) : (
                                         cell.text
                                       )}
@@ -785,25 +785,25 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
             })
           }
 
-          <details class="pinna-bench-notes">
-            <summary class="pinna-bench-notes-summary">How these were measured</summary>
-            <section class="pinna-bench-notes-row" aria-labelledby="bench-notes-where">
+          <details class="sorus-bench-notes">
+            <summary class="sorus-bench-notes-summary">How these were measured</summary>
+            <section class="sorus-bench-notes-row" aria-labelledby="bench-notes-where">
               <header>
                 <h3 id="bench-notes-where">Where they ran</h3>
                 <p>The app on 2026-11-16, the graph on 2026-11-18.</p>
               </header>
-              <dl class="pinna-bench-terms">
-                <div class="pinna-bench-term">
+              <dl class="sorus-bench-terms">
+                <div class="sorus-bench-term">
                   <dt>The app</dt>
                   <dd>
                     <code>apps/rn-bench</code>, a release build on Hermes on the iPhone 17 Pro
                     simulator. 10,000 rows, full mode. Each figure is the median of three rounds.
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>The graph on Node and Hermes</dt>
                   <dd>
-                    pinna-bench's rough tier on Node <code>26.13.1</code> and on Hermes{" "}
+                    sorus-bench's rough tier on Node <code>26.13.1</code> and on Hermes{" "}
                     <code>260318099.0.5</code>, the one React Native <code>0.88.1</code> ships,
                     from the command line. One launch a cell, a process of its own that makes the
                     library's instance once; a figure is the median of that launch's samples. The
@@ -812,7 +812,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                     production build.
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>The graph on Bun</dt>
                   <dd>
                     <code>bench:graph</code> on Bun <code>1.4.4</code>, the median of 9 runs, each
@@ -822,27 +822,27 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
               </dl>
             </section>
 
-            <section class="pinna-bench-notes-row" aria-labelledby="bench-notes-counted">
+            <section class="sorus-bench-notes-row" aria-labelledby="bench-notes-counted">
               <header>
                 <h3 id="bench-notes-counted">What a figure counts</h3>
               </header>
-              <dl class="pinna-bench-terms">
-                <div class="pinna-bench-term">
+              <dl class="sorus-bench-terms">
+                <div class="sorus-bench-term">
                   <dt>App speed</dt>
                   <dd>
-                    The synchronous write. Pinna and alien-signals rerun their readers inside it;
+                    The synchronous write. Sorus and alien-signals rerun their readers inside it;
                     MobX and Legend State rerun theirs in the render that follows, which is not
                     timed.
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>Parsing</dt>
                   <dd>
                     Left out. Every store takes plain values: <code>JSON.parse</code> and the
                     conversion from wire JSON, 760 to 845 ms of each bulk write, are timed apart.
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>App memory</dt>
                   <dd>
                     Hermes's own counters, the median of the three rounds.
@@ -859,11 +859,11 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                     </ul>
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>Graph memory</dt>
                   <dd>
                     Kilobytes allocated by one run of each scenario, the median of the runs, from
-                    the same pinna-bench run as the speed figures.
+                    the same sorus-bench run as the speed figures.
                     <ul>
                       <li>
                         <strong>Node:</strong> V8's total allocated bytes, in a launch of its own
@@ -880,12 +880,12 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
               </dl>
             </section>
 
-            <section class="pinna-bench-notes-row" aria-labelledby="bench-notes-same">
+            <section class="sorus-bench-notes-row" aria-labelledby="bench-notes-same">
               <header>
                 <h3 id="bench-notes-same">The same for every library</h3>
               </header>
-              <dl class="pinna-bench-terms">
-                <div class="pinna-bench-term">
+              <dl class="sorus-bench-terms">
+                <div class="sorus-bench-term">
                   <dt>One shape</dt>
                   <dd>
                     Every store in the app keeps the same three fields of a row reactive, and all
@@ -893,7 +893,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                     a comparison all four share.
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>One build</dt>
                   <dd>
                     babel-preset-expo's defaults, tuned for none of them, and no store's rows
@@ -902,38 +902,38 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                     <code>callSuper</code> helper.
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>Noise</dt>
                   <dd>Insert and remove vary up to 3× between rounds.</dd>
                 </div>
               </dl>
             </section>
 
-            <section class="pinna-bench-notes-row" aria-labelledby="bench-notes-libraries">
+            <section class="sorus-bench-notes-row" aria-labelledby="bench-notes-libraries">
               <header>
                 <h3 id="bench-notes-libraries">Each library</h3>
               </header>
-              <dl class="pinna-bench-terms">
-                <div class="pinna-bench-term">
-                  <dt>Pinna</dt>
+              <dl class="sorus-bench-terms">
+                <div class="sorus-bench-term">
+                  <dt>Sorus</dt>
                   <dd>
                     Plain boxes, which check nothing, held in plain objects rather than{" "}
                     <code>Model</code> subclasses. Its tick looks rows up through{" "}
                     <code>read.row</code>, which makes nothing per key where nothing tracks.
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>alien-signals <code>3.2.1</code></dt>
                   <dd>In the app, through a React hook written for this app.</dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>Legend State <code>3.0.0-beta.48</code></dt>
                   <dd>
                     A beta. In the app, loaded in one set; its ticks are not profiled. In the
                     graph, its deep chain overflows the stack on Node and Hermes.
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>MobX <code>7.1.7</code></dt>
                   <dd>
                     It makes an <code>ObservableValue</code>, which extends <code>Atom</code>, per
@@ -946,33 +946,33 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
               </dl>
             </section>
 
-            <section class="pinna-bench-notes-row" aria-labelledby="bench-notes-reproduce">
+            <section class="sorus-bench-notes-row" aria-labelledby="bench-notes-reproduce">
               <header>
                 <h3 id="bench-notes-reproduce">Reproducing</h3>
               </header>
-              <dl class="pinna-bench-terms">
-                <div class="pinna-bench-term">
+              <dl class="sorus-bench-terms">
+                <div class="sorus-bench-term">
                   <dt>Node and Hermes</dt>
                   <dd>
-                    <code class="pinna-bench-command">bun run bench --tier publish</code>
+                    <code class="sorus-bench-command">bun run bench --tier publish</code>
                     In{" "}
-                    <a href={sourceUrl("packages/pinna-bench")} target="_blank" rel="noopener noreferrer">packages/pinna-bench</a>.
+                    <a href={sourceUrl("packages/sorus-bench")} target="_blank" rel="noopener noreferrer">packages/sorus-bench</a>.
                     Hermes needs a hermes-ios release, given with <code>--hermes</code> or{" "}
-                    <code>PINNA_HERMES</code>.
+                    <code>SORUS_HERMES</code>.
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>Bun</dt>
                   <dd>
-                    <code class="pinna-bench-command">bun run --cwd packages/pinna bench:graph</code>
+                    <code class="sorus-bench-command">bun run --cwd packages/sorus bench:graph</code>
                   </dd>
                 </div>
-                <div class="pinna-bench-term">
+                <div class="sorus-bench-term">
                   <dt>The app</dt>
                   <dd>
-                    <code class="pinna-bench-command">bun run --cwd apps/rn-bench ios</code>
+                    <code class="sorus-bench-command">bun run --cwd apps/rn-bench ios</code>
                     then
-                    <code class="pinna-bench-command">bun run --cwd apps/rn-bench bench --mode full</code>
+                    <code class="sorus-bench-command">bun run --cwd apps/rn-bench bench --mode full</code>
                   </dd>
                 </div>
               </dl>
@@ -996,7 +996,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
           </p>
         </header>
 
-        <div class="pinna-proof">
+        <div class="sorus-proof">
 
           <div class="info-card suite-grid">
             <h3>
@@ -1005,7 +1005,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
             <p class="suite-source">
               {suiteCases.length} cases, one square each, in suite order.
               reactive-framework-test-suite 0.2.0, MIT, Johnson Chu;{" "}
-              <a href={sourceUrl("packages/pinna/test/conformance/shared-suite")} target="_blank" rel="noopener noreferrer">shared-suite</a>.
+              <a href={sourceUrl("packages/sorus/test/conformance/shared-suite")} target="_blank" rel="noopener noreferrer">shared-suite</a>.
             </p>
             {
               suiteRows.map((row) => (
@@ -1033,12 +1033,12 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
               }
             </ul>
             <p class="suite-probes">
-              Pinna differs on case #154, which expects a batch that throws to keep its writes:{" "}
+              Sorus differs on case #154, which expects a batch that throws to keep its writes:{" "}
               <a href="#principles">an update that throws is undone</a>.
             </p>
             <p class="suite-probes">
-              {probeTotal} probes record which valid design a library takes: Pinna answers{" "}
-              {pinnaProbeMisses === 0 ? "every one" : `${probeTotal - pinnaProbeMisses}, and ${pinnaProbeMisses} fail`}.{" "}
+              {probeTotal} probes record which valid design a library takes: Sorus answers{" "}
+              {sorusProbeMisses === 0 ? "every one" : `${probeTotal - sorusProbeMisses}, and ${sorusProbeMisses} fail`}.{" "}
               <a href={designUrl("reactive-framework-test-suite")} target="_blank" rel="noopener noreferrer">The design notes</a>{" "}
               list each answer.
             </p>
@@ -1080,12 +1080,12 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
           <h2 id="install-title">Install.</h2>
           <p>
             Each command saves to <code>dependencies</code>. The agent skills install with{" "}
-            <code>npx skills add frondruntime/pinna</code>.
+            <code>npx skills add frondruntime/sorus</code>.
           </p>
           <a href={docsPath("start")} class="section-doclink">Getting started</a>
         </header>
 
-        <ul class="fused pinna-install" aria-label="Install commands">
+        <ul class="fused sorus-install" aria-label="Install commands">
           {
             installSets.map((set) => (
               <li class="fused-cell">
@@ -1095,7 +1095,7 @@ const otherSuites: ReadonlyArray<OtherSuite> = [
                     <InlineCode text={set.note} />
                   </p>
                 </div>
-                <div class="code-block code-block-pinna">
+                <div class="code-block code-block-sorus">
                   <div class="code-bar"><span>{set.bar}</span></div>
                   <div set:html={set.html} />
                 </div>

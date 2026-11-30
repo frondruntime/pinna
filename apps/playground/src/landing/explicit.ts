@@ -2,9 +2,9 @@
 // `bun run typecheck` compiles what the page shows: one region per rule, its correct use first,
 // then the mistakes it stops, a comment naming each. A `// ^^^ error TS…` line marks what
 // `bun run typecheck` reports for the line above once its `@ts-expect-error` is removed; a
-// `// ^^^ Error: pinna: …` line marks what the line above throws when it runs. The page
+// `// ^^^ Error: sorus: …` line marks what the line above throws when it runs. The page
 // underlines each span and labels it under the line.
-import { Box, Computed, Realm } from "@frondruntime/pinna";
+import { Box, Computed, Realm } from "@frondruntime/sorus";
 
 const realm = Realm.make({ name: "app" });
 const notify = (): void => {};
@@ -42,7 +42,7 @@ function writes() {
   // @ts-expect-error the landing page prints this error: an update recipe is synchronous
   Realm.update(realm, async (_read, write) => {
     //                ^^^^^^^^^^^^^^^^^^^^^^^^^ error TS2345: Argument of type '(_read: Read, write: Write) => Promise<void>' is not assignable to parameter of type '(read: Read, write: Write) => undefined'.
-    //                ^^^^^ Error: pinna: Realm.update recipes are synchronous; await outside, then Realm.update
+    //                ^^^^^ Error: sorus: Realm.update recipes are synchronous; await outside, then Realm.update
     await save();
     write($count, 2);
   });
@@ -66,12 +66,12 @@ function places() {
 
   // An observable of another realm
   Realm.update(app, (_read, write) => write($price, 1));
-  //                                        ^^^^^^ Error: pinna: write($observable) is handed an observable of another realm (realm "quotes", not "app"). A realm's read and write take only what that realm made
+  //                                        ^^^^^^ Error: sorus: write($observable) is handed an observable of another realm (realm "quotes", not "app"). A realm's read and write take only what that realm made
 
   // An update inside a computed value
   const $double = Computed.make(app, (read) => {
     Realm.update(app, (_read, write) => write($count, 1));
-  //^^^^^^ Error: pinna: Realm.update cannot run in a computed value; write from an event, a watch's effect, or an autorun
+  //^^^^^^ Error: sorus: Realm.update cannot run in a computed value; write from an event, a watch's effect, or an autorun
     return read($count) * 2;
   });
   // #endregion

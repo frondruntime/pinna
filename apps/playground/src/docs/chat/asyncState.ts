@@ -1,6 +1,6 @@
 // The signed-in user's profile, loaded once per observation
 // (docs/public/guides/async-state.md).
-import { Computed, Source } from "@frondruntime/pinna";
+import { Computed, Source } from "@frondruntime/sorus";
 import { app } from "./realm.ts";
 
 const profileUrl = "https://example.com/me";
@@ -16,7 +16,7 @@ const toProfile = (body: unknown): Profile => {
 };
 
 // #region promise
-// The application's own status type: Pinna ships none.
+// The application's own status type: Sorus ships none.
 interface Profile {
   readonly id: string;
   readonly name: string;

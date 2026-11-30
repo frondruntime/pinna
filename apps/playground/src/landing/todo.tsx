@@ -3,8 +3,8 @@
 // (apps/site/src/components/FrondGraph.astro): keep their titles and the toggled ones in step.
 // It uses boxes and functions, without Effect and without a model class, as the graph does; the
 // Effect section prints models on Effect Schema (`effect.ts`).
-import { Box, Computed, Realm } from "@frondruntime/pinna";
-import { useValue } from "@frondruntime/pinna-react";
+import { Box, Computed, Realm } from "@frondruntime/sorus";
+import { useValue } from "@frondruntime/sorus-react";
 import { memo } from "react";
 import { ListItem } from "./ui.tsx";
 

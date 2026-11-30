@@ -1,4 +1,4 @@
-import { Box, Computed, Model, Realm } from "@frondruntime/pinna-effect";
+import { Box, Computed, Model, Realm } from "@frondruntime/sorus-effect";
 import { Schema } from "effect";
 
 export type Filter = "all" | "open" | "done";

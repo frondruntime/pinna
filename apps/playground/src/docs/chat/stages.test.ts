@@ -1,7 +1,7 @@
 /// <reference types="bun" />
 // Backs the claims docs/public/state/stages.md makes about the samples in `stages.ts`.
 import { expect, test } from "bun:test";
-import { Realm, Source, Stage, StageClosedError, StageConflictError } from "@frondruntime/pinna";
+import { Realm, Source, Stage, StageClosedError, StageConflictError } from "@frondruntime/sorus";
 import { $messages, type Message } from "./messages.ts";
 import { app } from "./realm.ts";
 import { $sending, sendShown, sendStaged } from "./stages.ts";
