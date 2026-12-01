@@ -1,17 +1,34 @@
 # @frondruntime/sorus-core
 
-Sorus's reactive graph, with no runtime dependencies: cells, derived values,
-atoms, watchers, and reactions.
-`@frondruntime/sorus` builds its boxes on it, and `@frondruntime/sorus-react`
-its hooks. An application imports `@frondruntime/sorus`; this package is for
-code that builds on the graph itself.
+The reactive graph under Sorus, a glitch-free reactive state library for
+applications. It emphasizes:
 
-Sorus is glitch-free reactive state for applications. Its overview, principles,
-and building blocks are in the [`@frondruntime/sorus` README](https://www.npmjs.com/package/@frondruntime/sorus).
+- **Glitch-free by construction.** A write pushes marks; a read pulls and
+  validates. A derived value checks its sources' versions, in read order,
+  before it recomputes, so no reader sees a half-applied write.
+- **No runtime dependencies.** The graph imports nothing, so it can be
+  ported.
+- **A small surface.** Cells, derived values, atoms, watchers, and reactions,
+  with reads and writes as plain functions.
 
-Sorus is before 1.0: any version may change the API.
+An application installs `@frondruntime/sorus`, not this package: the graph
+has no realm, no `Realm.update`, and no models, collections, views, or
+stages. This package is for code that builds on the graph itself;
+`@frondruntime/sorus` builds its boxes on it, and
+`@frondruntime/sorus-react` its hooks. Sorus is before 1.0: any release may
+change the API. It was called Pinna through 0.2.1, and was renamed because
+Pinna sat one letter from Pinia, Vue's store, with which it shares no API.
 
-## Install
+## Packages
+
+| Package | Purpose |
+| --- | --- |
+| `@frondruntime/sorus` | The main package: realms, boxes, computed values, atoms, keyed collections, models, views, stages, atomic updates, and watchers. No Effect. |
+| `@frondruntime/sorus-react` | React hooks: `useValue`, `useValues`, `useSelect`. React 19 or later. |
+| `@frondruntime/sorus-effect` | Opt-in, for an application already on Effect: boxes that check an Effect Schema on every write, models decoded from the wire, and Effect programs that react to state. `effect` 4.1 or a later 4.x. |
+| `@frondruntime/sorus-core` | The raw reactive graph (cells, derived values, atoms, watchers, reactions) with no runtime dependencies, for code that builds on the graph itself. |
+
+## Quick start
 
 | Package manager | Command |
 | --- | --- |
@@ -19,8 +36,6 @@ Sorus is before 1.0: any version may change the API.
 | npm | `npm install @frondruntime/sorus-core` |
 | pnpm | `pnpm add @frondruntime/sorus-core` |
 | Yarn | `yarn add @frondruntime/sorus-core` |
-
-## Example
 
 ```ts
 import { Graph, readCell, readDerived, writeCell } from "@frondruntime/sorus-core";
@@ -44,12 +59,13 @@ stop();
 
 | Kind | Exports |
 | --- | --- |
-| Classes | `Graph`, `Reaction` |
-| Reads and writes | `readCell`, `readDerived`, `readAtom`, `peekCell`, `peekDerived`, `writeCell`, `restoreCell`, `touchSource` |
-| Memory | `forgetValue` |
-| Inspection | `dependenciesOf`, `observerCount`, `lastReason`, `hasRun`, `isAtom`, `isDerived` |
-| Errors | `reportUncaught` |
-| Types | `AtomNode`, `CellNode`, `DerivedNode`, `Source`, `Equals` |
+| Classes | `Graph`, `Reaction`, `Capture` |
+| Reads and writes | `readCell`, `readDerived`, `readAtom`, `peekCell`, `peekDerived`, `writeCell`, `setCell`, `restoreCell`, `touchSource` |
+| Memory | `forgetValue`, `heldValue` |
+| Inspection | `dependenciesOf`, `sourcesOf`, `observersOf`, `observerCount`, `lastReason`, `hasRun`, `kindOf`, `computeOf`, `isAtom`, `isDerived` |
+| Errors | `SorusError`, `SorusUsageError`, `isSorusError`, `sorusErrorKey`, `reportUncaught` |
+| Places | `nextPlace`, `placeKindOf`, and the `place*` words: where a read or a write runs, for `@frondruntime/sorus` and `@frondruntime/sorus-react` |
+| Types | `AtomNode`, `CellNode`, `DerivedNode`, `Node`, `NodeKind`, `PlaceKind`, `Source`, `Equals`, and the error types |
 
 ## Documentation
 
