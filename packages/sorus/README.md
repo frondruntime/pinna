@@ -55,7 +55,8 @@ Source.peek($double); // 2
 A box changes only inside `Realm.update`, through the `write` it hands out.
 A write anywhere else, or a `write` kept past its update, throws and says
 where to write instead. The recipe is atomic: watchers see its end state
-once, and a recipe that throws is undone. For React, add
+once, and a recipe that throws is undone, except a `write.changed` on an
+atom, whose watchers still run. For React, add
 `@frondruntime/sorus-react`; for boxes that check a schema,
 `@frondruntime/sorus-effect`.
 
