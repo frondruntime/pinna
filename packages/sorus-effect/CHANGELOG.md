@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.3.1](https://github.com/frondruntime/sorus/compare/sorus-effect-v0.3.0...sorus-effect-v0.3.1) (2026-12-01)
+
+
+### Documentation
+
+* rebuild the package READMEs on the root README's summary ([#27](https://github.com/frondruntime/sorus/issues/27)) ([2566094](https://github.com/frondruntime/sorus/commit/25660941d755fca22df632cb267b4e06ded7e5e7))
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * devDependencies
+    * @frondruntime/sorus bumped to 0.3.1
+    * @frondruntime/sorus-core bumped to 0.3.1
+  * peerDependencies
+    * @frondruntime/sorus bumped from 0.3.0 to 0.3.1
+
 ## [0.3.0](https://github.com/frondruntime/sorus/compare/sorus-effect-v0.2.1...sorus-effect-v0.3.0) (2026-11-30)
 
 
