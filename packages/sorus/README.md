@@ -16,9 +16,7 @@ emphasizes:
   updating. The cost is more code than implicit tracking.
 
 This package is plain Sorus and imports nothing from Effect. Sorus is before
-1.0: any release may change the API. It was called Pinna through 0.2.1, and
-was renamed because Pinna sat one letter from Pinia, Vue's store, with which
-it shares no API.
+1.0: any release may change the API. It was called Pinna through 0.2.1.
 
 ## Packages
 

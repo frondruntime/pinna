@@ -3,9 +3,7 @@
 Sorus is glitch-free reactive state for applications: granular reads,
 granular updates, cached derived values, and lifecycles driven by
 observation. It draws hard edges around them: one way to declare a model,
-one way to write, and errors instead of silent misuse. Sorus was called Pinna through 0.2.1;
-it was renamed because Pinna sat one letter from Pinia, Vue's store, with
-which it shares no API.
+one way to write, and errors instead of silent misuse. Sorus was called Pinna through 0.2.1.
 
 `@frondruntime/sorus` and `@frondruntime/sorus-react` import nothing from
 Effect. Effect Schema support is a separate, opt-in package,
