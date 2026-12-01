@@ -101,9 +101,9 @@
     },
     "packages/sorus": {
       "name": "@frondruntime/sorus",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
-        "@frondruntime/sorus-core": "0.3.0",
+        "@frondruntime/sorus-core": "0.3.1",
       },
       "devDependencies": {
         "@frondruntime/sorus-core": "workspace:*",
@@ -130,11 +130,11 @@
     },
     "packages/sorus-core": {
       "name": "@frondruntime/sorus-core",
-      "version": "0.3.0",
+      "version": "0.3.1",
     },
     "packages/sorus-effect": {
       "name": "@frondruntime/sorus-effect",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "devDependencies": {
         "@frondruntime/sorus": "workspace:*",
         "@frondruntime/sorus-core": "workspace:*",
@@ -142,15 +142,15 @@
         "mobx": "7.1.7",
       },
       "peerDependencies": {
-        "@frondruntime/sorus": "0.3.0",
+        "@frondruntime/sorus": "0.3.1",
         "effect": "^4.1.0",
       },
     },
     "packages/sorus-react": {
       "name": "@frondruntime/sorus-react",
-      "version": "0.3.0",
+      "version": "0.3.1",
       "dependencies": {
-        "@frondruntime/sorus-core": "0.3.0",
+        "@frondruntime/sorus-core": "0.3.1",
       },
       "devDependencies": {
         "@babel/core": "8.0.9",
@@ -168,7 +168,7 @@
         "react-dom": "19.3.1",
       },
       "peerDependencies": {
-        "@frondruntime/sorus": "0.3.0",
+        "@frondruntime/sorus": "0.3.1",
         "react": ">=19",
       },
     },
