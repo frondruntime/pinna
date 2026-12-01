@@ -1,26 +1,46 @@
 # @frondruntime/sorus-effect
 
-Sorus on Effect Schema: boxes that check every write against a schema,
-models decoded from the wire with boxes and keyed collections as fields, and
-Effect programs that react to state. It re-exports every name of
-`@frondruntime/sorus` as it is, so an application imports from one package.
-`effect` 4.1 or a later 4.x is a peer dependency.
+Sorus on Effect Schema, for an application already on Effect. Sorus is a
+glitch-free reactive state library for applications; this package adds
+checked data. It emphasizes:
 
-Sorus is glitch-free reactive state for applications. Its overview, principles,
-and building blocks are in the [`@frondruntime/sorus` README](https://www.npmjs.com/package/@frondruntime/sorus).
+- **Checked writes.** A `Box.schema` or `Model.boxField` checks every write
+  against its schema, and a value the schema rejects throws and undoes the
+  whole update.
+- **Models from the wire.** `Model.decode(realm, schema)(input)` makes a
+  `Model.Schema` class, with boxes and keyed collections as fields, from wire
+  data, and throws a `DecodeError` when the input does not fit.
+- **Effect programs over state.** Scoped watchers, change streams, and
+  stages that live for the caller's scope: `Program.watchScoped`,
+  `Program.changes`, `Stage.scoped`.
+- **One import.** It re-exports every name of `@frondruntime/sorus` as it
+  is, so `Box.make`, `Collection.make`, and `Model.Class` check nothing here
+  either.
 
-Sorus is before 1.0: any version may change the API.
+This package is opt-in: `@frondruntime/sorus` and
+`@frondruntime/sorus-react` import nothing from Effect, and an application
+without Effect never installs it. `@frondruntime/sorus` and `effect` 4.1 or
+a later 4.x are peer dependencies. Sorus is before 1.0: any release may
+change the API. It was called Pinna through 0.2.1, and was renamed because
+Pinna sat one letter from Pinia, Vue's store, with which it shares no API.
 
-## Install
+## Packages
+
+| Package | Purpose |
+| --- | --- |
+| `@frondruntime/sorus` | The main package: realms, boxes, computed values, atoms, keyed collections, models, views, stages, atomic updates, and watchers. No Effect. |
+| `@frondruntime/sorus-react` | React hooks: `useValue`, `useValues`, `useSelect`. React 19 or later. |
+| `@frondruntime/sorus-effect` | Opt-in, for an application already on Effect: boxes that check an Effect Schema on every write, models decoded from the wire, and Effect programs that react to state. `effect` 4.1 or a later 4.x. |
+| `@frondruntime/sorus-core` | The raw reactive graph (cells, derived values, atoms, watchers, reactions) with no runtime dependencies, for code that builds on the graph itself. |
+
+## Quick start
 
 | Package manager | Command |
 | --- | --- |
-| Bun | `bun add @frondruntime/sorus-effect effect` |
-| npm | `npm install @frondruntime/sorus-effect effect` |
-| pnpm | `pnpm add @frondruntime/sorus-effect effect` |
-| Yarn | `yarn add @frondruntime/sorus-effect effect` |
-
-## Example
+| Bun | `bun add @frondruntime/sorus @frondruntime/sorus-effect effect` |
+| npm | `npm install @frondruntime/sorus @frondruntime/sorus-effect effect` |
+| pnpm | `pnpm add @frondruntime/sorus @frondruntime/sorus-effect effect` |
+| Yarn | `yarn add @frondruntime/sorus @frondruntime/sorus-effect effect` |
 
 ```ts
 import { Schema } from "effect";
@@ -51,15 +71,21 @@ todo.toggle();
 const label = Realm.untracked(realm, (read) => read(todo.$label)); // "✓ Write the docs"
 ```
 
+A single checked box is `Box.schema(realm, Schema.Number, 0)`. The check has
+a cost: over seven runs the schema path took 3.3 to 7.5× the plain path's
+time to build 10,000 rows, 7.2 to 12.4× to decode, and 2.5 to 3.8× on
+toggleAll. Sorus does not skip the check or the tracking for speed, so data
+that needs no check goes in a plain `Box.make` or `Model.Class`.
+
 ## Exports
 
 Everything `@frondruntime/sorus` exports, and:
 
 | Kind | Exports |
 | --- | --- |
-| Checked state | `Box.schema`, `Collection.schema`, `Collection.reconcile` |
-| Models | `Model.Schema`, `Model.boxField`, `Model.collectionField`, `Model.context`, `Model.decode` |
-| Effect programs | `RealmService`, `Program.watchScoped`, `Program.changes`, `Source.observeScoped`, `Program.whileObserved`, `Program.fromStream`, `Stage.scoped` |
+| Checked state | `Box.schema`, `Collection.schema`, `Collection.reconcile`, whose `equals` defaults to the schema's |
+| Models | `Model.Schema`, `Model.boxField`, `Model.collectionField`, `Model.context`, `Model.decode`, `Model.restore` |
+| Effect programs | `RealmService`, `Realm.scoped`, `Program.watchScoped`, `Program.changes`, `Program.updates`, `Program.fromStream`, `Program.fromEffect`, `Program.whileObserved`, `Source.observeScoped`, `Stage.scoped`, `View.orderedScoped`, `View.groupedScoped`, `View.totalsScoped` |
 | Errors | `DecodeError` |
 
 ## Documentation
