@@ -5,14 +5,15 @@ glitch-free reactive state library for applications; this package adds
 checked data. It emphasizes:
 
 - **Checked writes.** A `Box.schema` or `Model.boxField` checks every write
-  against its schema, and a value the schema rejects throws and undoes the
-  whole update.
+  against its schema, and a value the schema rejects throws. When that error
+  leaves the recipe, the update is undone; a recipe that catches it keeps
+  its other writes.
 - **Models from the wire.** `Model.decode(realm, schema)(input)` makes a
   `Model.Schema` class, with boxes and keyed collections as fields, from wire
   data, and throws a `DecodeError` when the input does not fit.
-- **Effect programs over state.** Scoped watchers, change streams, and
-  stages that live for the caller's scope: `Program.watchScoped`,
-  `Program.changes`, `Stage.scoped`.
+- **Effect programs over state.** Watchers and change streams that live for
+  the caller's scope (`Program.watchScoped`, `Program.changes`), and stages
+  that live for one section and apply when it succeeds (`Stage.scoped`).
 - **One import.** It re-exports every name of `@frondruntime/sorus` as it
   is, so `Box.make`, `Collection.make`, and `Model.Class` check nothing here
   either.
