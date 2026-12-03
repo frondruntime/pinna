@@ -1,0 +1,252 @@
+import { describe, expect, test } from "bun:test";
+import { Realm, Source } from "@frondruntime/sorus";
+import { record, testRealm } from "@frondruntime/sorus/testing";
+import { Cause, Data, Effect, Exit, Fiber } from "effect";
+import { Form, FormInvalidError, type SubmitOutcome } from "../src/index.ts";
+import { Required, sleep } from "./helpers.ts";
+
+const peek = Source.peek;
+
+class Offline extends Data.TaggedError("Offline")<Record<never, never>> {}
+
+class SignIn extends Form.Class({
+  name: "sign-in",
+  fields: {
+    email: Form.field(Required),
+    password: Form.field(Required),
+    address: Form.group({
+      fields: {
+        city: Form.field(Required),
+      },
+    }),
+    tags: Form.list(Form.field(Required)),
+  },
+}) {
+  readonly state = Form.state(this, {
+    email: { initial: "a@b" },
+    password: { initial: "x" },
+    address: {
+      fields: {
+        city: { initial: "Oslo" },
+      },
+    },
+    tags: { initial: ["one"] },
+  });
+}
+
+const failureOf = (exit: Exit.Exit<unknown, unknown>): unknown =>
+  Exit.isFailure(exit) ? Cause.squash(exit.cause) : undefined;
+
+describe("$submitOutcome: one end per row", () => {
+  test("starts undefined", () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    expect(peek(form.$submitOutcome)).toBeUndefined();
+  });
+
+  test("a run that succeeds records Success with its value", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    expect(await Effect.runPromise(form.submit((value) => Effect.succeed(value.email)))).toBe(
+      "a@b",
+    );
+    expect(peek(form.$submitOutcome)).toEqual({ _tag: "Success", value: "a@b" });
+  });
+
+  test("validation that finds issues records Invalid and fails with FormInvalidError", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    form.fields.email.change("");
+    let ran = false;
+    const exit = await Effect.runPromiseExit(form.submit(() => Effect.sync(() => (ran = true))));
+    expect(failureOf(exit)).toBeInstanceOf(FormInvalidError);
+    expect(ran).toBe(false);
+    expect(peek(form.$submitOutcome)).toEqual({ _tag: "Invalid" });
+  });
+
+  test("a run that fails records Failure with the error, and the caller gets the error", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    const exit = await Effect.runPromiseExit(form.submit(() => Effect.fail(new Offline())));
+    expect(failureOf(exit)).toBeInstanceOf(Offline);
+    const outcome = peek(form.$submitOutcome);
+    expect(outcome?._tag).toBe("Failure");
+    expect(outcome?._tag === "Failure" && outcome.error).toBeInstanceOf(Offline);
+  });
+
+  test("a run that dies records Defect with the defect", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    const bug = new Error("bug");
+    const exit = await Effect.runPromiseExit(form.submit(() => Effect.die(bug)));
+    expect(Exit.isFailure(exit) && Cause.hasDies(exit.cause)).toBe(true);
+    expect(peek(form.$submitOutcome)).toEqual({ _tag: "Defect", defect: bug });
+  });
+
+  test("a typed failure beside a defect records Failure", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    await Effect.runPromiseExit(
+      form.submit(() =>
+        Effect.failCause(Cause.combine(Cause.fail(new Offline()), Cause.die("also"))),
+      ),
+    );
+    expect(peek(form.$submitOutcome)?._tag).toBe("Failure");
+  });
+
+  test("an interrupted run records Interrupted", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    const fiber = Effect.runFork(form.submit(() => Effect.never));
+    await sleep(5);
+    await Effect.runPromise(Fiber.interrupt(fiber));
+    expect(peek(form.$submitOutcome)).toEqual({ _tag: "Interrupted" });
+  });
+
+  test("Form.dispose during the run records Interrupted", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    const submit = Effect.runPromiseExit(form.submit(() => Effect.never));
+    await sleep(5);
+    Form.dispose(form);
+    const exit = await submit;
+    expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+    expect(peek(form.$submitOutcome)).toEqual({ _tag: "Interrupted" });
+  });
+
+  test("disposing the realm during the run writes nothing and throws nothing", async () => {
+    const realm = Realm.make();
+    const form = SignIn.make(realm);
+    const submit = Effect.runPromiseExit(form.submit(() => Effect.never));
+    await sleep(5);
+    Realm.dispose(realm);
+    const exit = await submit;
+    expect(Exit.isFailure(exit) && Cause.hasInterruptsOnly(exit.cause)).toBe(true);
+    expect(peek(form.$submitOutcome)).toBeUndefined();
+  });
+
+  test("a submit refused while another holds the form leaves the outcome alone", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    await Effect.runPromise(form.submit(() => Effect.succeed(1)));
+    const first = peek(form.$submitOutcome);
+    const fiber = Effect.runFork(form.submit(() => Effect.never));
+    await sleep(5);
+    await Effect.runPromiseExit(form.submit(() => Effect.succeed(2)));
+    expect(peek(form.$submitOutcome)).toBeUndefined();
+    await Effect.runPromise(Fiber.interrupt(fiber));
+    expect(first).toEqual({ _tag: "Success", value: 1 });
+  });
+});
+
+describe("a reject inside run", () => {
+  test("on the form ends the submit Invalid and fails with FormInvalidError", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    const exit = await Effect.runPromiseExit(
+      form.submit(() =>
+        Effect.sync(() => form.reject("credentials", { reset: ["password"], focus: "password" })),
+      ),
+    );
+    const error = failureOf(exit);
+    expect(error).toBeInstanceOf(FormInvalidError);
+    expect((error as FormInvalidError).issues.map((issue) => issue.code)).toContain("credentials");
+    expect(peek(form.$submitOutcome)).toEqual({ _tag: "Invalid" });
+  });
+
+  test("on a nested field and on a list item ends it Invalid too", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    await Effect.runPromiseExit(
+      form.submit(() => Effect.sync(() => form.fields.address.fields.city.reject("unserved"))),
+    );
+    expect(peek(form.$submitOutcome)).toEqual({ _tag: "Invalid" });
+    form.change({ address: { city: "Bergen" } });
+    await Effect.runPromiseExit(
+      form.submit(() =>
+        Effect.sync(() => form.reject([{ path: ["tags", 0], code: "taken", params: {} }])),
+      ),
+    );
+    expect(peek(form.$submitOutcome)).toEqual({ _tag: "Invalid" });
+  });
+
+  test("after the hold, outside the run, is not the submit's: it ended Failure", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    await Effect.runPromiseExit(
+      form
+        .submit(() => Effect.fail(new Offline()))
+        .pipe(Effect.tapError(() => Effect.sync(() => form.reject("offline")))),
+    );
+    expect(peek(form.$submitOutcome)?._tag).toBe("Failure");
+  });
+});
+
+describe("what clears it", () => {
+  test("submit() clears it and records nothing", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    await Effect.runPromiseExit(form.submit(() => Effect.fail(new Offline())));
+    expect(peek(form.$submitOutcome)?._tag).toBe("Failure");
+    await Effect.runPromise(form.submit());
+    expect(peek(form.$submitOutcome)).toBeUndefined();
+    form.fields.email.change("");
+    await Effect.runPromiseExit(form.submit());
+    expect(peek(form.$submitOutcome)).toBeUndefined();
+  });
+
+  test("reset() clears it; reset with keepDirty and a change keep it", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    await Effect.runPromise(form.submit(() => Effect.succeed("saved")));
+    form.fields.email.change("c@d");
+    expect(peek(form.$submitOutcome)?._tag).toBe("Success");
+    form.reset({ email: "c@d" }, { keepDirty: true });
+    expect(peek(form.$submitOutcome)?._tag).toBe("Success");
+    form.reset();
+    expect(peek(form.$submitOutcome)).toBeUndefined();
+  });
+
+  test("a reset inside run does not clear the outcome the run's end writes", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    await Effect.runPromise(
+      form.submit((value) => Effect.sync(() => form.reset(value)).pipe(Effect.as("ok"))),
+    );
+    expect(peek(form.$submitOutcome)).toEqual({ _tag: "Success", value: "ok" });
+  });
+});
+
+describe("in the realm", () => {
+  test("the hold ends and the outcome lands in one update: one watch run", async () => {
+    using realm = testRealm();
+    const form = SignIn.make(realm);
+    using recording = record(
+      realm,
+      (read) => [read(form.$isSubmitting), read(form.$submitOutcome)?._tag] as const,
+    );
+    await Effect.runPromiseExit(form.submit(() => Effect.fail(new Offline())));
+    expect(recording.values).toEqual([
+      [true, undefined],
+      [false, "Failure"],
+    ]);
+  });
+
+  test("an exhaustive switch reads every tag", () => {
+    const label = (outcome: SubmitOutcome<number, Offline>): string => {
+      switch (outcome._tag) {
+        case "Success":
+          return `saved ${outcome.value}`;
+        case "Invalid":
+          return "fix the form";
+        case "Failure":
+          return outcome.error._tag;
+        case "Defect":
+          return "bug";
+        case "Interrupted":
+          return "stopped";
+      }
+    };
+    expect(label({ _tag: "Failure", error: new Offline() })).toBe("Offline");
+  });
+});

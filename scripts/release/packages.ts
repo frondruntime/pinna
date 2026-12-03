@@ -2,7 +2,10 @@
  * The release's packages, in dependency order: what the build compiles, what
  * the pack check expects in each tarball, and the order publishing follows.
  * One list, so the three cannot disagree. Every package is built and packed;
- * only those with `publishes` go to npm.
+ * only those with `publishes` go to npm. Each published package belongs to a
+ * version line: the packages of one line share a version and name each other
+ * exactly, and a package names another line's package by a caret range, so
+ * the forms' alpha line moves without a release of the core.
  */
 import { Effect, Path } from "effect";
 import { ReleaseError } from "./process.ts";
@@ -23,6 +26,12 @@ export interface ReleasePackage {
    * alone (ruling 71, "What ships"; decision B7 of ruling 71 of `docs/api.md`).
    */
   readonly publishes: boolean;
+  /**
+   * The version line: `sorus` for the core four, `sorus-form` for the forms
+   * and their React hooks. release-please links the versions of a line
+   * (`release-please-config.json`, `linked-versions`).
+   */
+  readonly line: "sorus" | "sorus-form";
 }
 
 export const scope = "@frondruntime/";
@@ -40,6 +49,7 @@ const entryFiles = (
 
 const releasePackage = (
   key: string,
+  line: ReleasePackage["line"],
   publishes: boolean,
   entries: ReadonlyArray<string>,
   extraFiles: ReadonlyArray<string> = [],
@@ -50,6 +60,7 @@ const releasePackage = (
   entries,
   extension,
   publishes,
+  line,
   expectedFiles: [
     "package.json",
     "LICENSE",
@@ -65,10 +76,19 @@ const releasePackage = (
  * for a version that is not there yet.
  */
 export const releasePackages: ReadonlyArray<ReleasePackage> = [
-  releasePackage("sorus-core", true, ["index"]),
-  releasePackage("sorus", true, ["index", "internal/index", "testing/index"], ["AGENTS.md"]),
-  releasePackage("sorus-effect", true, ["index"]),
-  releasePackage("sorus-react", true, ["index"]),
+  releasePackage("sorus-core", "sorus", true, ["index"]),
+  releasePackage(
+    "sorus",
+    "sorus",
+    true,
+    ["index", "internal/index", "testing/index"],
+    ["AGENTS.md"],
+  ),
+  releasePackage("sorus-effect", "sorus", true, ["index"]),
+  releasePackage("sorus-react", "sorus", true, ["index"]),
+  // An alpha line of its own, under the `next` dist-tag (ruling 86).
+  releasePackage("sorus-form", "sorus-form", true, ["index"]),
+  releasePackage("sorus-form-react", "sorus-form", true, ["index"]),
 ];
 
 export const packageKeys = releasePackages.map((published) => published.key);

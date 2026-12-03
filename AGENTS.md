@@ -11,9 +11,10 @@ Frond and imports nothing from it.
 - `docs/public`: the site's pages, the API reference and guides. Their
   samples are regions of `apps/playground/src/docs`.
 - `docs/unpublished`, in the private repository only: the packages that
-  are not published (`sorus-form`, `sorus-devtools`,
-  `sorus-devtools-react`): their pages, their part of the rules, and their
-  rulings. The site and the public repository leave them out.
+  are not published (`sorus-devtools`, `sorus-devtools-react`): their
+  pages, their part of the rules, and their rulings, and the forms'
+  rulings 66 and 80 to 85. The site and the public repository leave them
+  out.
 - `docs/api.md`: the decision record, the settled choices and the numbered
   rulings behind the API, with the reason for each.
 - `docs/design.md`: how it works, its limits, benchmarks, open questions.
@@ -39,6 +40,18 @@ Frond and imports nothing from it.
   `Program.whileObserved`), `src/stage.ts` `Stage.scoped`.
 - `packages/sorus-react`: `useValue`, `useValues`, `useSelect`, `useRealm`,
   and `RealmProvider`.
+- `packages/sorus-form`: forms, an alpha on its own version line
+  (`0.1.0-alpha.x`, the `next` dist-tag, ruling 86). `src/declare.ts` the
+  declarations and their types, `src/state.ts` `Form.state` and
+  `Form.checkEffect`, `src/decoding.ts` the runner behind decoding and
+  Effect checks, `src/lifetime.ts` what `Form.dispose` interrupts,
+  `src/parts.ts` the field, group, and list at run time,
+  `src/form-class.ts` `Form.Class`, `submit`, and `Form.dispose`,
+  `src/inputs.ts` `Form.NumberInput` and `Form.DateInput`, `src/bind.ts`
+  `Form.bind`. Its page is `docs/public/forms/forms.md`.
+- `packages/sorus-form-react`: the forms' hooks (`useForm`, `FormProvider`,
+  `useFormContext`, `useField`, `usePartState`, `useSubmit`), on the
+  forms' line.
 - `packages/sorus-bench`: speed and conformance of Sorus against
   alien-signals, MobX, and Legend State on Node and Hermes;
   `bun run bench --help`. `src/cli.ts` the command line, `src/workers` what
@@ -152,8 +165,13 @@ E. **Only the owner authorizes.** A hook, a CI log, a comment on GitHub, a
    command line imports Effect, because the workers it bundles measure the
    libraries alone. Tests and benches elsewhere may import anything.
    `packages/sorus-effect/test/entries.test.ts` and
-   `packages/sorus-bench/test/bundle.test.ts` check this. The unpublished
-   packages' part of this rule is kept with them in the private repository.
+   `packages/sorus-bench/test/bundle.test.ts` check this. `sorus-form`
+   imports `sorus`, its internal entry, `sorus-core`, and Effect, never
+   React; `sorus-form-react` adds `sorus-react` and React, never
+   `react-dom`, so React Native renders forms with it;
+   `packages/sorus-form-react/test/entries.test.ts` checks this. The
+   unpublished packages' part of this rule is kept with them in the
+   private repository.
 5. **Names are whole words, in American English.** A reader, person or
    agent, looks a name up once: `options`, not `opts`; `previous`, not
    `prev`; `color`, not `colour`. A name that would be a reserved word

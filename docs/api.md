@@ -776,7 +776,8 @@ there too.
     from a promise or an Effect".
 
 66. **A form kit, on declarations** (2026-11-25). Kept in the private
-    repository with `sorus-form`, which is not published.
+    repository's record, beside the work it cites; the behavior is
+    `docs/public/forms/forms.md`, and the design `docs/design.md`, "Forms".
 
 67. **Normal use is a shape** (2026-11-24). Code is normal-shaped when it
     reads and writes only through the `read` and `write` a place or an
@@ -1131,7 +1132,8 @@ there too.
       log gives no warning (test 1, ruling 12).
     - `sorus-form`, `sorus-devtools`, and `sorus-devtools-react` keep
       `"private": true` and are packed for a release candidate, not
-      published ("What ships"). `next` merges to `main` as one pull
+      published ("What ships"); the forms publish as an alpha since
+      ruling 86. `next` merges to `main` as one pull
       request after the core rewrite lands in it, and the public mirror
       and npm follow at 0.1.0, each on the owner's word (test 1: the
       path agreed on 2026-11-25).
@@ -1440,8 +1442,9 @@ there too.
       through the TypeScript checker, in the published packages, React, or
       `SorusUsageCode`; the hub and `docs/public` pass the same check.
       Names the docs print for another library are listed in
-      `scripts/skills/names.ts`. A skill that names `sorus-form`,
-      `sorus-devtools`, or their modules fails. The check found
+      `scripts/skills/names.ts`. A skill that names
+      `sorus-devtools` or its modules fails (`sorus-form` too, until
+      ruling 86 published it). The check found
       `sorus/stage-visible-option` thrown and documented but missing from
       `SorusUsageCode` (a bug by ruling 67, fixed).
     - **Every hub block and every docs section has a skill.** A hub rule,
@@ -1576,6 +1579,50 @@ there too.
     Rejected names: rachis (the frond's stem, read more than one way
     aloud), crozier (spelled two ways), auxin (a plant signal, but not the
     frond's own), hypha and phloem (each the name of a JavaScript project).
+
+80. **A form stores an issue as a code and its params** (2026-12-02).
+    See ruling 66.
+
+81. **The coherent form API** (2026-12-02). See ruling 66.
+
+82. **A form is declared in one call** (2026-12-02). See ruling 66.
+
+83. **A form records how its last held submit ended** (2026-12-02). See ruling 66.
+
+84. **A form starts from one record, and `useForm` follows its
+    dependencies** (2026-12-02). See ruling 66.
+
+85. **A form states every part in its class body** (2026-12-03). See ruling 66.
+
+86. **The forms ship as an alpha line of their own** (2026-12-03, the
+    owner: "agreed", on the forms' own version line). `@frondruntime/sorus-form`
+    and `@frondruntime/sorus-form-react` publish at `0.1.0-alpha.0`, under the
+    `next` dist-tag, and name the core by a caret range (`^0.3.1`), so the
+    core stays at its version and no core package is bumped for a form
+    change. The two form packages are one version line, linked in
+    `release-please-config.json` as the core four are, with release-please's
+    `prerelease` versioning of type `alpha`: a feature or a fix moves
+    `0.1.0-alpha.0` to `0.1.0-alpha.1`. The first release is pinned with a
+    per-package `release-as` that the export drops once the public manifest
+    holds the package. `scripts/release/packages.ts` names each package's
+    line; `publish` checks that a line shares one version and names its own
+    line exactly and another line by `^<version>`, and picks each package's
+    dist-tag from its own version. The packages, their page, the forms'
+    rule (13 of `packages/sorus/AGENTS.md`), and the `sorus-forms` skill
+    reach the public repository; the form lab stays private.
+    - Alternatives: the whole suite to `0.4.0-rc` (bumps the core for
+      changes it does not have, and leaves the one application on a
+      prerelease for weeks); a repository of its own (a second CI, export,
+      site, and skill pipeline). Neither is taken.
+    - The premise, checked: the forms' branch changes no file under the core
+      packages, and the core's source on the private `main` equals the
+      `sorus-v0.3.1` tag but for two comments, so the forms run on `0.3.1`.
+    - Open (test 7): a release-please run on the core bumps the form packages
+      through the `node-workspace` plugin, which may follow the core's
+      versioning, not the line's prerelease one; the release pull request
+      shows it, and a `Release-As` footer sets the form version. `sorus-form`
+      reads `@frondruntime/sorus/internal`, so a core release that changes
+      that entry within `0.3.x` reaches the alpha's users.
 
 ## Build slices
 

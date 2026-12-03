@@ -1,0 +1,293 @@
+/**
+ * React for `@frondruntime/sorus-form`. A part acts, a hook reads: form state
+ * is the `$` members on a part, read with `useValue` from
+ * `@frondruntime/sorus-react`, and this package adds only what needs React:
+ *
+ * - `useForm(Class, dependencies?)` makes a form for the component's lifetime,
+ *   makes a new one when the dependencies change, and disposes each on
+ *   unmount, StrictMode included.
+ * - `FormProvider` and `useFormContext(Class)` hand a form down the tree.
+ * - `useField(field)` reads the props an input needs, `Form.bind`'s answer.
+ * - `usePartState(part)` reads a part's flags as one plain snapshot.
+ * - `useSubmit(form, run)` answers a handler for `onSubmit` or `<form action>`.
+ *
+ * Every hook takes its part; only `useFormContext` reads context. A part
+ * carries its realm, so no hook but `useForm` needs a `RealmProvider`.
+ */
+
+import { Computed, Realm, SorusUsageError } from "@frondruntime/sorus";
+import {
+  type Binding,
+  type Field,
+  Form,
+  type FormInstance,
+  type Part,
+} from "@frondruntime/sorus-form";
+import { useRealm, useValue } from "@frondruntime/sorus-react";
+import { Cause, Effect, Exit } from "effect";
+import {
+  createContext,
+  createElement,
+  type ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+/** Any form `Form.Class` makes. */
+// biome-ignore lint/suspicious/noExplicitAny: any form, whatever its parts and dependencies.
+type AnyForm = FormInstance<any, any, any, any>;
+
+const isPlainObject = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === "object" &&
+  value !== null &&
+  (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
+
+/** Each argument `Object.is` the old one, or a plain object with the same keys and values. */
+const sameDependencies = (
+  previous: ReadonlyArray<unknown>,
+  next: ReadonlyArray<unknown>,
+): boolean =>
+  previous.length === next.length &&
+  previous.every((before, index) => {
+    const after = next[index];
+    if (Object.is(before, after)) return true;
+    if (!isPlainObject(before) || !isPlainObject(after)) return false;
+    const keys = Object.keys(before);
+    return (
+      keys.length === Object.keys(after).length &&
+      keys.every((key) => Object.hasOwn(after, key) && Object.is(before[key], after[key]))
+    );
+  });
+
+/** Mounts of each form `useForm` made, so a StrictMode remount keeps it. */
+const mounts = new WeakMap<AnyForm, number>();
+
+/**
+ * Makes a form of `Class` in the realm the nearest `RealmProvider` gives,
+ * once per mounted component, and disposes it (`Form.dispose`) when the
+ * component unmounts. StrictMode's unmount and remount of an effect keeps the
+ * form: the dispose waits a microtask, and a remount in it cancels it.
+ *
+ * A render whose `dependencies` differ from the form's makes a new form with
+ * them and disposes the old one, so the form never reads stale
+ * dependencies; what the user typed into the old form is gone. Two
+ * dependencies are the same when each argument is `Object.is` the old one
+ * or, for a plain object such as `{ product, api }`, when it has the same
+ * keys and each value is `Object.is` the old one: an object literal written
+ * in the render keeps the form. The realm is the first render's.
+ *
+ * `<Activity mode="hidden">` removes effects and keeps state, so hiding
+ * disposes the form; showing again makes a new one, with that render's
+ * realm and `dependencies`, and the input typed before the hide is gone. A
+ * form that must outlive a hide is made above the `Activity` and handed
+ * down with `FormProvider`.
+ */
+export function useForm<Self extends AnyForm, Dependencies extends ReadonlyArray<unknown>>(
+  Class: new (realm: Realm, ...dependencies: Dependencies) => Self,
+  ...dependencies: Dependencies
+): Self {
+  const realm = useRealm();
+  const [made, setMade] = useState(() => ({
+    form: new Class(realm, ...dependencies),
+    dependencies,
+  }));
+  let current = made;
+  if (!sameDependencies(made.dependencies, dependencies)) {
+    // Replaced during the render, so this render already reads the new form;
+    // the effect below disposes the old one when its mount ends.
+    current = { form: new Class(realm, ...dependencies), dependencies };
+    setMade(current);
+  }
+  const form = current.form;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a later render's realm and dependencies are read only to replace a disposed form.
+  useEffect(() => {
+    if (Form.status(form) === "disposed") {
+      // Shown again after an Activity hide disposed it: a disposed form
+      // ends every submit interrupted, so the component gets a new one.
+      if (Realm.status(realm) === "open") {
+        setMade({ form: new Class(realm, ...dependencies), dependencies });
+      }
+      return;
+    }
+    mounts.set(form, (mounts.get(form) ?? 0) + 1);
+    return () => {
+      mounts.set(form, (mounts.get(form) ?? 1) - 1);
+      queueMicrotask(() => {
+        if (mounts.get(form) === 0) {
+          Form.dispose(form);
+        }
+      });
+    };
+  }, [form]);
+  return form;
+}
+
+interface Frame {
+  readonly form: AnyForm;
+  readonly parent: Frame | null;
+}
+
+const FormContext = createContext<Frame | null>(null);
+
+/** Gives the components below it `form`, for `useFormContext`. Providers nest. */
+export function FormProvider({
+  form,
+  children,
+}: {
+  readonly form: AnyForm;
+  readonly children?: ReactNode;
+}): ReactNode {
+  const parent = useContext(FormContext);
+  const frame = useMemo(() => ({ form, parent }), [form, parent]);
+  return createElement(FormContext, { value: frame }, children);
+}
+
+/**
+ * The form of `Class` the nearest `FormProvider` above gives, passing over
+ * providers of other classes. Throws `sorus-form-react/no-form` when none
+ * gives one.
+ */
+export function useFormContext<Self extends AnyForm>(
+  // biome-ignore lint/suspicious/noExplicitAny: any constructor; the form is found by instanceof.
+  Class: abstract new (...args: any) => Self,
+): Self {
+  let frame = useContext(FormContext);
+  while (frame !== null) {
+    if (frame.form instanceof Class) {
+      return frame.form;
+    }
+    frame = frame.parent;
+  }
+  throw new SorusUsageError(
+    "sorus-form-react/no-form",
+    `sorus-form-react: useFormContext(${Class.name || "a form class"}) found no FormProvider above with a form of that class`,
+  );
+}
+
+/** One computed value per field, shared by every component that reads it. */
+const bindings = new WeakMap<object, Computed<Binding<unknown>>>();
+
+/**
+ * The props an input needs, `Form.bind`'s answer, read from `field`'s realm.
+ * The component rerenders when one of them changes: once per keystroke in
+ * the field, and never for another field.
+ */
+export function useField<Value, Output>(field: Field<Value, Output>): Binding<Value> {
+  let binding = bindings.get(field);
+  if (binding === undefined) {
+    binding = Computed.make(field.realm, (read) => Form.bind(read, field)) as Computed<
+      Binding<unknown>
+    >;
+    bindings.set(field, binding);
+  }
+  return useValue(binding) as Binding<Value>;
+}
+
+/** A part's flags, as `usePartState` reads them. */
+export interface PartState {
+  readonly isValid: boolean;
+  readonly isDirty: boolean;
+  readonly isTouched: boolean;
+  readonly isFocused: boolean;
+  readonly isEmpty: boolean;
+  readonly isDisabled: boolean;
+  readonly isIncluded: boolean;
+  readonly isValidating: boolean;
+  readonly isSubmitting: boolean;
+  /** `isSubmitting` or `isValidating`. */
+  readonly isBusy: boolean;
+  readonly submitCount: number;
+}
+
+const sameState = (left: PartState, right: PartState): boolean =>
+  left.isValid === right.isValid &&
+  left.isDirty === right.isDirty &&
+  left.isTouched === right.isTouched &&
+  left.isFocused === right.isFocused &&
+  left.isEmpty === right.isEmpty &&
+  left.isDisabled === right.isDisabled &&
+  left.isIncluded === right.isIncluded &&
+  left.isValidating === right.isValidating &&
+  left.isSubmitting === right.isSubmitting &&
+  left.isBusy === right.isBusy &&
+  left.submitCount === right.submitCount;
+
+const states = new WeakMap<object, Computed<PartState>>();
+
+/**
+ * A part's flags as one plain snapshot, read from its realm. The component
+ * rerenders when a flag changes, never when only the input does. To read
+ * one flag alone, `useValue(part.$isBusy)`.
+ */
+export function usePartState(part: Part<unknown, unknown, unknown>): PartState {
+  let state = states.get(part);
+  if (state === undefined) {
+    state = Computed.make(
+      part.realm,
+      (read): PartState => ({
+        isValid: read(part.$isValid),
+        isDirty: read(part.$isDirty),
+        isTouched: read(part.$isTouched),
+        isFocused: read(part.$isFocused),
+        isEmpty: read(part.$isEmpty),
+        isDisabled: read(part.$isDisabled),
+        isIncluded: read(part.$isIncluded),
+        isValidating: read(part.$isValidating),
+        isSubmitting: read(part.$isSubmitting),
+        isBusy: read(part.$isBusy),
+        submitCount: read(part.$submitCount),
+      }),
+      { equals: sameState },
+    );
+    states.set(part, state);
+  }
+  return useValue(state);
+}
+
+/** What `onSubmit` hands a handler; `<form action>` hands it the `FormData` instead. */
+export interface SubmitEventLike {
+  preventDefault(): void;
+}
+
+/**
+ * A handler that runs `form.submit(run)`: for `<form onSubmit>`, where it
+ * prevents the browser's submit, and for `<form action>`, where React keeps
+ * `useFormStatus().pending` true until the promise it answers settles. The
+ * handler keeps its identity; it calls the `run` of the latest render.
+ *
+ * The promise rejects only when `run` dies, with the defect, so an error
+ * boundary sees a bug. It resolves on every other end: a success, issues
+ * (they show on the form), a refusal while another submit holds the form, an
+ * interruption, and a typed failure of `run`, which the form records in
+ * `$submitOutcome` for the view to read.
+ */
+export function useSubmit<Output, A, E>(
+  // biome-ignore lint/suspicious/noExplicitAny: any form whose decoded value is Output.
+  form: FormInstance<any, any, Output, any>,
+  run: (output: Output) => Effect.Effect<A, E>,
+): (event?: SubmitEventLike | FormData) => Promise<void> {
+  const latest = useRef(run);
+  useLayoutEffect(() => {
+    latest.current = run;
+  });
+  return useCallback(
+    (event?: SubmitEventLike | FormData) => {
+      if (event !== undefined && !(event instanceof FormData)) {
+        event.preventDefault();
+      }
+      return Effect.runPromiseExit(form.submit((output) => latest.current(output))).then((exit) => {
+        // A typed failure wins over a defect beside it, as `$submitOutcome` reads it.
+        if (Exit.isSuccess(exit) || Cause.hasFails(exit.cause) || !Cause.hasDies(exit.cause)) {
+          return;
+        }
+        throw Cause.squash(exit.cause);
+      });
+    },
+    [form],
+  );
+}

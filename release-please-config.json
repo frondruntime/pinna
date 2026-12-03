@@ -20,6 +20,22 @@
     "packages/sorus-react": {
       "package-name": "@frondruntime/sorus-react",
       "component": "sorus-react"
+    },
+    "packages/sorus-form": {
+      "package-name": "@frondruntime/sorus-form",
+      "component": "sorus-form",
+      "release-as": "0.1.0-alpha.0",
+      "versioning": "prerelease",
+      "prerelease-type": "alpha",
+      "prerelease": true
+    },
+    "packages/sorus-form-react": {
+      "package-name": "@frondruntime/sorus-form-react",
+      "component": "sorus-form-react",
+      "release-as": "0.1.0-alpha.0",
+      "versioning": "prerelease",
+      "prerelease-type": "alpha",
+      "prerelease": true
     }
   },
   "plugins": [
@@ -31,6 +47,11 @@
       "type": "linked-versions",
       "groupName": "sorus",
       "components": ["sorus-core", "sorus", "sorus-effect", "sorus-react"]
+    },
+    {
+      "type": "linked-versions",
+      "groupName": "sorus-form",
+      "components": ["sorus-form", "sorus-form-react"]
     }
   ]
 }

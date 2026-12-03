@@ -23,7 +23,11 @@ describe("skills/", () => {
     () => {
       const names = loadNames();
       expect(
-        unresolved(names, "probe", "`Box.make` `read.row` `useValue` `sorus/realm-disposed`"),
+        unresolved(
+          names,
+          "probe",
+          "`Box.make` `read.row` `useValue` `sorus/realm-disposed` `Form.state` `useField`",
+        ),
       ).toEqual([]);
       expect(unresolved(names, "probe", "`Box.observe`")).toEqual([
         "probe: Box.observe is no member of Box",
@@ -37,7 +41,7 @@ describe("skills/", () => {
       expect(unresolved(names, "probe", "`sorus/no-such-code`")).toEqual([
         "probe: sorus/no-such-code is no SorusUsageCode",
       ]);
-      expect(unresolved(names, "probe", "see @frondruntime/sorus-form")).toEqual([
+      expect(unresolved(names, "probe", "see @frondruntime/sorus-devtools")).toEqual([
         "probe: names an unpublished package",
       ]);
     },

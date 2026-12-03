@@ -4,8 +4,10 @@ import { Schema } from "effect";
 import { memo, useState } from "react";
 import { ClockExample } from "./clock.tsx";
 import { makeTodos, type Todo, Todos } from "./model.ts";
+import { OrderTicketExample } from "./order-ticket-view.tsx";
 import { PositionsExample } from "./positions-view.tsx";
 import { Renders, useRenders } from "./renders.tsx";
+import { SignInExample } from "./sign-in.tsx";
 
 /** The one realm this app keeps its state in. */
 export const realm = Realm.make({ name: "playground" });
@@ -229,6 +231,8 @@ export const App = () => {
         <Counter />
         <ClockExample realm={realm} />
         <PositionsExample realm={realm} />
+        <OrderTicketExample realm={realm} />
+        <SignInExample realm={realm} />
         <p>
           size:{" "}
           {[20, 1000].map((option) => (
