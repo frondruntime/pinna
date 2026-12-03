@@ -37,6 +37,8 @@
       "dependencies": {
         "@frondruntime/sorus": "workspace:*",
         "@frondruntime/sorus-effect": "workspace:*",
+        "@frondruntime/sorus-form": "workspace:*",
+        "@frondruntime/sorus-form-react": "workspace:*",
         "@frondruntime/sorus-react": "workspace:*",
         "effect": "4.1.0",
         "react": "19.3.1",
@@ -144,6 +146,44 @@
       "peerDependencies": {
         "@frondruntime/sorus": "0.3.1",
         "effect": "^4.1.0",
+      },
+    },
+    "packages/sorus-form": {
+      "name": "@frondruntime/sorus-form",
+      "version": "0.1.0-alpha.0",
+      "dependencies": {
+        "@frondruntime/sorus-core": "^0.3.1",
+      },
+      "devDependencies": {
+        "@frondruntime/sorus": "workspace:*",
+        "@frondruntime/sorus-core": "workspace:*",
+        "effect": "4.1.0",
+      },
+      "peerDependencies": {
+        "@frondruntime/sorus": "^0.3.1",
+        "effect": "^4.1.0",
+      },
+    },
+    "packages/sorus-form-react": {
+      "name": "@frondruntime/sorus-form-react",
+      "version": "0.1.0-alpha.0",
+      "devDependencies": {
+        "@frondruntime/sorus": "workspace:*",
+        "@frondruntime/sorus-form": "workspace:*",
+        "@frondruntime/sorus-react": "workspace:*",
+        "@happy-dom/global-registrator": "21.0.4",
+        "@types/react": "19.3.0",
+        "@types/react-dom": "19.3.0",
+        "effect": "4.1.0",
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+      },
+      "peerDependencies": {
+        "@frondruntime/sorus": "^0.3.1",
+        "@frondruntime/sorus-form": "0.1.0-alpha.0",
+        "@frondruntime/sorus-react": "^0.3.1",
+        "effect": "^4.1.0",
+        "react": ">=19",
       },
     },
     "packages/sorus-react": {
@@ -488,6 +528,10 @@
     "@frondruntime/sorus-desk": ["@frondruntime/sorus-desk@workspace:apps/desk"],
 
     "@frondruntime/sorus-effect": ["@frondruntime/sorus-effect@workspace:packages/sorus-effect"],
+
+    "@frondruntime/sorus-form": ["@frondruntime/sorus-form@workspace:packages/sorus-form"],
+
+    "@frondruntime/sorus-form-react": ["@frondruntime/sorus-form-react@workspace:packages/sorus-form-react"],
 
     "@frondruntime/sorus-playground": ["@frondruntime/sorus-playground@workspace:apps/playground"],
 

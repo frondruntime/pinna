@@ -116,6 +116,8 @@ Effect, `Stage.scoped` does both.
 | `@frondruntime/sorus-effect` | Every name of `sorus`, plus boxes and collections that check each write against an Effect schema (`Box.schema`, `Model.Schema`), models decoded from the wire (`Model.decode`), and Effect programs that react to state. `effect` is a peer dependency. |
 | `@frondruntime/sorus-react` | `useValue`, `useValues`, `useSelect`, `useRealm`, and `RealmProvider`: hooks that rerender a component when what it read changes. |
 | `@frondruntime/sorus-core` | The graph the other packages build on, with no runtime dependencies. For code that builds on the graph itself. |
+| `@frondruntime/sorus-form` (alpha) | Forms whose Effect schemas are their validation: fields, groups, and lists stated in one class body, issues as codes, and a submit that holds the form. `effect` is a peer dependency. On its own version line, under the `next` dist-tag. |
+| `@frondruntime/sorus-form-react` (alpha) | `useForm`, `useField`, `usePartState`, `useSubmit`, `FormProvider`, and `useFormContext` for forms in React. Under the `next` dist-tag. |
 
 ## Install
 
@@ -147,6 +149,14 @@ or a later 4.x are peer dependencies:
 | npm | `npm install @frondruntime/sorus @frondruntime/sorus-effect effect` |
 | pnpm | `pnpm add @frondruntime/sorus @frondruntime/sorus-effect effect` |
 | Yarn | `yarn add @frondruntime/sorus @frondruntime/sorus-effect effect` |
+
+Forms, an alpha on their own version line (any alpha may change the API),
+install from the `next` dist-tag:
+
+| Package manager | Command |
+| --- | --- |
+| Bun | `bun add @frondruntime/sorus @frondruntime/sorus-react @frondruntime/sorus-form@next @frondruntime/sorus-form-react@next effect` |
+| npm | `npm install @frondruntime/sorus @frondruntime/sorus-react @frondruntime/sorus-form@next @frondruntime/sorus-form-react@next effect` |
 
 Agent skills for a coding agent that writes an application on Sorus, one
 per task, from [`skills/`](skills):
@@ -225,6 +235,7 @@ each figure; the React Native figures predate the 0.2 core.
 | `packages/sorus` | Boxes, computed values, updates, and the keyed collection, with no Effect; `AGENTS.md` there ships with the package. |
 | `packages/sorus-effect` | Sorus on Effect Schema: `Box.schema`, `Model.Schema`, `Model.decode`, and the Effect programs. |
 | `packages/sorus-react` | The hooks and `RealmProvider`. |
+| `packages/sorus-form`, `packages/sorus-form-react` | Forms on Effect Schema and their React hooks, an alpha line. |
 | `packages/sorus-bench` | Speed and conformance against alien-signals, MobX, and Legend State on Node and Hermes. Private. |
 | `apps/playground` | The demo app, and in `src/docs` the samples the site prints. |
 | `apps/site` | The documentation site, built from `docs/public`. |

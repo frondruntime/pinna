@@ -40,7 +40,7 @@ const PackageManifest = Schema.Struct({
   peerDependencies: Schema.optionalKey(Ranges),
 });
 
-type PackageManifest = typeof PackageManifest.Type;
+export type PackageManifest = typeof PackageManifest.Type;
 
 /**
  * The dist-tag a version is published under. A prerelease (`0.2.0-rc.1`)
@@ -108,24 +108,39 @@ const unpublishedNames = new Set(
   releasePackages.filter((released) => !released.publishes).map((released) => released.name),
 );
 
+/** The version each line's packages share, by line. */
+export type LineVersions = ReadonlyMap<ReleasePackage["line"], string>;
+
 /**
- * The packages are released together at one version, and each names the
- * others at exactly that version, so an install of any of them gets the set
- * it was tested with.
+ * The packages of one line are released together at one version, and each
+ * names the others of its line at exactly that version, so an install of any
+ * of them gets the set it was tested with. A package names another line's
+ * package by a caret range that line's version satisfies (`^0.3.1` for the
+ * core under the forms' alpha), so one line releases without the other.
  */
-const checkManifests = (
+export const checkManifests = (
   manifests: ReadonlyArray<readonly [ReleasePackage, PackageManifest]>,
-): Effect.Effect<string, ReleaseError> => {
-  const [first] = manifests;
-  const version = first?.[1].version ?? "";
+): Effect.Effect<LineVersions, ReleaseError> => {
+  const versions = new Map<ReleasePackage["line"], string>();
+  const firstOf = new Map<ReleasePackage["line"], string>();
+  for (const [published, manifest] of manifests) {
+    if (!versions.has(published.line)) {
+      versions.set(published.line, manifest.version);
+      firstOf.set(published.line, manifest.name);
+    }
+  }
+  const lineOf = new Map(manifests.map(([published]) => [published.name, published.line]));
   const problems = manifests.flatMap(([published, manifest]) => {
+    const version = versions.get(published.line) ?? "";
     const ranges = Object.entries({ ...manifest.dependencies, ...manifest.peerDependencies });
     return [
       manifest.name === published.name ? [] : [`${published.key} is named ${manifest.name}`],
       manifest.private === true ? [`${manifest.name} is private`] : [],
       manifest.version === version
         ? []
-        : [`${manifest.name} is at ${manifest.version}, ${first?.[1].name} at ${version}`],
+        : [
+            `${manifest.name} is at ${manifest.version}, ${firstOf.get(published.line)} at ${version}`,
+          ],
       // npm would install a published package without the private one it names.
       ranges
         .filter(([name]) => unpublishedNames.has(name))
@@ -133,13 +148,18 @@ const checkManifests = (
       ranges
         .filter(([, range]) => range.startsWith("workspace:"))
         .map(([name]) => `${manifest.name} names ${name} with a workspace: range`),
-      ranges
-        .filter(([name, range]) => name.startsWith(scope) && range !== version)
-        .map(([name, range]) => `${manifest.name} names ${name} at ${range}, not ${version}`),
+      ranges.flatMap(([name, range]) => {
+        const line = lineOf.get(name);
+        if (!name.startsWith(scope) || line === undefined) return [];
+        const wanted = line === published.line ? version : `^${versions.get(line) ?? ""}`;
+        return range === wanted
+          ? []
+          : [`${manifest.name} names ${name} at ${range}, not ${wanted}`];
+      }),
     ].flat();
   });
   return problems.length === 0
-    ? Effect.succeed(version)
+    ? Effect.succeed(versions)
     : Effect.fail(new ReleaseError({ step: "manifests", message: problems.join("\n") }));
 };
 
@@ -197,24 +217,27 @@ export const publish = (dryRun: boolean): Effect.Effect<void, ReleaseError, Serv
 
     yield* section("registry");
     const manifests = yield* readManifests(root);
-    const version = yield* checkManifests(manifests);
+    const versions = yield* checkManifests(manifests);
+    const versionOf = (published: ReleasePackage): string => versions.get(published.line) ?? "";
     const pending: Array<ReleasePackage> = [];
     for (const [published] of manifests) {
-      if (yield* isPublished(root, published.name, version)) {
-        yield* Console.log(`${published.name}@${version} is already published; skipped`);
+      if (yield* isPublished(root, published.name, versionOf(published))) {
+        yield* Console.log(
+          `${published.name}@${versionOf(published)} is already published; skipped`,
+        );
       } else {
         pending.push(published);
       }
     }
+    const atVersions = (packages: ReadonlyArray<ReleasePackage>): string =>
+      packages.map((published) => `${published.name}@${versionOf(published)}`).join(", ");
     if (pending.length === 0) {
       return yield* new ReleaseError({
         step: "registry",
-        message: `every package is already published at ${version}`,
+        message: `every package is already published: ${atVersions(manifests.map(([p]) => p))}`,
       });
     }
-    yield* Console.log(
-      `to publish at ${version}: ${pending.map((published) => published.name).join(", ")}`,
-    );
+    yield* Console.log(`to publish: ${atVersions(pending)}`);
     yield* checkCleanPackages(root, dryRun);
 
     yield* section("checks");
@@ -240,12 +263,14 @@ export const publish = (dryRun: boolean): Effect.Effect<void, ReleaseError, Serv
         const tarballs = yield* packAndSmoke(work);
 
         yield* section(dryRun ? "publish, dry run" : "publish");
-        const tag = distTagOf(version);
-        yield* Console.log(`dist-tag ${tag}`);
         for (const [published, tarball] of tarballs) {
           if (!pending.includes(published)) {
             continue;
           }
+          // Each line takes the dist-tag of its own version: the forms' alpha
+          // goes to `next` while the core's release stays on `latest`.
+          const tag = distTagOf(versionOf(published));
+          yield* Console.log(`${published.name}@${versionOf(published)}: dist-tag ${tag}`);
           yield* attachedOrFail(
             `publish ${published.name}`,
             "npm",
@@ -265,8 +290,6 @@ export const publish = (dryRun: boolean): Effect.Effect<void, ReleaseError, Serv
     );
 
     yield* Console.log(
-      dryRun
-        ? `\ndry run done; nothing was published`
-        : `\npublished ${pending.map((published) => `${published.name}@${version}`).join(", ")}`,
+      dryRun ? `\ndry run done; nothing was published` : `\npublished ${atVersions(pending)}`,
     );
   });

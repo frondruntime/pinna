@@ -162,6 +162,8 @@ import { ObservableRealm } from "@frondruntime/sorus/internal";
 import { testRealm } from "@frondruntime/sorus/testing";
 import { Box as SchemaBox } from "@frondruntime/sorus-effect";
 import { RealmProvider, useRealm, useValue } from "@frondruntime/sorus-react";
+import { Form, FormInvalidError } from "@frondruntime/sorus-form";
+import { useField, useForm } from "@frondruntime/sorus-form-react";
 
 const fail = (message: string): never => {
   throw new Error(message);
@@ -189,6 +191,12 @@ const fromHook: () => Realm = useRealm;
 void fromHook;
 if (typeof RealmProvider !== "function" || typeof useValue !== "function") {
   fail("sorus-react exports no hooks");
+}
+if (typeof Form.Class !== "function" || typeof FormInvalidError !== "function") {
+  fail("sorus-form exports no Form module");
+}
+if (typeof useField !== "function" || typeof useForm !== "function") {
+  fail("sorus-form-react exports no hooks");
 }
 console.log("runtime ok");
 `;

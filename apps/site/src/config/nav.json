@@ -119,6 +119,15 @@
       ]
     },
     {
+      "label": "Forms (alpha)",
+      "items": [
+        {
+          "label": "Forms",
+          "slug": "forms/forms"
+        }
+      ]
+    },
+    {
       "label": "When things go wrong",
       "items": [
         {

@@ -23,6 +23,11 @@
       "skills": ["sorus-with-effect"]
     },
     {
+      "title": "Forms",
+      "description": "Forms whose schemas are their validation, with @frondruntime/sorus-form (alpha).",
+      "skills": ["sorus-forms"]
+    },
+    {
       "title": "Testing",
       "description": "Tests of code on Sorus, and tracing its errors.",
       "skills": ["sorus-testing-and-errors"]

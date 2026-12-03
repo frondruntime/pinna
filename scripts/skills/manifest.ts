@@ -81,6 +81,10 @@ export const skills: ReadonlyArray<Skill> = [
         skill: "sorus-saving-and-history",
         when: "saving and restoring state, undo, redo, or a log of every write",
       },
+      {
+        skill: "sorus-forms",
+        when: "a form: fields, validation, issue codes, and submit, with `@frondruntime/sorus-form`",
+      },
       { skill: "sorus-testing-and-errors", when: "a test of code on Sorus, or an error to trace" },
       { skill: "sorus-from-mobx", when: "code moving from MobX" },
     ],
@@ -375,6 +379,68 @@ export const skills: ReadonlyArray<Skill> = [
         { prompt: "Set up IndexedDB with a migration", expected: "none" },
         { prompt: "Run code when one box changes", expected: "sorus-state" },
         { prompt: "Roll back an optimistic write", expected: "sorus-stages-and-live-data" },
+      ],
+    },
+  },
+  {
+    name: "sorus-forms",
+    title: "Forms on Sorus",
+    description:
+      "Use when building a form on Sorus with @frondruntime/sorus-form (alpha): Form.Class, Form.state, fields, groups, lists, issue codes, validation, Form.checkEffect, submit, reject, and the React hooks useForm, useField, useSubmit. For state outside a form use sorus-state.",
+    claim:
+      "Declares a form whose schemas are its validation, states every part in the class body, shows its issues, and submits it, through `@frondruntime/sorus-form` and `@frondruntime/sorus-form-react`.",
+    hub: [{ rule: 13 }],
+    references: [
+      {
+        file: "forms.md",
+        page: "forms/forms.md",
+        sections: ["", "Example", "Rules"],
+        when: "declaring a form, its state, its checks, its issue codes, and its submit",
+      },
+      {
+        file: "forms-react.md",
+        page: "forms/forms.md",
+        sections: ["React", "Answers", "Errors"],
+        when: "the React hooks, every call and member a part answers, and every error the kit throws",
+      },
+    ],
+    neighbors: [
+      {
+        skill: "sorus-state",
+        when: "the realm a form lives in, and state outside the form that its entries read",
+      },
+      {
+        skill: "sorus-react-components",
+        when: "a component around the form that reads other state with `useValue`",
+      },
+      {
+        skill: "sorus-with-effect",
+        when: "a schema-checked box or model the form's submit writes to",
+      },
+      { skill: "sorus-testing-and-errors", when: "a test of a form's model" },
+    ],
+    budget: 120,
+    prompts: {
+      loads: [
+        "Build a sign-up form with email, password, and confirm password",
+        "Show the field error only after the user leaves the field",
+        "Map the server's validation errors onto the form's fields",
+        "Add a list of invoice lines to the order form, each with its own checks",
+        "Disable the submit button while the form submits",
+        "Check whether the email is taken while the user types",
+      ],
+      skips: [
+        { prompt: "Add a computed total to the cart", expected: "sorus-state" },
+        {
+          prompt: "Show the cart total in the header component",
+          expected: "sorus-react-components",
+        },
+        {
+          prompt: "Validate the price from the API before storing it",
+          expected: "sorus-with-effect",
+        },
+        { prompt: "Set up React Hook Form with Zod", expected: "none" },
+        { prompt: "Write tests for the cart model", expected: "sorus-testing-and-errors" },
       ],
     },
   },

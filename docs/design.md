@@ -1693,7 +1693,122 @@ holds through a box a `Source.onObserved` hook writes.
 
 ## Forms
 
-Kept in the private repository: `sorus-form` is not published.
+A form is plain Sorus state, so everything a form shows is a computed value
+any watch, autorun, or component reads with `read` (ruling 66). The code is
+`packages/sorus-form`: `declare.ts` the declarations and their types,
+`decoding.ts` the runner behind decoding and Effect checks, `lifetime.ts`
+what `Form.dispose` interrupts, `parts.ts` the field, group, and list at
+run time, `form-class.ts` `Form.Class`, `submit`, and `Form.dispose`,
+`state.ts` `Form.state` and `Form.checkEffect`,
+`inputs.ts` the number and date inputs, and `bind.ts` `Form.bind`. The
+React hooks are `packages/sorus-form-react`.
+
+- **State.** `Form.Class` makes the parts with no entries; the body's
+  `readonly state = Form.state(this, { ... })` checks the map against the
+  declaration and writes every entry in one update, into each part's
+  `"~entry"` box (named with `~` so a member of the body never shadows it).
+  A part reads its `$issues`, `$isDisabled`, `$isIncluded`, and
+  `normalize` from that box, so a computed value an entry gives is read
+  where the part reads it, and a part read before the state ran throws
+  `sorus-form/state-missing` (ruling 85). A group with a state function
+  runs it when the group is made, once per form and once per list item.
+  A group's `encode` leaves out a field whose entry holds `$initial`, so a
+  record from it never gives that field a baseline; a list encodes through
+  the first item it holds, since a declaration alone cannot see an item's
+  entries.
+- **What is stored.** A field keeps its input, its start, the `$initial`
+  its entry gives, and its interaction (`$isTouched`, `$isFocused`,
+  `$changed`) in boxes; its `$value` and `$initial` are computed over
+  them, so an entry's `$initial` is followed until the user changes the
+  field. Every part
+  keeps its placed issues (`reject`), its forced show, whether a
+  `validate` reached it, and whether its issues were seen. A list keeps
+  its items, `{ key, part }`, and the items `reset` returns to. Everything
+  else is computed: a group's `$value`, `$isDirty`, `$isTouched`, and
+  `$issues` aggregate its parts.
+- **Decoding.** A part's `$attempt` runs its schema with
+  `Effect.runSyncExit`. A schema that reaches async work fails with an
+  `AsyncFiberError`; the attempt interrupts that fiber and turns
+  `pending`. An autorun, started by `Source.onObserved` on the part's
+  `$decoded`, forks the effectful run after the debounce and writes its
+  answer into a box with `Realm.update`, unless the realm is no longer
+  open. A newer attempt's autorun run stops the older fiber. A group's or
+  list's schema runs only once every included part below has decoded:
+  until then its `$attempt` is `blocked`, carrying the parts' failures.
+  The machinery is one class, `Runner`, which decoding and Effect checks
+  share; its `probe` option is what differs. Decoding probes: work that
+  answers synchronously answers in the read. A `Form.checkEffect` does
+  not: its run is pending at once and starts only from the
+  observed autorun, after its `debounce`, because a read that probes a
+  request runs it twice (ruling 81). A run that fails or dies goes to the
+  realm's `onError` and answers the runner's `failed` value (no issues for
+  a decode, `sorus-form/unknown` for a check), so a submit stops; so does
+  a run that ends interrupted by itself, since only the runner's own stop
+  is ignored. `$pending` reads `$value`, so observing pending alone starts
+  the run.
+- **Routing.** An issue a schema reports carries a path relative to its
+  part. A group or list keeps the issues of its own schema and those routed
+  from above in `$incoming`, and each part below reads the ones whose path
+  starts with its segment. An issue whose path names an excluded part, or
+  nothing, stays at the part that reported it, so the part is not valid.
+- **Show.** `$isErrorShown` asks the nearest `show` on the way to the root,
+  with the part's `isTouched`, `isFocused`, `isDirty`, `changed`,
+  `submitCount`, `isValidated`, `isSeen`, and `isRejected`. `isSeen` is set when the user
+  leaves a field after editing it with an issue, or a submit or reveal
+  finds one, and cleared when a change leaves the part with none.
+- **Lifetime.** Every form has one `Lifetime` (`lifetime.ts`). A runner's
+  run holds a stop in it while it runs, and `validate()` and a submit race
+  their work against the lifetime's end, and the realm's dispose ends it
+  too. `Form.dispose` ends it once:
+  every held stop runs, every race ends interrupted, and no autorun starts
+  a run again. The boxes are untouched, so a view that renders once more
+  reads and writes them (ruling 81).
+- **Submit.** `submit(run)` refuses with `FormSubmittingError` while the
+  root's submitting box reads true; otherwise it writes the submit count,
+  sets the box (`submit()` with no `run` sets none), and runs `reveal()` then `run` inside the lifetime's race,
+  resetting the box when it ends however it ends. Every part's
+  `$isSubmitting` reads the root's box, and `$isBusy` is `$isSubmitting` or
+  `$isValidating`. `reveal()`:
+  `validate()` observes `$decoded`, skips every debounce below (and keeps
+  skipping them while it waits, so a change during a submit runs at once),
+  waits until `$isValidating` is false, then marks every part touched and
+  seen, and answers the decoded value or focuses the first part with an
+  issue and fails with `FormInvalidError`.
+- **Dirty values.** `$dirtyDecoded` is `undefined` when a part is clean.
+  A group without a schema of its own answers a record of its included
+  dirty parts' `$dirtyDecoded`; a field, a list, and a group with a schema
+  answer their whole decoded value, because a schema can reshape its
+  output and keys picked from the input would not match it (ruling 81).
+- **React.** `useField` and `usePartState` keep one computed value per
+  part in a `WeakMap` and read it with `useValue`, so components that read
+  the same part share one node and each rerenders only when its answer
+  changes: a 50-row list renders one row per keystroke. `useForm` keeps
+  its form in `useState` and counts mounts in a `WeakMap`; the cleanup
+  disposes after a microtask unless a remount raised the count again,
+  which is StrictMode's unmount and remount.
+- **Cost.** A field is thirteen boxes and twenty computed values
+  (`parts.ts`, `Base`, `FieldPart`, and `Decoding`); a group or list adds
+  about as many, for its aggregates. Boxes are cells the form keeps for
+  itself, with no check. The computed values are lazy, so a form costs
+  only what its view and its submit read.
+
+The decision: a form kit whose only lifecycle beyond what the user did is
+the submit's hold, how the last held submit ended, and its own disposal
+(ruling 66, amended by rulings 81 and 83). Only the form knows where a
+submit starts: its hold begins at validation, which no request library
+sees, so only the form can say that an attempt ended and how. Every other
+piece of async work around a form (a record loading, options for a select,
+an autosave, an upload's progress) starts and ends outside it, where its
+owner tracks its status; a second tracker in the form would be a second
+place to read one fact. The cost: one box per form, one write in the
+update that already ends the hold, and an integer the form compares around
+`run` to see a `reject` inside it; nothing on `read`, `write`, or a
+recompute.
+The request a submit runs, its retries, and optimistic updates stay the
+application's: `run` is its Effect, and the kit holds the form around it,
+so a second click starts nothing without 15 lines in every view. Before
+2026-12-02 the kit held no submitting state at all, and fifteen form
+patterns built on it each rebuilt the same guard.
 
 ## Change stream
 

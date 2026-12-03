@@ -3,7 +3,8 @@
  * the TypeScript checker, and the check that every name a skill prints is
  * one of them. A code span `Box.make` must name a member of a Sorus module,
  * `read.row` and `write.restore` a property of `Read` and `Write`, a
- * `use...` call a hook of `@frondruntime/sorus-react` or of React, and a
+ * `use...` call a hook of `@frondruntime/sorus-react`, of
+ * `@frondruntime/sorus-form-react`, or of React, and a
  * `sorus/...` code a member of `SorusUsageCode`. The names come from the
  * source through the `source` export condition, so a rename in `src` fails
  * the build of every skill that still prints the old name.
@@ -33,16 +34,19 @@ const packages = [
   "@frondruntime/sorus-effect",
   "@frondruntime/sorus-react",
   "@frondruntime/sorus/testing",
+  "@frondruntime/sorus-form",
+  "@frondruntime/sorus-form-react",
 ] as const;
 
 export function loadNames(): Names {
-  // The file sits in sorus-react so `react` resolves from its dependencies.
-  const file = join(root, "packages/sorus-react/src/skill-names.ts");
+  // The file sits in the playground, which depends on every published
+  // package and on React, so each resolves from its dependencies.
+  const file = join(root, "apps/playground/src/skill-names.ts");
   const text = [
     ...packages.map((name, index) => `import * as p${index} from "${name}";`),
     `import * as react from "react";`,
     `import type { SorusUsageCode, Read, Write } from "@frondruntime/sorus";`,
-    `export type Names = [typeof p0, typeof p1, typeof p2, typeof p3, typeof react, SorusUsageCode, Read, Write];`,
+    `export type Names = [${packages.map((_, index) => `typeof p${index}`).join(", ")}, typeof react, SorusUsageCode, Read, Write];`,
   ].join("\n");
   const config = ts.readConfigFile(join(root, "tsconfig.base.json"), ts.sys.readFile);
   const options = ts.parseJsonConfigFileContent(config.config, ts.sys, root).options;
@@ -136,10 +140,12 @@ const foreign: ReadonlySet<string> = new Set([
   // Effect's error, which a ValueRejectedError and a DecodeError carry as `cause`.
   "SchemaError",
   "SuppressedError",
+  // React DOM's hook, which `useSubmit`'s handler works with in `<form action>`.
+  "useFormStatus",
 ]);
 
 /** The packages that are not published, which no skill names. */
-const unpublished = /sorus-form|sorus-devtools|\bForm\.[a-z]|\bDevtools|\bReduxExtension\b/;
+const unpublished = /sorus-devtools|\bDevtools|\bReduxExtension\b/;
 
 /**
  * Every name in `text` that resolves nowhere, as `where: name`. `text` is
