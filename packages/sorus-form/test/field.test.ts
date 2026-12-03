@@ -562,6 +562,32 @@ describe("effectful decoding", () => {
     release();
   });
 
+  test("a run that dies without suspending goes to onError and fails with no issues", () => {
+    const errors: Array<unknown> = [];
+    const local = Realm.make({ onError: (error) => errors.push(error) });
+    class Handle extends Form.Class({
+      name: "handle",
+      fields: {
+        name: Form.field(
+          Schema.String.pipe(
+            Schema.decode({
+              decode: SchemaGetter.checkEffect(() => Effect.die(new Error("offline"))),
+              encode: SchemaGetter.passthrough(),
+            }),
+          ),
+        ),
+      },
+    }) {
+      readonly state = Form.state(this, {
+        name: { initial: "a" },
+      });
+    }
+    const { name } = Handle.make(local).fields;
+    expect(peek(name.$decoded)).toEqual(Result.fail([]));
+    expect(peek(name.$isValid)).toBe(false);
+    expect(errors.map((error) => (error as Error).message)).toEqual(["offline"]);
+  });
+
   test("initial: undefined starts a field whose input takes undefined", () => {
     class Note extends Form.Class({
       name: "note",

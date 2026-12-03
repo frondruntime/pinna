@@ -272,7 +272,7 @@ part, and a part carries its realm, so only `useForm` needs a
 
 - `useForm(Class, dependencies?)` makes a form on the first render and
   disposes it when the component unmounts; StrictMode's remount keeps it.
-  A render whose dependencies differ makes a new form with them and
+  A render whose `Class` or dependencies differ makes a new form with them and
   disposes the old one, so the form never reads stale dependencies; the
   input typed into the old form is gone. Dependencies are the same when
   each argument is `Object.is` the old one, or is a plain object with the
