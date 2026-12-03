@@ -182,6 +182,36 @@ describe("useForm", () => {
     Realm.dispose(realm);
   });
 
+  test("a new Class with equal dependencies makes a form of that class", async () => {
+    const realm = Realm.make();
+    class SignInAgain extends Form.Class({
+      name: "sign-in-again",
+      fields: { email: Form.field(Required) },
+    }) {
+      readonly state = Form.state(this, { email: { initial: "" } });
+    }
+    const made: Array<FormInstance<unknown, unknown, unknown, unknown>> = [];
+    const Host = () => {
+      const [second, setSecond] = useState(false);
+      const form = useForm(second ? SignInAgain : SignIn);
+      made.push(form);
+      return <button type="button" onClick={() => setSecond(true)} />;
+    };
+    const element = mount(
+      <RealmProvider realm={realm}>
+        <Host />
+      </RealmProvider>,
+    );
+    await tick();
+    const first = made.at(-1) as SignIn;
+    expect(first).toBeInstanceOf(SignIn);
+    act(() => element.querySelector<HTMLButtonElement>("button")?.click());
+    await tick();
+    expect(made.at(-1)).toBeInstanceOf(SignInAgain);
+    expect(Form.status(first)).toBe("disposed");
+    Realm.dispose(realm);
+  });
+
   test("StrictMode's unmount and remount of the effect keeps the form open", async () => {
     const realm = Realm.make();
     let form: SignIn | undefined;

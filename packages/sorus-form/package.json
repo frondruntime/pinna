@@ -1,7 +1,6 @@
 {
   "name": "@frondruntime/sorus-form",
   "version": "0.1.0-alpha.0",
-  "private": true,
   "description": "Forms on Sorus: fields, groups, and lists whose Effect schemas are their validation.",
   "license": "MIT",
   "author": {

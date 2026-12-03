@@ -73,8 +73,8 @@ const mounts = new WeakMap<AnyForm, number>();
  * component unmounts. StrictMode's unmount and remount of an effect keeps the
  * form: the dispose waits a microtask, and a remount in it cancels it.
  *
- * A render whose `dependencies` differ from the form's makes a new form with
- * them and disposes the old one, so the form never reads stale
+ * A render whose `Class` or `dependencies` differ from the form's makes a
+ * new form with them and disposes the old one, so the form never reads stale
  * dependencies; what the user typed into the old form is gone. Two
  * dependencies are the same when each argument is `Object.is` the old one
  * or, for a plain object such as `{ product, api }`, when it has the same
@@ -94,13 +94,14 @@ export function useForm<Self extends AnyForm, Dependencies extends ReadonlyArray
   const realm = useRealm();
   const [made, setMade] = useState(() => ({
     form: new Class(realm, ...dependencies),
+    Class,
     dependencies,
   }));
   let current = made;
-  if (!sameDependencies(made.dependencies, dependencies)) {
+  if (made.Class !== Class || !sameDependencies(made.dependencies, dependencies)) {
     // Replaced during the render, so this render already reads the new form;
     // the effect below disposes the old one when its mount ends.
-    current = { form: new Class(realm, ...dependencies), dependencies };
+    current = { form: new Class(realm, ...dependencies), Class, dependencies };
     setMade(current);
   }
   const form = current.form;
@@ -110,7 +111,7 @@ export function useForm<Self extends AnyForm, Dependencies extends ReadonlyArray
       // Shown again after an Activity hide disposed it: a disposed form
       // ends every submit interrupted, so the component gets a new one.
       if (Realm.status(realm) === "open") {
-        setMade({ form: new Class(realm, ...dependencies), dependencies });
+        setMade({ form: new Class(realm, ...dependencies), Class, dependencies });
       }
       return;
     }

@@ -1,7 +1,6 @@
 {
   "name": "@frondruntime/sorus-form-react",
   "version": "0.1.0-alpha.0",
-  "private": true,
   "description": "React hooks for sorus-form: useForm, useField, usePartState, useSubmit, and a form provider.",
   "license": "MIT",
   "author": {

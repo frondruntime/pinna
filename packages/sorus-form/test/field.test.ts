@@ -528,6 +528,78 @@ describe("effectful decoding", () => {
     release();
   });
 
+  test("a field whose run dies blocks its group and submit, with no issues", async () => {
+    const local = Realm.make({ onError: () => {} });
+    class Handle extends Form.Class({
+      name: "handle",
+      fields: {
+        name: Form.field(
+          Schema.String.pipe(
+            Schema.decode({
+              decode: SchemaGetter.checkEffect(() =>
+                Effect.sleep(1).pipe(Effect.andThen(Effect.die(new Error("offline")))),
+              ),
+              encode: SchemaGetter.passthrough(),
+            }),
+          ),
+        ),
+        note: Form.field(Schema.String),
+      },
+    }) {
+      readonly state = Form.state(this, {
+        name: { initial: "a" },
+        note: { initial: "b" },
+      });
+    }
+    const form = Handle.make(local);
+    const release = Source.observe(form.$decoded);
+    await sleep(20);
+    expect(peek(form.$decoded)).toEqual(Result.fail([]));
+    expect(peek(form.$isValid)).toBe(false);
+    const runs: Array<unknown> = [];
+    await Effect.runPromiseExit(form.submit((value) => Effect.sync(() => runs.push(value))));
+    expect(runs).toEqual([]);
+    release();
+  });
+
+  test("a run that dies without suspending goes to onError and fails with no issues", () => {
+    const errors: Array<unknown> = [];
+    const local = Realm.make({ onError: (error) => errors.push(error) });
+    class Handle extends Form.Class({
+      name: "handle",
+      fields: {
+        name: Form.field(
+          Schema.String.pipe(
+            Schema.decode({
+              decode: SchemaGetter.checkEffect(() => Effect.die(new Error("offline"))),
+              encode: SchemaGetter.passthrough(),
+            }),
+          ),
+        ),
+      },
+    }) {
+      readonly state = Form.state(this, {
+        name: { initial: "a" },
+      });
+    }
+    const { name } = Handle.make(local).fields;
+    expect(peek(name.$decoded)).toEqual(Result.fail([]));
+    expect(peek(name.$isValid)).toBe(false);
+    expect(errors.map((error) => (error as Error).message)).toEqual(["offline"]);
+  });
+
+  test("initial: undefined starts a field whose input takes undefined", () => {
+    class Note extends Form.Class({
+      name: "note",
+      fields: { note: Form.field(Schema.UndefinedOr(Schema.String)) },
+    }) {
+      readonly state = Form.state(this, { note: { initial: undefined } });
+    }
+    const { note } = Note.make(realm).fields;
+    expect(peek(note.$value)).toBeUndefined();
+    expect(peek(note.$decoded)).toEqual(Result.succeed(undefined));
+  });
+
   test("validate skips the debounce and waits for the answer", async () => {
     class Handle extends Form.Class({
       name: "handle",

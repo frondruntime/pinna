@@ -24,6 +24,15 @@ import {
 } from "@frondruntime/sorus-form-react";
 import { SignUp, send } from "./forms.ts";
 
+// The renderer turns an issue's code into text.
+const messages: Readonly<Record<string, string>> = {
+  required: "Enter an email.",
+  email: "Enter a valid email.",
+  taken: "This email is taken.",
+  too_short: "Use at least 8 characters.",
+  mismatch: "The passwords differ.",
+};
+
 export const SignUpPage = ({ taken }: { readonly taken: Box<ReadonlySet<string>> }) => {
   // One form while the page is mounted; disposed on unmount.
   const form = useForm(SignUp, { taken });
@@ -32,9 +41,9 @@ export const SignUpPage = ({ taken }: { readonly taken: Box<ReadonlySet<string>>
   return (
     <FormProvider form={form}>
       <form onSubmit={submit}>
-        <TextInput name="email" />
-        <TextInput name="password" />
-        <TextInput name="confirm" />
+        <TextInput name="email" label="Email" />
+        <TextInput name="password" label="Password" />
+        <TextInput name="confirm" label="Repeat password" />
         <button type="submit" disabled={isBusy}>
           Sign up
         </button>
@@ -43,28 +52,40 @@ export const SignUpPage = ({ taken }: { readonly taken: Box<ReadonlySet<string>>
   );
 };
 
-const TextInput = ({ name }: { readonly name: "email" | "password" | "confirm" }) => {
+const TextInput = ({
+  name,
+  label,
+}: {
+  readonly name: "email" | "password" | "confirm";
+  readonly label: string;
+}) => {
   const props = useField(useFormContext(SignUp).fields[name]);
   return (
-    <input
-      id={props.id}
-      name={props.name}
-      type={name === "email" ? "email" : "password"}
-      value={props.value}
-      aria-invalid={props.invalid}
-      aria-describedby={props.errorId}
-      onChange={(event) => props.onChange(event.target.value)}
-      onFocus={props.onFocus}
-      onBlur={props.onBlur}
-      ref={props.ref}
-    />
+    <>
+      <label htmlFor={props.id}>{label}</label>
+      <input
+        id={props.id}
+        name={props.name}
+        type={name === "email" ? "email" : "password"}
+        value={props.value}
+        aria-invalid={props.invalid}
+        aria-describedby={props.errorId}
+        onChange={(event) => props.onChange(event.target.value)}
+        onFocus={props.onFocus}
+        onBlur={props.onBlur}
+        ref={props.ref}
+      />
+      {props.error === undefined ? null : (
+        <p id={props.errorId}>{messages[props.error.code] ?? props.error.code}</p>
+      )}
+    </>
   );
 };
 ```
 
 - `useForm(Class, dependencies?)` makes a form on the first render and
   disposes it when the component unmounts; StrictMode's remount keeps it.
-  A render whose dependencies differ makes a new form with them and
+  A render whose `Class` or dependencies differ makes a new form with them and
   disposes the old one, so the form never reads stale dependencies; the
   input typed into the old form is gone. Dependencies are the same when
   each argument is `Object.is` the old one, or is a plain object with the

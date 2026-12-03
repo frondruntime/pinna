@@ -90,7 +90,10 @@ export class Runner<Value> {
             return { kind: "pending", effect: work.effect };
           }
         }
-        throw Cause.squash(exit.cause);
+        // Failed or died without suspending: answered as a run that ended
+        // the same way, so a synchronous defect also goes to onError.
+        report(Cause.squash(exit.cause));
+        return { kind: "done", value: failed };
       },
       { equals: Object.is },
     );
