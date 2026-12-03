@@ -884,7 +884,8 @@ export class FieldPart extends Base {
       "$initial",
       "normalize",
     ]);
-    const hasInitial = record.initial !== undefined;
+    // Presence, not value: an input schema that takes `undefined` starts there.
+    const hasInitial = Object.hasOwn(record, "initial");
     const derived = record.$initial as Computed<unknown> | undefined;
     if (hasInitial && derived !== undefined) {
       throw new SorusUsageError(
@@ -1225,6 +1226,9 @@ export abstract class Branch extends Base {
   private gate(read: Read): Gate {
     const outputs: Array<readonly [PathKey, unknown]> = [];
     const failures: Array<AnyPathIssue> = [];
+    // A part can fail with no issues (a decode that died), so a failure is
+    // counted apart from the issues it reports.
+    let failed = false;
     let pending = false;
     for (const [, part] of this.children(read)) {
       const segment = this.segmentOfPart(read, part);
@@ -1240,10 +1244,11 @@ export abstract class Branch extends Base {
       } else if (Result.isSuccess(decoded)) {
         outputs.push([segment, decoded.success]);
       } else {
+        failed = true;
         failures.push(...prefix(segment, decoded.failure));
       }
     }
-    if (failures.length > 0) {
+    if (failed) {
       return { kind: "blocked", decoded: Result.fail(failures) };
     }
     if (pending) {
